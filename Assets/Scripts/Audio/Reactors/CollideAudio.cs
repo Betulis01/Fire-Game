@@ -15,7 +15,7 @@ public class CollideAudio : MonoBehaviour
 
     void Awake() => collide = GetComponent<CollideAnimation>();
 
-    void OnTriggerEnter2D(Collider2D other)
+    void OnTriggerEnter(Collider other)
     {
         if (collide != null && ((1 << other.gameObject.layer) & collide.EntityLayers.value) == 0) return;
         if (Time.time - last < cooldown) return;

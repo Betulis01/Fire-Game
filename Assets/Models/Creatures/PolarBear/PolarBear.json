@@ -1,0 +1,91 @@
+{
+ "asset": "PolarBear",
+ "tris": 958,
+ "blend": "PolarBear.blend",
+ "fbx": "PolarBear.fbx",
+ "clips": [
+  {
+   "name": "idle",
+   "loop": true,
+   "source": "e_idle/s_idle/n_idle",
+   "frames": 25,
+   "note": "sprite idle is 2 frames (0.2 s); 3D loop = 4 sprite cycles (0.8 s) of one slow breath"
+  },
+  {
+   "name": "walk",
+   "loop": true,
+   "source": "e_walk/s_walk/n_walk",
+   "contact_frame": 1,
+   "frames": 16
+  },
+  {
+   "name": "attack",
+   "loop": false,
+   "source": "new (no sprite)",
+   "contact_frame": 17,
+   "frames": 34,
+   "note": "rear up on hind legs (f12-14), both fore paws slam down f17, recover to f34",
+   "events": [
+    {
+     "function": "OnAttackSwing",
+     "time": 0.35
+    },
+    {
+     "function": "OnAttackHit",
+     "time": 0.5
+    }
+   ]
+  },
+  {
+   "name": "death",
+   "loop": false,
+   "source": "new (no sprite)",
+   "contact_frame": 25,
+   "frames": 36,
+   "note": "recoil f5, front legs buckle f15, hits the ground on its right side f25, settled f29-36"
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "PolarBear_Body": 958
+  },
+  "armatures": {
+   "PolarBear_Rig": 21
+  },
+  "actions": {
+   "PolarBear_Rig|PolarBear_Rig|attack": [
+    1.0,
+    34.0
+   ],
+   "PolarBear_Rig|PolarBear_Rig|death": [
+    1.0,
+    36.0
+   ],
+   "PolarBear_Rig|PolarBear_Rig|idle": [
+    1.0,
+    25.0
+   ],
+   "PolarBear_Rig|PolarBear_Rig|walk": [
+    1.0,
+    16.0
+   ]
+  },
+  "materials": [
+   "M_PolarBear_Claws",
+   "M_PolarBear_Fur",
+   "M_PolarBear_FurLight",
+   "M_PolarBear_FurShade",
+   "M_PolarBear_FurUnder",
+   "M_PolarBear_Mouth",
+   "M_PolarBear_NoseEyes"
+  ],
+  "dims": {
+   "PolarBear_Body": [
+    0.924,
+    1.491,
+    2.643
+   ]
+  }
+ },
+ "notes": "PolarBear faces -Y; 1.5 m at the shoulder hump, 2.6 m nose to tail. One skinned mesh: torso/neck/tail blended along the spine, legs/head/jaw rigid segments with joint balls. Built on predator_quadruped.py (same toolkit as Wolf); legs 2-bone IK baked to FK, every frame keyed. Sprite has only idle/walk (4-way); attack and death are new. attack: both fore paws slam down on frame 17. death ends lying on its right side (legs toward +X)."
+}

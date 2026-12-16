@@ -44,15 +44,23 @@ public class PromptLayer : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    // Puts `item`'s pivot over `world`; false when there's no camera to place by.
+    // Puts `item`'s pivot over the 3D point `world` (callers add the height above the
+    // object); false when there's no camera to place by. A point behind the camera
+    // hides the item (scale 0) until it's in front again.
     public bool Place(RectTransform item, Vector3 world)
     {
         if (cam == null) cam = Camera.main;
         if (cam == null) return false;
 
-        Vector2 screen = cam.WorldToScreenPoint(world);
+        Vector3 screen = cam.WorldToScreenPoint(world);
+        if (screen.z <= 0f)
+        {
+            item.localScale = Vector3.zero;
+            return false;
+        }
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, screen, null, out Vector2 local))
             return false;
+        item.localScale = Vector3.one;
         item.anchoredPosition = new Vector2(Mathf.Round(local.x), Mathf.Round(local.y));
         return true;
     }

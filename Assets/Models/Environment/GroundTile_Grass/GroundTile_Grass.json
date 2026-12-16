@@ -1,0 +1,30 @@
+{
+ "asset": "GroundTile_Grass",
+ "tris": 353,
+ "blend": "GroundTile_Grass.blend",
+ "fbx": "GroundTile_Grass.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "GroundTile_Grass_Mesh": 353
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_GroundTile_Grass_0",
+   "M_GroundTile_Grass_1",
+   "M_GroundTile_Grass_2",
+   "M_GroundTile_Grass_3",
+   "M_GroundTile_Grass_4",
+   "M_GroundTile_Grass_5"
+  ],
+  "dims": {
+   "GroundTile_Grass_Mesh": [
+    2.0,
+    0.306,
+    2.0
+   ]
+  }
+ },
+ "notes": "2x2 m tile centred on origin; border vertices exactly at Z=0 (edges line up when tiled on a 2 m grid). Static, no rig."
+}

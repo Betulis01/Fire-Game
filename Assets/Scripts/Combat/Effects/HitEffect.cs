@@ -11,19 +11,16 @@ public class HitEffect : ScriptableObject
     [Tooltip("Contact VFX spawned at the hit point when this material is struck.")]
     public GameObject effectPrefab;
 
-    [Tooltip("Turn the VFX to fly along the hit (attacker -> victim), e.g. a blood spray. " +
-             "Off for effects drawn upright that shouldn't tilt.")]
+    [Tooltip("Turn the VFX to fly along the hit (attacker -> victim), e.g. a blood spray: " +
+             "3D yaw so the prefab's +Z points along the hit. Off = spawned unrotated.")]
     public bool alignToHit;
 
-    [Tooltip("The direction the VFX art travels as drawn, in degrees (0 = right, 45 = up-right).")]
-    public float drawnAngle = 45f;
 
-    [Tooltip("Spawn the VFX at the centre of the struck entity's sprite instead of where " +
-             "the blow landed (the near edge of its hurtbox).")]
+    [Tooltip("Spawn the VFX at the centre of the struck entity's model instead of where " +
+             "the blow landed (the near edge of its hurtbox, at mid-body height).")]
     public bool atSpriteCentre;
 
-    [Tooltip("Sort the VFX with the struck entity's body (needs a SortingGroup on it): in " +
-             "front when it flies down-screen, behind when it flies up-screen. Off = the " +
-             "prefab's own sorting (drawn over everything on the Effects layer).")]
+    [Tooltip("3D: parent the VFX to the struck entity so it rides along with knockback " +
+             "(depth sorting is automatic in 3D). Off = it stays where it spawned.")]
     public bool sortWithBody;
 }

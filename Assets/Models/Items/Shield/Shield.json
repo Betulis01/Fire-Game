@@ -1,0 +1,30 @@
+{
+ "asset": "Shield",
+ "tris": 492,
+ "blend": "Shield.blend",
+ "fbx": "Shield.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "Shield": 492
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_Shield_Metal",
+   "M_Shield_Moss",
+   "M_Shield_Shine",
+   "M_Shield_Strap",
+   "M_Shield_Wood",
+   "M_Shield_Wooddark"
+  ],
+  "dims": {
+   "Shield": [
+    0.638,
+    0.638,
+    0.137
+   ]
+  }
+ },
+ "notes": "Hand item. Origin = grip (centre of the leather strap on the back); strap along +Z; shield face points -Y. Diameter 0.65 m. Front = sprite tag se, back = tag ne. Parent to grip.L/R with zero offset. | bbox min (-0.319, -0.128, -0.319) max (0.319, 0.009, 0.319)"
+}

@@ -1,0 +1,50 @@
+{
+ "asset": "Torch",
+ "tris": 316,
+ "blend": "Torch.blend",
+ "fbx": "Torch.fbx",
+ "clips": [
+  {
+   "name": "burn",
+   "loop": true,
+   "frames": 13,
+   "source": "Effects_Fire_Fire tag fire (4 x 100 ms)",
+   "notes": "12-frame flicker loop + closing key (f13 == f1)"
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "Torch": 316
+  },
+  "armatures": {
+   "Torch_Rig": 7
+  },
+  "actions": {
+   "Torch_Rig|Torch_Rig|burn": [
+    1.0,
+    13.0
+   ]
+  },
+  "materials": [
+   "M_Torch_Band",
+   "M_Torch_Banddark",
+   "M_Torch_Forange",
+   "M_Torch_Fred",
+   "M_Torch_Fwhite",
+   "M_Torch_Fyellow",
+   "M_Torch_Head",
+   "M_Torch_Headdark",
+   "M_Torch_Wood",
+   "M_Torch_Wooddark",
+   "M_Torch_Woodlit"
+  ],
+  "dims": {
+   "Torch": [
+    0.104,
+    0.848,
+    0.101
+   ]
+  }
+ },
+ "notes": "Hand item. Origin = grip (on the lower olive bands); handle along +Z; flame on top. 0.6 m handle+head. Flame is emissive (no light baked): add a Unity point light as child of bone \"light_anchor\" (it jitters a few mm in burn for shadow flicker). Cloth-wrapped head. | bbox min (-0.054, -0.037, -0.12) max (0.054, 0.064, 0.73)"
+}

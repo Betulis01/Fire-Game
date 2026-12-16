@@ -32,7 +32,7 @@ public abstract class ItemReceiver : MonoBehaviour
     [Tooltip("Offset from this transform where the prompt floats.")]
     public Vector3 promptOffset = new Vector3(0f, 0.5f, 0f);
 
-    Collider2D[] zones;      // the trigger colliders that define the deposit area
+    Collider[] zones;        // the trigger colliders that define the deposit area (3D: their XZ footprint)
     InteractPrompt prompt;   // lazily instantiated when first shown
 
     // When true, this receiver's prompt is shown whenever the player is in the zone,
@@ -58,16 +58,26 @@ public abstract class ItemReceiver : MonoBehaviour
     // Re-scan for trigger colliders. Call again after adding a collider at runtime.
     protected void RefreshZones()
     {
-        List<Collider2D> triggers = new();
-        foreach (Collider2D c in GetComponentsInChildren<Collider2D>())
+        List<Collider> triggers = new();
+        foreach (Collider c in GetComponentsInChildren<Collider>())
             if (c.isTrigger) triggers.Add(c);
         zones = triggers.ToArray();
     }
 
-    public bool IsInZone(Vector3 worldPos)
+    // 3D: a world point is in the zone when its ground point (x, z) lies inside a zone
+    // collider's footprint -- tested at the collider's own height, so the point's Y
+    // (a hand, a thrown item in the air, the ground) doesn't matter.
+    public bool IsInZone(Vector3 worldPos) => IsInZone(worldPos.ToGround());
+
+    // Same, for a ground point (worldX, worldZ).
+    public bool IsInZone(Vector2 groundPos)
     {
-        foreach (Collider2D c in zones)
-            if (c != null && c.OverlapPoint(worldPos)) return true;
+        foreach (Collider c in zones)
+        {
+            if (c == null || !c.enabled || !c.gameObject.activeInHierarchy) continue;
+            Vector3 p = new Vector3(groundPos.x, c.bounds.center.y, groundPos.y);
+            if ((c.ClosestPoint(p) - p).sqrMagnitude < 1e-6f) return true;
+        }
         return false;
     }
 
@@ -94,7 +104,10 @@ public abstract class ItemReceiver : MonoBehaviour
     protected abstract string PromptLabel(WorldItem held);
 
     // The enabled receiver whose zone contains pos and that accepts item, or null.
-    public static ItemReceiver FindInZone(Vector3 pos, WorldItem item)
+    public static ItemReceiver FindInZone(Vector3 pos, WorldItem item) => FindInZone(pos.ToGround(), item);
+
+    // Ground-point (worldX, worldZ) overload.
+    public static ItemReceiver FindInZone(Vector2 pos, WorldItem item)
     {
         if (item == null) return null;
         foreach (ItemReceiver r in All)
@@ -106,7 +119,10 @@ public abstract class ItemReceiver : MonoBehaviour
     // held item (so the label offers a deposit action), else one that advertises
     // even empty-handed (a build site listing what it still needs). Display only —
     // deposits still go through FindInZone, which requires a held, accepted item.
-    public static ItemReceiver FindPromptTarget(Vector3 pos, WorldItem held)
+    public static ItemReceiver FindPromptTarget(Vector3 pos, WorldItem held) => FindPromptTarget(pos.ToGround(), held);
+
+    // Ground-point (worldX, worldZ) overload.
+    public static ItemReceiver FindPromptTarget(Vector2 pos, WorldItem held)
     {
         ItemReceiver deposit = FindInZone(pos, held);
         if (deposit != null) return deposit;

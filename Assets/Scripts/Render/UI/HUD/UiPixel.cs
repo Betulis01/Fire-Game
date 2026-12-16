@@ -20,17 +20,12 @@ public static class UiPixel
         image.rectTransform.sizeDelta = size * scale;
     }
 
-    // The sprite a held/worn item shows as: its definition's icon, else the world
-    // object's own sprite.
+    // The sprite a held/worn item shows as: its definition's icon, else (legacy 2D
+    // prefabs only) the world object's own sprite. 3D items are models, so the
+    // definition's icon is the real source; the fallback just finds nothing.
     public static Sprite IconOf(GameObject item)
     {
         if (item == null) return null;
-        if (item.TryGetComponent(out WorldItem wi) && wi.item != null)
-        {
-            Sprite icon = wi.item.ResolveIcon();
-            if (icon != null) return icon;
-        }
-        SpriteRenderer sr = item.GetComponentInChildren<SpriteRenderer>();
-        return sr != null ? sr.sprite : null;
+        return item.TryGetComponent(out WorldItem wi) && wi.item != null ? wi.item.ResolveIcon() : null;
     }
 }

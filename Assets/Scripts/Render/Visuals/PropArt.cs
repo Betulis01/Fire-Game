@@ -1,69 +1,97 @@
 using UnityEngine;
 
-// A prop's art is the Aseprite importer's own model prefab, nested as the "Art"
-// child: one SpriteRenderer per Aseprite layer (Snow, Stone, Highlight, Shadow, ...)
-// under a SortingGroup, plus an Animator playing the importer's clips (one per tag,
-// keying every layer). The importer rebuilds all of it on every save in Aseprite, so
-// nothing here is hand-linked: the art is found by name at runtime, never through a
-// serialized reference into it, and adding layers or frames can't leave one dangling.
-// The only references are to whole sub-assets (the model and its tag clips), which
-// the importer keys by name -- they hold until a layer or tag is renamed.
+// A prop's art: the prop's model is its ModelRig's model (the "Model" child, an
+// FBX instance with its Animator). On Awake the model gets a random yaw and a
+// slight size change (randomYaw / scaleRange) so a forest of the same tree never
+// looks stamped, and TargetHighlight is attached so the highlight is owned (hidden)
+// from the start.
 //
-//   - Body: the base layer's renderer (bodyLayer), what icons, the fade and the
-//     shadow treat as "the" sprite. A one-layer file's art root is the renderer.
-//   - controller: the prop's own controller (idle / hit / collide and their
-//     triggers), whose states play the importer's clips. Assigned on Awake; without
-//     one the importer's own controller stays (RandomVariant uses it).
-// Also attaches TargetHighlight when the art has a Highlight layer, so the outline
-// is owned (hidden) from the start.
-//
-// Tools/Aseprite/Convert Props To Importer Art (PropArtConverter) sets a prop up.
+//   - Part(name): a named piece of the model, e.g. the blueberry bush's "Berries"
+//     mesh (BlueBerryBush_Berries) that Harvestable hides once picked.
+//   - Animator: the model's Animator (sway / hit / collide states).
+//   - controller: optional override controller for the model's Animator.
 public class PropArt : MonoBehaviour
 {
-    public const string ArtName = "Art";
-    public const string ShadowLayer = "Shadow";   // a drawn ground shadow: SpriteShadow doesn't cast it
-
-    [Tooltip("The Aseprite layer that is the prop's body, e.g. \"Stone\" or \"Layer 1\".")]
-    [SerializeField] string bodyLayer = "Layer 1";
-
-    [Tooltip("The prop's controller; its states play the importer's tag clips. Optional.")]
+    [Tooltip("Controller for the model's Animator. Optional: only assigned when the model has none.")]
     [SerializeField] RuntimeAnimatorController controller;
 
+    [Header("3D variation")]
+    [Tooltip("Turn the model to a random yaw on spawn.")]
+    [SerializeField] bool randomYaw = true;
+    [Tooltip("Random uniform scale range of the model.")]
+    [SerializeField] Vector2 scaleRange = new(0.92f, 1.08f);
+    [Tooltip("Start looping clips (sway) at a random time so neighbours don't move in sync.")]
+    [SerializeField] bool randomPhase = true;
+
     Transform art;
-    SpriteRenderer body;
     Animator animator;
-    SpriteRenderer[] renderers;
+    Renderer[] renderers;
+    bool varied;
 
-    public Transform Art => art != null ? art : art = transform.Find(ArtName);
-    public SpriteRenderer Body => body != null ? body : body = FindBody(Art, bodyLayer);
-    public Animator Animator => animator != null ? animator : animator = Art != null ? Art.GetComponent<Animator>() : null;
-    public SpriteRenderer[] Renderers =>
-        renderers ??= Art != null ? Art.GetComponentsInChildren<SpriteRenderer>(true) : new SpriteRenderer[0];
-
-    // The art's renderer for the given Aseprite layer; null when there's none.
-    public SpriteRenderer Layer(string layerName)
+    // The 3D model (ModelRig.model / "Model").
+    public Transform Art => art != null ? art : art = RenderUtil.ModelOf(gameObject);
+    public Animator Animator
     {
-        foreach (SpriteRenderer sr in Renderers)
-            if (sr.gameObject.name == layerName) return sr;
-        return null;
+        get
+        {
+            if (animator != null) return animator;
+            animator = RenderUtil.AnimatorOf(GetComponent<ModelRig>());
+            if (animator == null && Art != null) animator = Art.GetComponentInChildren<Animator>(true);
+            return animator;
+        }
     }
+    public Renderer[] Renderers =>
+        renderers ??= Art != null ? Art.GetComponentsInChildren<Renderer>(true) : new Renderer[0];
 
-    // The body of a prop -- an instance or a prefab asset (no Awake needed) -- or null
-    // when it has no PropArt.
-    public static SpriteRenderer BodyOf(GameObject prop) =>
-        prop != null && prop.TryGetComponent(out PropArt pa) ? FindBody(pa.transform.Find(ArtName), pa.bodyLayer) : null;
-
-    static SpriteRenderer FindBody(Transform art, string layerName)
+    // A piece of the model by name: an object named exactly `partName`, or ending in
+    // "_" + partName ("Berries" finds BlueBerryBush_Berries). Null when there's none.
+    public Renderer Part(string partName)
     {
-        if (art == null) return null;
-        Transform layer = art.Find(layerName);
-        if (layer != null && layer.TryGetComponent(out SpriteRenderer sr)) return sr;
-        return art.GetComponent<SpriteRenderer>();   // a one-layer file: the art root is the layer
+        if (string.IsNullOrEmpty(partName)) return null;
+        string suffix = "_" + partName;
+        foreach (Renderer r in Renderers)
+        {
+            if (r == null) continue;
+            string n = r.gameObject.name;
+            if (n == partName || n.EndsWith(suffix, System.StringComparison.OrdinalIgnoreCase)) return r;
+        }
+        return null;
     }
 
     void Awake()
     {
-        if (controller != null && Animator != null) Animator.runtimeAnimatorController = controller;
+        Animator a = Animator;
+        if (controller != null && a != null && a.runtimeAnimatorController == null) a.runtimeAnimatorController = controller;
         TargetHighlight.Attach(gameObject);
+    }
+
+    // After every Awake (ModelRig's included, which would reset a facing set earlier).
+    void Start()
+    {
+        Vary();
+        if (!randomPhase) return;
+        Animator a = Animator;
+        if (a == null || !a.isActiveAndEnabled || a.runtimeAnimatorController == null) return;
+        AnimatorStateInfo st = a.GetCurrentAnimatorStateInfo(0);
+        if (st.loop) a.Play(st.shortNameHash, 0, Random.value);
+    }
+
+    // Random yaw + size, once per instance (a dropped / re-spawned item keeps its look).
+    void Vary()
+    {
+        if (varied) return;
+        varied = true;
+        Transform model = RenderUtil.ModelOf(gameObject);
+        if (model == null) return;
+
+        // (a Harvestable scales its model itself when cut down; leave its size alone)
+        if (scaleRange.x > 0f && scaleRange.y > 0f && scaleRange != Vector2.one && GetComponent<Harvestable>() == null)
+            model.localScale *= Random.Range(Mathf.Min(scaleRange.x, scaleRange.y), Mathf.Max(scaleRange.x, scaleRange.y));
+
+        if (!randomYaw) return;
+        float a = Random.Range(0f, Mathf.PI * 2f);
+        Vector2 dir = new(Mathf.Cos(a), Mathf.Sin(a));
+        if (TryGetComponent(out ModelRig rig)) rig.SetFacing(dir, instant: true);
+        else model.rotation = Ground.FacingRotation(dir) * model.rotation;
     }
 }

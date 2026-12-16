@@ -1,23 +1,30 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody2D), typeof(EnemyBrain), typeof(SpriteRenderer))]
+// 3D: moves on the XZ ground plane through the Rigidbody (converter-set: no gravity,
+// Y + rotation frozen). Facing comes from EnemyAnimator (ModelRig.SetFacing); only
+// without an EnemyAnimator does this face the move direction itself.
+[RequireComponent(typeof(Rigidbody), typeof(EnemyBrain))]
 public class EnemyMover : MonoBehaviour
 {
     public float speed = 3f;
 
-    Rigidbody2D rb;
+    Rigidbody rb;
     EnemyBrain brain;
-    SpriteRenderer spriteRenderer;
+    Collider bodyCollider;
+    ModelRig rig;
+    bool driveFacing;
     Knockback knockback;
     GroundSensor ground;
     Vector2 moveVelocity;
-    Vector3 moveSmoothVel;
+    Vector2 moveSmoothVel;
 
     void Start()
     {
-        rb = GetComponent<Rigidbody2D>();
+        rb = GetComponent<Rigidbody>();
         brain = GetComponent<EnemyBrain>();
-        spriteRenderer = GetComponent<SpriteRenderer>();
+        bodyCollider = PlayerController.FindBodyCollider(gameObject);
+        rig = GetComponent<ModelRig>();
+        driveFacing = rig != null && GetComponent<EnemyAnimator>() == null;
 
         // Same reasoning as PlayerController: we own the single MovePosition call,
         // so fold knockback in here rather than letting it move the body separately.
@@ -33,19 +40,21 @@ public class EnemyMover : MonoBehaviour
         // the brain speeds a fleeing animal up
         Vector2 target = brain.MoveDirection.normalized * speed * ground.SpeedMultiplier * brain.SpeedMultiplier;
         if (ground.SlipTime > 0f)
-            moveVelocity = Vector3.SmoothDamp(moveVelocity, target, ref moveSmoothVel, ground.SlipTime);
+            moveVelocity = Vector2.SmoothDamp(moveVelocity, target, ref moveSmoothVel, ground.SlipTime);
         else
         {
             moveVelocity = target;
-            moveSmoothVel = Vector3.zero;
+            moveSmoothVel = Vector2.zero;
         }
 
         Vector2 velocity = moveVelocity;
         if (knockback != null) velocity += knockback.Velocity;
 
-        Vector2 newPos = rb.position + velocity * Time.fixedDeltaTime;
+        Vector2 newPos = rb.GroundPosition() + velocity * Time.fixedDeltaTime;
         if (WorldBounds.Instance != null)
-            newPos = WorldBounds.Instance.ClampPoint(newPos, spriteRenderer.bounds.extents);
-        rb.MovePosition(newPos);
+            newPos = WorldBounds.Instance.ClampPoint(newPos, PlayerController.GroundExtents(bodyCollider));
+        rb.MoveGroundPosition(newPos);
+
+        if (driveFacing && moveVelocity.sqrMagnitude > 0.01f) rig.SetFacing(moveVelocity);
     }
 }

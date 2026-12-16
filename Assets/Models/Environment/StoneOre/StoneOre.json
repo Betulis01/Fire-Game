@@ -1,0 +1,54 @@
+{
+ "asset": "StoneOre",
+ "tris": 560,
+ "blend": "StoneOre.blend",
+ "fbx": "StoneOre.fbx",
+ "clips": [
+  {
+   "name": "hit",
+   "loop": false,
+   "frames": 12,
+   "source": "hit (frames 1-4, 4x100ms)",
+   "contact_frame": 1
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "StoneOre_Body": 480,
+   "StoneOre_Snow": 80
+  },
+  "armatures": {
+   "StoneOre_Rig": 2
+  },
+  "actions": {
+   "StoneOre_Rig|StoneOre_Rig|hit": [
+    1.0,
+    12.0
+   ]
+  },
+  "materials": [
+   "M_StoneOre_Moss",
+   "M_StoneOre_MossLight",
+   "M_StoneOre_Rust",
+   "M_StoneOre_Snow",
+   "M_StoneOre_Stone",
+   "M_StoneOre_StoneBeige",
+   "M_StoneOre_StoneDark",
+   "M_StoneOre_StoneDeep",
+   "M_StoneOre_StoneLight"
+  ],
+  "dims": {
+   "StoneOre_Body": [
+    2.022,
+    0.97,
+    1.65
+   ],
+   "StoneOre_Snow": [
+    2.377,
+    0.136,
+    1.898
+   ]
+  }
+ },
+ "notes": "Bones root/body, body pivots at ground centre. Snow rim bound to root. Hit particles -> Unity VFX."
+}

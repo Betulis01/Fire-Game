@@ -1,0 +1,62 @@
+{
+ "asset": "GreyAlder",
+ "tris": 2168,
+ "blend": "GreyAlder.blend",
+ "fbx": "GreyAlder.fbx",
+ "clips": [
+  {
+   "name": "sway",
+   "loop": true,
+   "frames": 90,
+   "source": "none (added for consistency with ScotsPine)"
+  },
+  {
+   "name": "hit",
+   "loop": false,
+   "frames": 18,
+   "source": "hit (frames 1-6, 6x100ms)",
+   "contact_frame": 1
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "GreyAlder_Snow": 48,
+   "GreyAlder_Tree": 2120
+  },
+  "armatures": {
+   "GreyAlder_Rig": 3
+  },
+  "actions": {
+   "GreyAlder_Rig|GreyAlder_Rig|hit": [
+    1.0,
+    18.0
+   ],
+   "GreyAlder_Rig|GreyAlder_Rig|sway": [
+    1.0,
+    90.0
+   ]
+  },
+  "materials": [
+   "M_GreyAlder_Bark",
+   "M_GreyAlder_BarkDark",
+   "M_GreyAlder_LeafAmber",
+   "M_GreyAlder_LeafOchre",
+   "M_GreyAlder_LeafOlive",
+   "M_GreyAlder_LeafRed",
+   "M_GreyAlder_Snow"
+  ],
+  "dims": {
+   "GreyAlder_Snow": [
+    0.797,
+    0.114,
+    0.859
+   ],
+   "GreyAlder_Tree": [
+    4.743,
+    4.517,
+    4.189
+   ]
+  }
+ },
+ "notes": "Pivot at trunk base. Bones root/trunk/crown weighted by height. Base snow bound to root."
+}

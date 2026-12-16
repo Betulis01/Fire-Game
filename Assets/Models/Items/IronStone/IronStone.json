@@ -1,0 +1,27 @@
+{
+ "asset": "IronStone",
+ "tris": 80,
+ "blend": "IronStone.blend",
+ "fbx": "IronStone.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "IronStone": 80
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_IronStone_Lit",
+   "M_IronStone_Ore",
+   "M_IronStone_Stone"
+  ],
+  "dims": {
+   "IronStone": [
+    0.241,
+    0.137,
+    0.2
+   ]
+  }
+ },
+ "notes": "Grey stone with beige iron-ore patches (sprite frame 0). Ground pickup: lies flat, origin at centre bottom (z=0). | bbox min (-0.121, -0.1, 0.0) max (0.121, 0.1, 0.137)"
+}

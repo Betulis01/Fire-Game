@@ -7,7 +7,7 @@ using UnityEngine;
 // none, burn and cold ticks aren't hits), the killing blow included. The splatter
 // is thrown along the attack (attacker -> creature) to land behind the creature,
 // throwDistance past its feet; with no attacker to aim from (a death by burning)
-// it lands around the feet. The prefab randomizes its own look (GroundSplatter).
+// it lands around the feet. 3D: positions are ground coords (world X, Z). The prefab randomizes its own look (GroundSplatter).
 [RequireComponent(typeof(Health))]
 public class BloodSplatterOnHit : MonoBehaviour
 {
@@ -54,13 +54,14 @@ public class BloodSplatterOnHit : MonoBehaviour
     {
         if (splatterPrefab == null) return;
 
-        Vector2 feet = transform.position;
+        Vector2 feet = transform.GroundPos();
         Vector2 pos = feet + Random.insideUnitCircle * scatterRadius;
         if (attacker != null)
         {
-            Vector2 away = feet - (Vector2)attacker.transform.position;
+            Vector2 away = feet - attacker.transform.GroundPos();
             if (away.sqrMagnitude > 1e-6f) pos += away.normalized * throwDistance;
         }
-        Instantiate(splatterPrefab, pos, Quaternion.identity);
+        // 3D: a ground decal (BloodDecal_Ground_*) lying flat at y 0, random yaw
+        Instantiate(splatterPrefab, pos.ToWorld(), Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
     }
 }

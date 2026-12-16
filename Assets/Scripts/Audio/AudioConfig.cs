@@ -18,15 +18,19 @@ public class AudioConfig : ScriptableObject
     [Tooltip("New one-shots allowed per frame; the rest are dropped (Critical ones always start).")]
     [Min(1)] public int maxStartsPerFrame = 10;
 
-    [Header("Hearing (2D, from the camera's view)")]
+    [Header("Hearing (from the camera's view; 3D sources, gain from ground distance)")]
     [Tooltip("Hearing radius = max(minRadius, this x half the visible width) x the event's rangeScale.")]
     [Min(0.5f)] public float radiusPerHalfWidth = 1.6f;
     [Min(0.5f)] public float minRadius = 6f;
     [Tooltip("Gain by distance / radius (0 = at the camera's centre, 1 = the radius).")]
     public AnimationCurve falloff = new AnimationCurve(
         new Keyframe(0f, 1f, 0f, 0f), new Keyframe(0.25f, 1f, 0f, 0f), new Keyframe(1f, 0f, 0f, 0f));
-    [Tooltip("How far a sound at the screen's edge pans (0 = mono, 1 = hard left/right).")]
+    [Tooltip("How far a sound at the screen's edge pans (0 = mono, 1 = hard left/right). " +
+             "In 3D this sets the sources' spread: (1 - panWidth) x 180 degrees.")]
     [Range(0f, 1f)] public float panWidth = 0.55f;
+    [Tooltip("The listener floats above the view's centre at this x half the visible width, so a sound at " +
+             "the screen's edge pans part-way rather than hard (3D).")]
+    [Min(0.1f)] public float listenerHeightPerHalfWidth = 1f;
     [Tooltip("A one-shot quieter than this when it would start isn't started at all.")]
     [Range(-80f, -20f)] public float cullDb = -40f;
     [Tooltip("A loop gives its voice back beyond this many radii (and takes one again inside 1).")]

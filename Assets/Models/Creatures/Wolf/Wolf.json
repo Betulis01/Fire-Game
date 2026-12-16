@@ -1,0 +1,95 @@
+{
+ "asset": "Wolf",
+ "tris": 954,
+ "blend": "Wolf.blend",
+ "fbx": "Wolf.fbx",
+ "clips": [
+  {
+   "name": "idle",
+   "loop": true,
+   "source": "se_idle/ne_idle",
+   "frames": 13
+  },
+  {
+   "name": "run",
+   "loop": true,
+   "source": "se_run/ne_run",
+   "frames": 25,
+   "events": [
+    {
+     "function": "OnFootstep",
+     "time": 0.25
+    },
+    {
+     "function": "OnFootstep",
+     "time": 0.75
+    }
+   ]
+  },
+  {
+   "name": "bite",
+   "loop": false,
+   "source": "se_bite/ne_bite",
+   "contact_frame": 12,
+   "frames": 23,
+   "events": [
+    {
+     "function": "OnAttackSwing",
+     "time": 0.3889
+    },
+    {
+     "function": "OnAttackHit",
+     "time": 0.5278
+    }
+   ]
+  },
+  {
+   "name": "death",
+   "loop": false,
+   "source": "se_death/ne_death",
+   "frames": 28
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "Wolf_Body": 954
+  },
+  "armatures": {
+   "Wolf_Rig": 22
+  },
+  "actions": {
+   "Wolf_Rig|Wolf_Rig|bite": [
+    1.0,
+    23.0
+   ],
+   "Wolf_Rig|Wolf_Rig|death": [
+    1.0,
+    28.0
+   ],
+   "Wolf_Rig|Wolf_Rig|idle": [
+    1.0,
+    13.0
+   ],
+   "Wolf_Rig|Wolf_Rig|run": [
+    1.0,
+    25.0
+   ]
+  },
+  "materials": [
+   "M_Wolf_Fur",
+   "M_Wolf_FurDark",
+   "M_Wolf_FurLight",
+   "M_Wolf_FurPale",
+   "M_Wolf_Mouth",
+   "M_Wolf_NoseEyes"
+  ],
+  "dims": {
+   "Wolf_Body": [
+    0.34,
+    1.102,
+    1.664
+   ]
+  }
+ },
+ "notes": "Wolf faces -Y; 0.86 m at withers, 1.6 m nose to tail tip (1.33 m nose to rump). One skinned mesh: torso/neck/tail smooth-blended along the spine, legs/head/jaw rigid segments with joint balls. Legs animated with a 2-bone IK solver (baked to FK, every frame keyed). run = rotary gallop (BL,BR,FR,FL) with gathered + extended suspension. bite contact (jaws snap shut) on frame 12. death ends lying on its right side (legs toward +X)."
+}

@@ -1,0 +1,42 @@
+{
+ "asset": "BloodHit",
+ "tris": 296,
+ "blend": "BloodHit.blend",
+ "fbx": "BloodHit.fbx",
+ "clips": [
+  {
+   "name": "play",
+   "loop": false,
+   "frames": 15,
+   "source": "Effects_Combat_Hit_BloodHitEffect (5x100ms) + Effects_Blood_Hit_Blood_Splatter(_2,_3)"
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "BloodHit_Drops": 296
+  },
+  "armatures": {
+   "BloodHit_Rig": 20
+  },
+  "actions": {
+   "BloodHit_Rig|BloodHit_Rig|play": [
+    1.0,
+    16.0
+   ]
+  },
+  "materials": [
+   "M_BloodHit_Bright",
+   "M_BloodHit_Dark",
+   "M_BloodHit_Light",
+   "M_BloodHit_Mid"
+  ],
+  "dims": {
+   "BloodHit_Drops": [
+    0.075,
+    0.061,
+    0.063
+   ]
+  }
+ },
+ "notes": "Blood burst at the impact point (origin = impact point, spawn ~1 m up on the victim). 13 dark droplet bones fly out on gravity arcs (+Y / up bias = away from a hitter standing at -Y; rotate the instance to face the hit direction) and shrink away by the last frame; 6 bright emissive flecks pop and vanish by f9. Pair with a BloodDecal_Ground_* on the ground under the victim. Play once and destroy."
+}

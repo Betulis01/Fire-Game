@@ -33,7 +33,7 @@ public class FireAudio : MonoBehaviour
         wasOut = f <= 0f;
         stage = Stage(f);
         lowArmed = f > sounds.lowAt;
-        lastPos = transform.position;
+        lastPos = transform.GroundPos();
         speed = 0f;
         SchedulePop(f);
 
@@ -75,7 +75,7 @@ public class FireAudio : MonoBehaviour
         float dt = Time.deltaTime;
         if (dt > 0f)
         {
-            Vector2 pos = transform.position;
+            Vector2 pos = transform.GroundPos();
             speed = Mathf.Lerp(speed, (pos - lastPos).magnitude / dt, 1f - Mathf.Exp(-dt * 6f));
             lastPos = pos;
         }

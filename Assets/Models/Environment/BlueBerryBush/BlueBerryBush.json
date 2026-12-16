@@ -1,0 +1,59 @@
+{
+ "asset": "BlueBerryBush",
+ "tris": 900,
+ "blend": "BlueBerryBush.blend",
+ "fbx": "BlueBerryBush.fbx",
+ "clips": [
+  {
+   "name": "collide",
+   "loop": false,
+   "frames": 9,
+   "source": "collide (frames 1-3, 3x100ms)",
+   "contact_frame": 1
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "BlueBerryBush_Berries": 360,
+   "BlueBerryBush_Bush": 492,
+   "BlueBerryBush_Snow": 48
+  },
+  "armatures": {
+   "BlueBerryBush_Rig": 3
+  },
+  "actions": {
+   "BlueBerryBush_Rig|BlueBerryBush_Rig|collide": [
+    1.0,
+    9.0
+   ]
+  },
+  "materials": [
+   "M_BlueBerryBush_Berry",
+   "M_BlueBerryBush_BerryBloom",
+   "M_BlueBerryBush_BerryDark",
+   "M_BlueBerryBush_Leaf",
+   "M_BlueBerryBush_LeafDark",
+   "M_BlueBerryBush_LeafLight",
+   "M_BlueBerryBush_Snow",
+   "M_BlueBerryBush_Stem"
+  ],
+  "dims": {
+   "BlueBerryBush_Berries": [
+    0.76,
+    0.202,
+    0.688
+   ],
+   "BlueBerryBush_Bush": [
+    1.277,
+    0.684,
+    1.101
+   ],
+   "BlueBerryBush_Snow": [
+    0.805,
+    0.038,
+    0.76
+   ]
+  }
+ },
+ "notes": "Berries are a separate skinned mesh BlueBerryBush_Berries (own materials) - disable its renderer when picked. Bones root/body/top weighted by height (berries use the same weights so they stay attached to the blades). Snow bound to root."
+}

@@ -5,7 +5,8 @@ using UnityEngine;
 // AudioSource. Every call is safe without an AudioSystem (edit mode, a scene being torn
 // down, quitting) -- it just does nothing and hands back an empty handle.
 //
-//   Sfx.Play(e, point)     a one-shot heard from a world point
+//   Sfx.Play(e, point)     a one-shot heard from a world point: a Vector2 is a ground point
+//                          (worldX, worldZ; see Core/Ground.cs), a Vector3 a world position
 //   Sfx.Play(e, transform) ... that follows something (an arrow, a creature's voice)
 //   Sfx.Play2D(e)          non-positional, whatever the event's space (UI, player status)
 //   Sfx.PlayLoop(e, t)     a loop; the caller keeps the handle and Stops it
@@ -15,6 +16,13 @@ using UnityEngine;
 public static class Sfx
 {
     public static SoundHandle Play(SoundEvent e, Vector2 at, float volume = 1f, float pitch = 1f)
+    {
+        AudioSystem sys = AudioSystem.Instance;
+        return sys != null ? sys.PlayOneShot(e, null, at, false, volume, pitch) : default;
+    }
+
+    // 3D: a world position (e.g. transform.position).
+    public static SoundHandle Play(SoundEvent e, Vector3 at, float volume = 1f, float pitch = 1f)
     {
         AudioSystem sys = AudioSystem.Instance;
         return sys != null ? sys.PlayOneShot(e, null, at, false, volume, pitch) : default;
@@ -39,11 +47,18 @@ public static class Sfx
     {
         AudioSystem sys = AudioSystem.Instance;
         if (sys == null) return default;
-        Vector2 at = follow != null ? (Vector2)follow.position : Vector2.zero;
+        Vector3 at = follow != null ? follow.position : Vector3.zero;
         return sys.PlayLoop(e, follow, at, follow == null, volume, playhead);
     }
 
     public static SoundHandle PlayLoopAt(SoundEvent e, Vector2 at, float volume = 1f, float playhead = -1f)
+    {
+        AudioSystem sys = AudioSystem.Instance;
+        return sys != null ? sys.PlayLoop(e, null, at, false, volume, playhead) : default;
+    }
+
+    // 3D: a world position.
+    public static SoundHandle PlayLoopAt(SoundEvent e, Vector3 at, float volume = 1f, float playhead = -1f)
     {
         AudioSystem sys = AudioSystem.Instance;
         return sys != null ? sys.PlayLoop(e, null, at, false, volume, playhead) : default;
@@ -80,12 +95,17 @@ public readonly struct SoundHandle
         if (IsValid) voice.pitchScale = Mathf.Max(0.05f, pitch);
     }
 
-    public void MoveTo(Vector2 point)
+    // a ground point (worldX, worldZ)
+    public void MoveTo(Vector2 point) => MoveTo(point.ToWorld(AudioSpace.SourceHeight));
+
+    // a world position
+    public void MoveTo(Vector3 world)
     {
         if (!IsValid) return;
         voice.hasFollow = false;
         voice.follow = null;
-        voice.point = point;
+        voice.world = world;
+        voice.point = world.ToGround();
     }
 
     public void Stop(float fade = 0.1f)

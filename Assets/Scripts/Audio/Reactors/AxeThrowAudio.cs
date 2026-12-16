@@ -62,7 +62,7 @@ public class AxeThrowAudio : MonoBehaviour
 
     void OnReturning(bool fromTarget)
     {
-        Sfx.Play(fromTarget ? rip : missTurn, flying != null ? (Vector2)flying.transform.position : (Vector2)transform.position);
+        Sfx.Play(fromTarget ? rip : missTurn, flying != null ? flying.transform.position : transform.position);
         spin.SetVolume(1f, 0.1f);
         spin.SetPitch(returnPitch);
     }

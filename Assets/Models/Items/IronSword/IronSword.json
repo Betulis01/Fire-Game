@@ -1,0 +1,30 @@
+{
+ "asset": "IronSword",
+ "tris": 266,
+ "blend": "IronSword.blend",
+ "fbx": "IronSword.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "IronSword": 266
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_IronSword_Band",
+   "M_IronSword_Blade",
+   "M_IronSword_Bladedark",
+   "M_IronSword_Edge",
+   "M_IronSword_Grip",
+   "M_IronSword_Guard"
+  ],
+  "dims": {
+   "IronSword": [
+    0.043,
+    1.017,
+    0.282
+   ]
+  }
+ },
+ "notes": "Hand item. Origin = grip point (centre of the grip); blade along +Z; cutting edge faces -Y (guard runs along Y). Parent to grip.R with zero offset. Swing-trail effect is a separate asset. | bbox min (-0.021, -0.141, -0.142) max (0.021, 0.141, 0.875)"
+}

@@ -1,0 +1,81 @@
+{
+ "asset": "Boar",
+ "tris": 882,
+ "blend": "Boar.blend",
+ "fbx": "Boar.fbx",
+ "clips": [
+  {
+   "name": "idle",
+   "loop": true,
+   "source": "se_idle/ne_idle",
+   "frames": 22,
+   "beats": "breathing heave, snout dips/sniffs at f10-16 with ear twitches"
+  },
+  {
+   "name": "run",
+   "loop": true,
+   "source": "se_run/ne_run",
+   "frames": 13,
+   "contact_frame": 2,
+   "note": "charging bound, head low; front hooves land ~f2, hind ~f8",
+   "events": [
+    {
+     "function": "OnFootstep",
+     "time": 0
+    },
+    {
+     "function": "OnFootstep",
+     "time": 0.5
+    }
+   ]
+  },
+  {
+   "name": "death",
+   "loop": false,
+   "source": "se_death/ne_death",
+   "frames": 10,
+   "contact_frame": 8,
+   "note": "staggers f4, topples f7, lies on its right side from f8 (held to f10)"
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "Boar_Body": 882
+  },
+  "armatures": {
+   "Boar_Rig": 23
+  },
+  "actions": {
+   "Boar_Rig|Boar_Rig|death": [
+    1.0,
+    10.0
+   ],
+   "Boar_Rig|Boar_Rig|idle": [
+    1.0,
+    22.0
+   ],
+   "Boar_Rig|Boar_Rig|run": [
+    1.0,
+    13.0
+   ]
+  },
+  "materials": [
+   "M_Boar_Bristle",
+   "M_Boar_BristleTip",
+   "M_Boar_Fur",
+   "M_Boar_FurDark",
+   "M_Boar_Hoof",
+   "M_Boar_Nostril",
+   "M_Boar_Snout",
+   "M_Boar_Tusk"
+  ],
+  "dims": {
+   "Boar_Body": [
+    0.673,
+    1.12,
+    1.642
+   ]
+  }
+ },
+ "notes": "Single skinned mesh (smooth procedural weights on body/neck/legs/ridge, rigid snout/tusks/hooves). Bones: STYLE quadruped set + ear.L/R, tail_1-2. Legs solved with 2-bone IK to planted hooves for idle/run (in place, root static)."
+}

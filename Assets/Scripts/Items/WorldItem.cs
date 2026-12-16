@@ -19,8 +19,9 @@ public class WorldItem : MonoBehaviour
     // every item currently marked Dropped, so Inventory can clear them cheaply
     public static readonly List<WorldItem> Dropped = new();
 
-    Collider2D pickupCollider;
-    YSort ysort;
+    Collider pickupCollider;
+    Rigidbody body;
+    bool bodyKinematic;
     bool held;
 
     public bool IsHeld => held;
@@ -28,8 +29,9 @@ public class WorldItem : MonoBehaviour
 
     void Awake()
     {
-        pickupCollider = GetComponentInChildren<Collider2D>();
-        ysort = GetComponent<YSort>();
+        pickupCollider = GetComponentInChildren<Collider>();
+        body = GetComponent<Rigidbody>();
+        if (body != null) bodyKinematic = body.isKinematic;
     }
 
     void OnDestroy() => ClearDropped();
@@ -37,10 +39,9 @@ public class WorldItem : MonoBehaviour
     public void SetHeld(bool value)
     {
         held = value;
-        pickupCollider.enabled = !value;   // off while held, on while in the world
-        // While held, the player's HeldItemSorter owns the item's sortingOrder;
-        // re-enable its own world Y-sort once it's dropped.
-        if (ysort != null) ysort.enabled = !value;
+        if (pickupCollider != null) pickupCollider.enabled = !value;   // off while held, on while in the world
+        // 3D: a body riding a hand bone (or a throw arc) must not simulate
+        if (body != null) body.isKinematic = value || bodyKinematic;
 
         if (value) ClearDropped();
         else if (!IsDropped)

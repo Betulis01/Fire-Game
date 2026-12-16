@@ -1,0 +1,40 @@
+{
+ "asset": "HitSpark_Axe",
+ "tris": 136,
+ "blend": "HitSpark_Axe.blend",
+ "fbx": "HitSpark_Axe.fbx",
+ "clips": [
+  {
+   "name": "play",
+   "loop": false,
+   "frames": 12,
+   "source": "Effects_Combat_Attack-effect tag AxeHitEffect (frames 13-16)"
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "HitSpark_Axe_Shards": 136
+  },
+  "armatures": {
+   "HitSpark_Axe_Rig": 14
+  },
+  "actions": {
+   "HitSpark_Axe_Rig|HitSpark_Axe_Rig|play": [
+    1.0,
+    13.0
+   ]
+  },
+  "materials": [
+   "M_HitSpark_Axe_Pink",
+   "M_HitSpark_Axe_Red"
+  ],
+  "dims": {
+   "HitSpark_Axe_Shards": [
+    0.073,
+    0.08,
+    0.073
+   ]
+  }
+ },
+ "notes": "Impact burst: 12 shard bones + core star, origin = impact point (not the ground). Shards pop out from the centre, keep drifting outward and shrink to scale 0 by the last frame. Emissive materials; disable shadow casting in Unity. Play once and destroy."
+}

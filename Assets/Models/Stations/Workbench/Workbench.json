@@ -1,0 +1,31 @@
+{
+ "asset": "Workbench",
+ "tris": 408,
+ "blend": "Workbench.blend",
+ "fbx": "Workbench.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "Workbench": 408
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_Workbench_Stone",
+   "M_Workbench_StoneDark",
+   "M_Workbench_Wood",
+   "M_Workbench_WoodDark",
+   "M_Workbench_WoodDeep",
+   "M_Workbench_WoodLight",
+   "M_Workbench_Wrap"
+  ],
+  "dims": {
+   "Workbench": [
+    1.449,
+    1.065,
+    0.836
+   ]
+  }
+ },
+ "notes": "Static prop. Front = -Y (long side, 1.4 m along X). Top surface at 0.9 m."
+}

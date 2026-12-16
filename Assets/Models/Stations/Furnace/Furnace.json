@@ -1,0 +1,99 @@
+{
+ "asset": "Furnace",
+ "tris": 1074,
+ "blend": "Furnace.blend",
+ "fbx": "Furnace.fbx",
+ "clips": [
+  {
+   "name": "ember",
+   "loop": true,
+   "source": "ember",
+   "frames": 13,
+   "duration_ms": 400
+  },
+  {
+   "name": "small",
+   "loop": true,
+   "source": "small",
+   "frames": 13,
+   "duration_ms": 400
+  },
+  {
+   "name": "medium",
+   "loop": true,
+   "source": "medium",
+   "frames": 13,
+   "duration_ms": 400
+  },
+  {
+   "name": "roaring",
+   "loop": true,
+   "source": "roaring",
+   "frames": 13,
+   "duration_ms": 400
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "Furnace_Body": 684,
+   "Furnace_Fire": 310,
+   "Furnace_Smoke": 80
+  },
+  "armatures": {
+   "Furnace_Rig": 16
+  },
+  "actions": {
+   "Furnace_Rig|Furnace_Rig|ember": [
+    1.0,
+    13.0
+   ],
+   "Furnace_Rig|Furnace_Rig|medium": [
+    1.0,
+    13.0
+   ],
+   "Furnace_Rig|Furnace_Rig|roaring": [
+    1.0,
+    13.0
+   ],
+   "Furnace_Rig|Furnace_Rig|small": [
+    1.0,
+    13.0
+   ]
+  },
+  "materials": [
+   "M_Furnace_Char",
+   "M_Furnace_Clay",
+   "M_Furnace_CoalGlow",
+   "M_Furnace_Fire_Dark",
+   "M_Furnace_Fire_Orange",
+   "M_Furnace_Fire_Pale",
+   "M_Furnace_Fire_Red",
+   "M_Furnace_Fire_Redor",
+   "M_Furnace_Fire_Yellow",
+   "M_Furnace_Hole",
+   "M_Furnace_Moss",
+   "M_Furnace_Rim",
+   "M_Furnace_Smoke",
+   "M_Furnace_Stone",
+   "M_Furnace_StoneDark"
+  ],
+  "dims": {
+   "Furnace_Body": [
+    1.472,
+    1.872,
+    1.465
+   ],
+   "Furnace_Fire": [
+    0.229,
+    1.782,
+    0.54
+   ],
+   "Furnace_Smoke": [
+    0.042,
+    0.036,
+    0.045
+   ]
+  }
+ },
+ "notes": "Fire flicker loops (12 frames @30fps, keyed every frame 1..13, frame 13 == frame 1). Mouth faces -Y (front). Mouth flames: flame_core, flame_1/2, flame_lick (licks out of the mouth at medium/roaring); chimney: flame_top, flame_top2 + top_glow disk (hidden = scale 0.001 at ember). smoke_1..4 / spark_1..2 rise from the chimney (scale 0.001 when unused). Bone light_anchor (non-deforming) at the mouth fire (0, -0.4, 0.2): parent the Unity point light to it. Fire materials are emissive."
+}

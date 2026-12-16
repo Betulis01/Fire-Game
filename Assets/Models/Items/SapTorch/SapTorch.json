@@ -1,0 +1,50 @@
+{
+ "asset": "SapTorch",
+ "tris": 350,
+ "blend": "SapTorch.blend",
+ "fbx": "SapTorch.fbx",
+ "clips": [
+  {
+   "name": "burn",
+   "loop": true,
+   "frames": 13,
+   "source": "Effects_Fire_Fire tag fire (4 x 100 ms)",
+   "notes": "12-frame flicker loop + closing key (f13 == f1)"
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "SapTorch": 350
+  },
+  "armatures": {
+   "SapTorch_Rig": 7
+  },
+  "actions": {
+   "SapTorch_Rig|SapTorch_Rig|burn": [
+    1.0,
+    13.0
+   ]
+  },
+  "materials": [
+   "M_SapTorch_Band",
+   "M_SapTorch_Banddark",
+   "M_SapTorch_Forange",
+   "M_SapTorch_Fred",
+   "M_SapTorch_Fwhite",
+   "M_SapTorch_Fyellow",
+   "M_SapTorch_Head",
+   "M_SapTorch_Headdark",
+   "M_SapTorch_Wood",
+   "M_SapTorch_Wooddark",
+   "M_SapTorch_Woodlit"
+  ],
+  "dims": {
+   "SapTorch": [
+    0.125,
+    0.906,
+    0.12
+   ]
+  }
+ },
+ "notes": "Hand item. Origin = grip (on the lower olive bands); handle along +Z; flame on top. 0.6 m handle+head. Flame is emissive (no light baked): add a Unity point light as child of bone \"light_anchor\" (it jitters a few mm in burn for shadow flicker). Sap variant: amber sap-soaked head, flame 1.2x bigger. | bbox min (-0.065, -0.043, -0.12) max (0.065, 0.076, 0.788)"
+}

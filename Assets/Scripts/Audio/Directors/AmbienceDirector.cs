@@ -93,7 +93,7 @@ public class AmbienceDirector : MonoBehaviour
         {
             Transform t = trees[Random.Range(0, trees.Count)];
             if (t == null) continue;
-            if (AudioSpace.RadiiAway(config, t.position, creak.rangeScale) < 0.9f) { at = t.position; return true; }
+            if (AudioSpace.RadiiAway(config, t.GroundPos(), creak.rangeScale) < 0.9f) { at = t.GroundPos(); return true; }
         }
         return false;
     }

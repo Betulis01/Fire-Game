@@ -8,7 +8,7 @@ using UnityEngine;
 // wanting a number on screen calls CombatText.Spawn(worldPos, amount, style).
 // A popup rises from the world point it was spawned at, re-placed over it every
 // frame, so it stays on the hit spot as the camera pans and zooms; its size is fixed
-// on screen. Font sizes are Tiny5's: 8 = one screen pixel per font pixel at 1080p.
+// on screen (3D: the world point is projected through the perspective camera). Font sizes are Tiny5's: 8 = one screen pixel per font pixel at 1080p.
 // Popups never overlap: a new one stays at its spawn point and any live popup it
 // would cover is pushed up above it (cascading), so the newest number sits at the
 // hit and earlier ones stack over it.
@@ -124,7 +124,9 @@ public class CombatText : MonoBehaviour
     // Over its world point, raised by its rise and stacking lift, on a whole pixel.
     void Place(DamagePopup p)
     {
-        Vector2 screen = cam.WorldToScreenPoint(p.WorldPoint);
+        Vector3 sp = cam.WorldToScreenPoint(p.WorldPoint);
+        if (sp.z < 0f) { p.Rect.anchoredPosition = new Vector2(-100000f, -100000f); return; }   // behind the camera
+        Vector2 screen = sp;
         RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, screen, null, out Vector2 local);
         local.y += p.Offset;
         p.Rect.anchoredPosition = new Vector2(Mathf.Round(local.x), Mathf.Round(local.y));

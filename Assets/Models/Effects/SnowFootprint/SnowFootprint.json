@@ -1,0 +1,37 @@
+{
+ "asset": "SnowFootprint",
+ "tris": 280,
+ "blend": "SnowFootprint.blend",
+ "fbx": "SnowFootprint.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "SnowFootprint_A": 100,
+   "SnowFootprint_B": 180
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_SnowFootprint_Floor",
+   "M_SnowFootprint_Rim",
+   "M_SnowFootprint_Shadow"
+  ],
+  "dims": {
+   "SnowFootprint_A": [
+    0.808,
+    0.045,
+    0.843
+   ],
+   "SnowFootprint_B": [
+    0.923,
+    0.06,
+    0.872
+   ]
+  }
+ },
+ "notes": "Two flat trodden-snow patch decals in one file: mesh SnowFootprint_A (from Effects_Snow_Walking_snow-trail, placed at x=-0.45) and SnowFootprint_B (snow-trail2, x=+0.45); each object origin = its patch centre on the ground, so zero the child position when spawning. Rim crest 4.5 cm high, floor 8 mm. No rig/anim. Spawn under each step rotated to the walking direction (long axis = X), alternate A/B, fade out in Unity. ~0.75 m wide (the sprite at 16 px/m would be ~1.4 m; scale up if a wider trail is wanted).",
+ "source": [
+  "Effects_Snow_Walking_snow-trail",
+  "Effects_Snow_Walking_snow-trail2"
+ ]
+}

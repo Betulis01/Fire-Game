@@ -1,0 +1,30 @@
+{
+ "asset": "Travois",
+ "tris": 376,
+ "blend": "Travois.blend",
+ "fbx": "Travois.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "Travois": 376
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_Travois_Bark",
+   "M_Travois_BarkDark",
+   "M_Travois_Lashing",
+   "M_Travois_Rope",
+   "M_Travois_Wood",
+   "M_Travois_WoodCut"
+  ],
+  "dims": {
+   "Travois": [
+    0.917,
+    0.164,
+    2.746
+   ]
+  }
+ },
+ "notes": "Static prop lying on the ground. Front (rope harness, where the poles cross) = -Y. Sprite tags ne/se are the two facings of the same object. ~2.75 m long incl. rope, 0.95 m wide at the back."
+}

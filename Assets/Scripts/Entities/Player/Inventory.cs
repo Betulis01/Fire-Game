@@ -42,8 +42,8 @@ public class Inventory : MonoBehaviour
     Equipment equipment;
     Loadout loadout;
     FoodUse food;
-    ContactFilter2D filter;
-    readonly List<Collider2D> overlap = new();
+    int pickupMask;
+    readonly List<Collider> overlap = new();
     readonly HashSet<WorldItem> underFeet = new();
 
     // raised after anything moves in or out, so the Player tab can redraw
@@ -60,8 +60,7 @@ public class Inventory : MonoBehaviour
         equipment = GetComponent<Equipment>();
         loadout = GetComponent<Loadout>();
         food = GetComponent<FoodUse>();
-        filter = new ContactFilter2D { useTriggers = true };
-        filter.SetLayerMask(LayerMask.GetMask("Interactable"));
+        pickupMask = LayerMask.GetMask("Interactable");
     }
 
     void OnEnable()
@@ -89,9 +88,10 @@ public class Inventory : MonoBehaviour
     {
         // pickup areas of the items under the player's feet
         overlap.Clear();
-        Physics2D.OverlapCircle(transform.position, pickupRadius, filter, overlap);
+        // 3D: a vertical capsule through the ground circle, triggers included
+        Ground.OverlapCircle(transform.GroundPos(), pickupRadius, overlap, pickupMask, QueryTriggerInteraction.Collide);
         underFeet.Clear();
-        foreach (Collider2D c in overlap)
+        foreach (Collider c in overlap)
         {
             WorldItem wi = c.GetComponentInParent<WorldItem>();
             if (wi != null) underFeet.Add(wi);
@@ -367,7 +367,7 @@ public class Inventory : MonoBehaviour
     public Vector3 WorldDropPoint()
     {
         float range = TryGetComponent(out PlayerInteractor interactor) ? interactor.maxDropDistance : 1.5f;
-        return UserInput.Instance.AimPoint(transform.position, hands.cam, range);
+        return UserInput.Instance.AimPoint(transform.GroundPos(), hands.cam, range);   // world point on the ground
     }
 
     // A loadout item dragged off the HUD into the world: into a receiver whose zone
@@ -404,7 +404,7 @@ public class Inventory : MonoBehaviour
         Place(s.item, pos);
         GameObject prefab = s.item.GetComponent<WorldItem>().item.prefab;
         for (int i = 1; i < s.count; i++)
-            Place(Instantiate(prefab), pos + (Vector3)(UnityEngine.Random.insideUnitCircle * spillScatter));
+            Place(Instantiate(prefab), pos + (UnityEngine.Random.insideUnitCircle * spillScatter).ToWorldDir());
         Changed?.Invoke();
     }
 
@@ -433,13 +433,12 @@ public class Inventory : MonoBehaviour
         slots[slot] = new Stack { item = item, count = count };
     }
 
+    // 3D: items rest on the ground (y = 0) at pos's ground point.
     static void Place(GameObject item, Vector3 pos)
     {
         item.transform.SetParent(null);
-        item.transform.SetPositionAndRotation(pos, Quaternion.identity);
+        item.transform.SetPositionAndRotation(pos.Flat(), Quaternion.identity);
         item.SetActive(true);
-        foreach (SpriteRenderer sr in item.GetComponentsInChildren<SpriteRenderer>(true))
-            sr.flipX = false;
         item.GetComponent<WorldItem>().SetHeld(false);
         ItemEvents.RaiseLanded(item);
     }

@@ -299,29 +299,42 @@ public class UserInput : MonoBehaviour
     // Mouse/pointer position in screen space (0 if no pointer device is present).
     public Vector2 PointerScreen => pointAction != null ? pointAction.ReadValue<Vector2>() : Vector2.zero;
 
-    // Mouse/pointer position projected into the world through the given camera.
+    // Mouse/pointer position projected onto the ground plane (y = 0) through the given
+    // camera, as a world point (x, 0, z).
     public Vector3 PointerWorld(Camera cam)
     {
         if (cam == null) return Vector3.zero;
-        return cam.ScreenToWorldPoint(PointerScreen);
+        return PointerGround(cam).ToWorld(0f);
     }
 
-    // Aim direction from a world-space origin. Gamepad mode: the right stick while
-    // it's past the deadzone, else the move direction, else the last of those (see
-    // UpdateGamepadAim) -- never the hidden cursor. Mouse mode: from the origin
-    // toward the cursor; the stick is ignored. Always a unit vector.
+    // Mouse/pointer position on the ground plane, in ground coords (worldX, worldZ).
+    public Vector2 PointerGround(Camera cam)
+    {
+        if (cam == null) return Vector2.zero;
+        return Ground.ScreenToGround(cam, PointerScreen);
+    }
+
+    // Aim direction from a ground-space origin (worldX, worldZ), as a ground direction.
+    // Gamepad mode: the right stick while it's past the deadzone, else the move
+    // direction, else the last of those (see UpdateGamepadAim) -- never the hidden
+    // cursor. Stick/move x/y map straight to ground x/z (up = +Z, away from the
+    // camera). Mouse mode: from the origin toward the cursor's point on the ground;
+    // the stick is ignored. Always a unit vector.
     public Vector2 AimDirection(Vector2 origin, Camera cam)
     {
         if (UsingGamepad) return gamepadAim;
 
         if (cam != null)
         {
-            Vector2 world = cam.ScreenToWorldPoint(PointerScreen);
-            Vector2 dir = world - origin;
+            Vector2 dir = PointerGround(cam) - origin;
             if (dir.sqrMagnitude > 0.0001f) return dir.normalized;
         }
         return Vector2.right;
     }
+
+    // World-position overload (e.g. transform.position): flattened to ground coords.
+    // Without it a Vector3 would silently convert to (x, y) instead of (x, z).
+    public Vector2 AimDirection(Vector3 worldOrigin, Camera cam) => AimDirection(worldOrigin.ToGround(), cam);
 
     // Once per frame, so every reader sees the same gamepad aim.
     void UpdateGamepadAim()
@@ -336,15 +349,23 @@ public class UserInput : MonoBehaviour
         if (move.sqrMagnitude >= aimStickDeadzone * aimStickDeadzone) gamepadAim = move.normalized;
     }
 
-    // A point along the aim direction from origin: at the pointer's distance for
-    // mouse (clamped to maxDistance) or at maxDistance for gamepad. Used to place
-    // ghosts (drop preview, build placement) under the cursor within a range.
-    public Vector3 AimPoint(Vector2 origin, Camera cam, float maxDistance)
+    // A point along the aim direction from origin, in ground coords: at the pointer's
+    // distance for mouse (clamped to maxDistance) or at maxDistance for gamepad.
+    public Vector2 AimGroundPoint(Vector2 origin, Camera cam, float maxDistance)
     {
         Vector2 aim = AimDirection(origin, cam);
         float dist = maxDistance;
         if (!UsingGamepad && cam != null)
-            dist = Mathf.Min((((Vector2)cam.ScreenToWorldPoint(PointerScreen)) - origin).magnitude, maxDistance);
+            dist = Mathf.Min((PointerGround(cam) - origin).magnitude, maxDistance);
         return origin + aim * dist;
     }
+
+    // Same point as a WORLD position on the ground (x, 0, z). Used to place ghosts
+    // (drop preview, build placement) under the cursor within a range.
+    public Vector3 AimPoint(Vector2 origin, Camera cam, float maxDistance) =>
+        AimGroundPoint(origin, cam, maxDistance).ToWorld(0f);
+
+    // World-position overload (e.g. transform.position): flattened to ground coords.
+    public Vector3 AimPoint(Vector3 worldOrigin, Camera cam, float maxDistance) =>
+        AimPoint(worldOrigin.ToGround(), cam, maxDistance);
 }

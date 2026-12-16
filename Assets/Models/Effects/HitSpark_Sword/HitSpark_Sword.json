@@ -1,0 +1,40 @@
+{
+ "asset": "HitSpark_Sword",
+ "tris": 120,
+ "blend": "HitSpark_Sword.blend",
+ "fbx": "HitSpark_Sword.fbx",
+ "clips": [
+  {
+   "name": "play",
+   "loop": false,
+   "frames": 12,
+   "source": "Effects_Combat_Attack-effect tag SwordHitEffect (frames 5-8)"
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "HitSpark_Sword_Shards": 120
+  },
+  "armatures": {
+   "HitSpark_Sword_Rig": 12
+  },
+  "actions": {
+   "HitSpark_Sword_Rig|HitSpark_Sword_Rig|play": [
+    1.0,
+    13.0
+   ]
+  },
+  "materials": [
+   "M_HitSpark_Sword_Pink",
+   "M_HitSpark_Sword_Red"
+  ],
+  "dims": {
+   "HitSpark_Sword_Shards": [
+    0.082,
+    0.09,
+    0.082
+   ]
+  }
+ },
+ "notes": "Impact burst: 10 shard bones + core star, origin = impact point (not the ground). Shards pop out from the centre, keep drifting outward and shrink to scale 0 by the last frame. Emissive materials; disable shadow casting in Unity. Play once and destroy."
+}

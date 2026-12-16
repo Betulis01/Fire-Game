@@ -1,0 +1,50 @@
+{
+ "asset": "Stone",
+ "tris": 156,
+ "blend": "Stone.blend",
+ "fbx": "Stone.fbx",
+ "clips": [
+  {
+   "name": "hit",
+   "loop": false,
+   "frames": 12,
+   "source": "hit (frames 1-4, 4x100ms)",
+   "contact_frame": 1
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "Stone_Body": 100,
+   "Stone_Snow": 56
+  },
+  "armatures": {
+   "Stone_Rig": 2
+  },
+  "actions": {
+   "Stone_Rig|Stone_Rig|hit": [
+    1.0,
+    12.0
+   ]
+  },
+  "materials": [
+   "M_Stone_Snow",
+   "M_Stone_Stone",
+   "M_Stone_StoneDark",
+   "M_Stone_StoneHi",
+   "M_Stone_StoneLight"
+  ],
+  "dims": {
+   "Stone_Body": [
+    0.799,
+    0.524,
+    0.721
+   ],
+   "Stone_Snow": [
+    0.983,
+    0.068,
+    0.825
+   ]
+  }
+ },
+ "notes": "Bones root/body, body pivots at ground centre. Snow rim bound to root. Hit particles -> Unity VFX."
+}

@@ -120,7 +120,7 @@ public class WeaponUse : MonoBehaviour
 
     // World point swings originate from (aim direction + strike center). Uses the
     // assigned aimOrigin, falling back to this transform if none is set.
-    public Vector2 Origin => aimOrigin != null ? (Vector2)aimOrigin.position : (Vector2)transform.position;
+    public Vector2 Origin => aimOrigin != null ? aimOrigin.GroundPos() : transform.GroundPos();   // ground coords (x, z)
 
     void Awake()
     {
@@ -395,7 +395,8 @@ public class WeaponUse : MonoBehaviour
         else if (pending.ranged != null)
         {
             RangedWeapon ranged = pending.ranged;
-            Projectile arrow = Instantiate(ranged.projectilePrefab, origin + dir * ranged.spawnOffset, Quaternion.identity);
+            // 3D: projectiles fly at ~0.5 units above the ground, facing the shot
+            Projectile arrow = Instantiate(ranged.projectilePrefab, (origin + dir * ranged.spawnOffset).ToWorld(0.5f), Ground.FacingRotation(dir));
             float speed = ranged.GetSpeed(pending.chargeFraction);
             float range = ranged.GetRange(pending.chargeFraction, pending.tool.range);
             arrow.Launch(attack, gameObject, dir, speed, range);

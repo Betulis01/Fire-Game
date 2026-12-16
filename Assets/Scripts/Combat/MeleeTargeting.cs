@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+// 3D: all of this is flat maths in ground coordinates (world X, world Z); colliders
+// are measured through Ground.ClosestGroundPoint on a horizontal slice of the volume.
+
 // How a swing ranks the targets inside its cone when picking the primary.
 //   AimAngle: smallest angle off the aim (the player's soft-targeting), then nearest.
 //   Distance: nearest to the wielder (AI fallback, all-around spins).
@@ -69,7 +72,7 @@ public static class MeleeTargeting
         public bool inReach;   // within shape.range, no step needed
     }
 
-    static readonly List<Collider2D> overlap = new();
+    static readonly List<Collider> overlap = new();
     static readonly List<Candidate> candidates = new();
 
     // Fills `results` (cleared first) with the primary first, then the secondaries.
@@ -95,7 +98,7 @@ public static class MeleeTargeting
         // along, so there it's simply the nearest to the wielder. Repeated min-scan:
         // the cap is tiny.
         bool radial = q.shape.arcAngle >= 360f;
-        Vector2 at = p.hurtbox.Owner.transform.position;
+        Vector2 at = p.hurtbox.Owner.transform.GroundPos();
         candidates.RemoveAt(primary);
         while (results.Count < q.shape.maxTargets)
         {
@@ -105,7 +108,7 @@ public static class MeleeTargeting
             {
                 Candidate c = candidates[i];
                 if (c.tier == TierGlancing || !c.inReach) continue;
-                float d = radial ? c.distance : ((Vector2)c.hurtbox.Owner.transform.position - at).sqrMagnitude;
+                float d = radial ? c.distance : (c.hurtbox.Owner.transform.GroundPos() - at).sqrMagnitude;
                 if (best < 0 || c.tier < candidates[best].tier || (c.tier == candidates[best].tier && d < bestDist))
                 {
                     best = i;
@@ -169,14 +172,13 @@ public static class MeleeTargeting
     {
         candidates.Clear();
 
-        ContactFilter2D filter = new ContactFilter2D { useTriggers = true };
-        filter.SetLayerMask(q.targetLayers);
-        overlap.Clear();
+        // 3D: a vertical capsule through the ground circle, triggers included (hurt
+        // regions are triggers); the cone itself stays flat on the ground plane.
         float reach = q.shape.range + Mathf.Max(0f, q.lungeBuffer);
-        Physics2D.OverlapCircle(q.origin, reach, filter, overlap);
+        Ground.OverlapCircle(q.origin, reach, overlap, q.targetLayers, QueryTriggerInteraction.Collide);
 
         float half = q.shape.arcAngle * 0.5f;
-        foreach (Collider2D col in overlap)
+        foreach (Collider col in overlap)
         {
             // only a hurt region counts (not an entity's blocker on the same layer)
             if (!Hurtbox.TryGet(col, out Hurtbox hb) || hb.Owner == q.owner || !hb.CanBeHit) continue;
@@ -208,13 +210,13 @@ public static class MeleeTargeting
     // rather than its pivot (a tree's hurtbox is a tall polygon). Two probes: the
     // collider's nearest point to the apex, and its nearest point to the aim line;
     // whichever sits closer to the aim (and still within `range`) is the contact point.
-    static bool InCone(Collider2D col, in TargetQuery q, float range, float half,
+    static bool InCone(Collider col, in TargetQuery q, float range, float half,
                        out Vector2 point, out float angle, out float distance)
     {
         Vector2 o = q.origin;
         Vector2 dir = q.direction;
 
-        point = col.ClosestPoint(o);
+        point = col.ClosestGroundPoint(o);
         Vector2 to = point - o;
         distance = to.magnitude;
         angle = 0f;
@@ -224,8 +226,8 @@ public static class MeleeTargeting
         angle = Vector2.Angle(dir, to);
         if (half >= 180f) return true;
 
-        float t = Mathf.Clamp(Vector2.Dot((Vector2)col.bounds.center - o, dir), 0f, range);
-        Vector2 onAim = col.ClosestPoint(o + dir * t);
+        float t = Mathf.Clamp(Vector2.Dot(col.bounds.center.ToGround() - o, dir), 0f, range);
+        Vector2 onAim = col.ClosestGroundPoint(o + dir * t);
         Vector2 toAim = onAim - o;
         float aimDist = toAim.magnitude;
         if (aimDist <= range)

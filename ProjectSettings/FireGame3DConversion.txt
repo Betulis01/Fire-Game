@@ -1,0 +1,56 @@
+# Fire Game 3D converter: prefabs already converted to 3D (guid path). Delete a line to reconvert that prefab's transforms.
+2c3d4e5f60718293a4b5c6d7e8f90112 Assets/Prefabs/Effects/Burning/BurningEffect.prefab
+364b740c694e8bc46a0b21020d50499f Assets/Prefabs/Effects/Hit Effects/Blood/BloodHitEffect.prefab
+5e9c2b74d1a84f3c8b6e0a2f4d7c1b98 Assets/Prefabs/Effects/Hit Effects/Blood/BloodSplatter.prefab
+9a4d2f6e1c8b4705b3e9f0a2d6c4b871 Assets/Prefabs/Effects/Hit Effects/Blood/HitBloodSplatter.prefab
+c4f10a2dc8c8b42419e1a78f5c039208 Assets/Prefabs/Effects/Tool Swing Effects/Axe/AxeSwingEffect.prefab
+46762b09ed3853d428e392bb6487c48a Assets/Prefabs/Effects/Tool Swing Effects/Bow/BowSwingEffect.prefab
+2e23bd40fd702754c97727638d6df176 Assets/Prefabs/Effects/Tool Swing Effects/Fists/FistsSwingEffect.prefab
+3f2a1901ee04a494281b6aa802136895 Assets/Prefabs/Effects/Tool Swing Effects/Sword/SwordSwingEffect.prefab
+d4f5e917f5ecabb4c9e34f26a038f600 Assets/Prefabs/Entities/Enemy/Boar.prefab
+5c22af3db0398eb45ae8ee031c7dcffc Assets/Prefabs/Entities/Enemy/Deer.prefab
+0ea381230697ef946be99c9bc7f180bf Assets/Prefabs/Entities/Enemy/Enemy.prefab
+7d28235ef211ec14e810d589bed0f5e9 Assets/Prefabs/Entities/Enemy/Polar Bear.prefab
+0e98deeedf8e7b1438d563fd45ead5d8 Assets/Prefabs/Entities/Enemy/TargetDummy.prefab
+20bd62b63802c2845b24a948cde0afcb Assets/Prefabs/Entities/Enemy/Wolf.prefab
+83f6284895c37214ab848654ebbc5a50 Assets/Prefabs/Entities/Food/Polar Bear Meat/Polar Bear Meat Cooked.prefab
+0b53a9db63c1a854c9890db5e2244147 Assets/Prefabs/Entities/Food/Polar Bear Meat/Polar Bear Meat.prefab
+16a9bf991f424c3b87180020acf50a77 Assets/Prefabs/Entities/Gear/Burlap Pants.prefab
+8304b20d93b74b0594e9d3f0ed9d0258 Assets/Prefabs/Entities/Gear/Iron Helmet.prefab
+8b4b4e7aaca042a2aa63a2e2160c4e07 Assets/Prefabs/Entities/Gear/Pouch.prefab
+07f54fe032b44c60a89f5d07368e6e33 Assets/Prefabs/Entities/Gear/Small Bag.prefab
+575d8828520733b43a459c991f1afd7e Assets/Prefabs/Entities/Ground/Grey Alder Wood.prefab
+759fe45aced01a7d87892cde95539671 Assets/Prefabs/Entities/Ground/Grey Alder.prefab
+6e1d83c2f4a94b59e7b2a0d5c318f6b8 Assets/Prefabs/Entities/Ground/Iron Bar.prefab
+24826c723eb1aaa4084affea637d4ade Assets/Prefabs/Entities/Ground/Iron Ore.prefab
+f60a5577e7bc1de41a1ea764a7955405 Assets/Prefabs/Entities/Ground/Iron Stone.prefab
+ae049fed87a041b0a9166efed231fe7f Assets/Prefabs/Entities/Ground/Rock.prefab
+46e2eded97f871e48ad022a01860cf33 Assets/Prefabs/Entities/Ground/Sap.prefab
+2b25a5f193ee9cb4db5ed8914ed19272 Assets/Prefabs/Entities/Ground/Scots Pine Wood.prefab
+de3742ccd54ed7d4c9b23f4e8cd3c2cf Assets/Prefabs/Entities/Ground/Scots Pine.prefab
+55f9ede98f61ea84db625c14077ecf38 Assets/Prefabs/Entities/Ground/Stick.prefab
+9fd8ce11f33fb314ebdd649d225aa4ca Assets/Prefabs/Entities/Ground/Stone Ore.prefab
+8727597e14924e74591132fff310bd59 Assets/Prefabs/Entities/Ground/Stone.prefab
+6777f3406c280194eb096055f3c54bf6 Assets/Prefabs/Entities/Materials/Burlap.prefab
+efd97ca2fabe92a4799abb55101d6729 Assets/Prefabs/Entities/Materials/Hemp.prefab
+102ea13938d8b28459fdda49a0c26bf2 Assets/Prefabs/Entities/Materials/Leather.prefab
+7a89b9d2bdcd93d4ea003b4f5da8b467 Assets/Prefabs/Entities/Plants/Hemp Plant.prefab
+0d34832ba22551f66b095302430c5aa3 Assets/Prefabs/Entities/Plants/Red Berries/Blue Berries.prefab
+2feed62ff7b4b1956dbc282c7cff0229 Assets/Prefabs/Entities/Plants/Red Berries/Red Berries.prefab
+3f6af4e64471e35448fce45ecdb192b4 Assets/Prefabs/Entities/Player/Player.prefab
+f2a169556fe04d1da1b272bde24d2752 Assets/Prefabs/Skills/Axe Throw.prefab
+42c79c3c917b4a69a48a0929d0a75d90 Assets/Prefabs/Skills/Thrown Axe.prefab
+81029ea45da3411fb7ec8a199e35b799 Assets/Prefabs/Skills/Whirlwind.prefab
+9b93e44d92aa5fc488c383d563d35a98 Assets/Prefabs/Stations/Campfire.prefab
+c23d89e7014c3f6438bc4e8ffd01ae91 Assets/Prefabs/Stations/Furnace.prefab
+f0b87646c92a797468a72ad89e588108 Assets/Prefabs/Stations/Workbench.prefab
+4fbeac2623bf60c47ad3c4ad209c8b90 Assets/Prefabs/Tools/Arrow.prefab
+f368b5d0f12f633449ddd146034d0a12 Assets/Prefabs/Tools/Bow.prefab
+a1f15700b8c34d6e9f0a1b2c3d4e5f60 Assets/Prefabs/Tools/Fists.prefab
+4e123dd5702eba3418af22c15bdc5e59 Assets/Prefabs/Tools/FistsEnemy.prefab
+8b5c0f54e32faf54fbd0b28ab3b948cd Assets/Prefabs/Tools/Iron Sword.prefab
+b7eada7f50eb8c145bbe4b1874b869c7 Assets/Prefabs/Tools/Sap Torch.prefab
+b1c2d3e4f5a60718293a4b5c6d7e8f90 Assets/Prefabs/Tools/Shield.prefab
+c8ee75a8feac6234ba821e9bd5dd1a78 Assets/Prefabs/Tools/Stone Axe.prefab
+773b87f4bda101b40a0e6353d5ccaf71 Assets/Prefabs/Tools/Stone Pickaxe.prefab
+f2c1536e3143e10429dff5807401e194 Assets/Prefabs/Tools/Torch.prefab

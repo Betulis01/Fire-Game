@@ -1,0 +1,30 @@
+{
+ "asset": "Arrow",
+ "tris": 102,
+ "blend": "Arrow.blend",
+ "fbx": "Arrow.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "Arrow": 102
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_Arrow_Feather",
+   "M_Arrow_Feather2",
+   "M_Arrow_Head",
+   "M_Arrow_Headlit",
+   "M_Arrow_Shaft",
+   "M_Arrow_Shaftlit"
+  ],
+  "dims": {
+   "Arrow": [
+    0.075,
+    0.065,
+    0.75
+   ]
+  }
+ },
+ "notes": "Projectile / hand item. Shaft along Y, point faces -Y (Unity +Z forward). Origin = centre of mass (geometry shifted +0.089 m along Y; the point is 0.311 m ahead of it). 0.75 m long. Nock end at +Y for parenting to the bow string (bone \"string\" of Bow). | bbox min (-0.037, -0.311, -0.023) max (0.037, 0.439, 0.042)"
+}

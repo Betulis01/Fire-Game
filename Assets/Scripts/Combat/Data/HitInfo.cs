@@ -13,8 +13,8 @@ public readonly struct HitInfo
     public readonly bool isCrit;
     public readonly bool isPrimary;           // the swing's primary target (single-target procs key off this)
     public readonly ToolKind kind;
-    public readonly Vector2 point;            // contact point on the victim, world space
-    public readonly Vector2 direction;        // unit vector, attacker -> victim
+    public readonly Vector2 point;            // contact point on the victim, ground coords (world X, Z)
+    public readonly Vector2 direction;        // unit ground vector, attacker -> victim
     public readonly float targetKnockback;    // shove for the victim
     public readonly float selfKnockback;      // recoil for the attacker
 

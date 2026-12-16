@@ -1,0 +1,49 @@
+{
+ "asset": "TargetDummy",
+ "tris": 582,
+ "blend": "TargetDummy.blend",
+ "fbx": "TargetDummy.fbx",
+ "clips": [
+  {
+   "name": "hit",
+   "loop": false,
+   "frames": 24,
+   "source": "(none: sprite is a single static frame)",
+   "contact_frame": 1,
+   "notes": "impact at f1, max tilt back (+Y) f3, damped wobble to rest at f24; slight squash of the body"
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "TargetDummy": 582
+  },
+  "armatures": {
+   "TargetDummy_Rig": 4
+  },
+  "actions": {
+   "TargetDummy_Rig|TargetDummy_Rig|hit": [
+    1.0,
+    24.0
+   ]
+  },
+  "materials": [
+   "M_TargetDummy_Eye",
+   "M_TargetDummy_Green",
+   "M_TargetDummy_Lime",
+   "M_TargetDummy_Limelit",
+   "M_TargetDummy_Teal",
+   "M_TargetDummy_Tealdark",
+   "M_TargetDummy_Wood",
+   "M_TargetDummy_Wooddark",
+   "M_TargetDummy_Woodlit"
+  ],
+  "dims": {
+   "TargetDummy": [
+    0.84,
+    1.56,
+    0.739
+   ]
+  }
+ },
+ "notes": "Training dummy, faces -Y, origin at ground centre, ~1.57 m tall. Stand (bone root) stays planted; bone post springs from the collar, body and head lag. Colours from the green placeholder sprite."
+}

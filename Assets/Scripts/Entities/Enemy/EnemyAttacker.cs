@@ -41,7 +41,7 @@ public class EnemyAttacker : MonoBehaviour
     Vector2 aimDir;
     Transform swingTarget;   // the aggro target the armed swing was aimed at
 
-    public Vector2 Origin => aimOrigin != null ? (Vector2)aimOrigin.position : (Vector2)transform.position;
+    public Vector2 Origin => aimOrigin != null ? aimOrigin.GroundPos() : transform.GroundPos();
 
     // Direction of the last (or current) swing, for debug visualization. Zero
     // until this enemy has swung at least once.
@@ -54,7 +54,7 @@ public class EnemyAttacker : MonoBehaviour
         get
         {
             if (armed || brain == null || brain.AggroTarget == null) return aimDir;
-            Vector2 to = (Vector2)brain.AggroTarget.position - Origin;
+            Vector2 to = brain.AggroTarget.GroundPos() - Origin;
             return to.sqrMagnitude > 1e-6f ? to.normalized : aimDir;
         }
     }
@@ -93,7 +93,7 @@ public class EnemyAttacker : MonoBehaviour
         Transform target = brain.AggroTarget;
         if (target == null) return;
 
-        Vector2 toTarget = (Vector2)target.position - Origin;
+        Vector2 toTarget = target.GroundPos() - Origin;
         if (toTarget.magnitude > attackRange) return;
 
         aimDir = toTarget.normalized;

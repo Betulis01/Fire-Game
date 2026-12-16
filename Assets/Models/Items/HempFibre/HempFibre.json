@@ -1,0 +1,30 @@
+{
+ "asset": "HempFibre",
+ "tris": 238,
+ "blend": "HempFibre.blend",
+ "fbx": "HempFibre.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "HempFibre": 238
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_HempFibre_G1",
+   "M_HempFibre_G2",
+   "M_HempFibre_G3",
+   "M_HempFibre_G4",
+   "M_HempFibre_Leaf",
+   "M_HempFibre_Tie"
+  ],
+  "dims": {
+   "HempFibre": [
+    0.515,
+    0.06,
+    0.14
+   ]
+  }
+ },
+ "notes": "Bundle of hemp fibre stalks tied in the middle, a few leaves at one end. Ground pickup: lies flat, origin at centre bottom (z=0). | bbox min (-0.257, -0.07, 0.0) max (0.257, 0.07, 0.06)"
+}

@@ -16,7 +16,11 @@ public enum HandSide { Left, Right }
 [RequireComponent(typeof(Loadout))]
 public class Hands : MonoBehaviour
 {
-    public Transform leftHand;    // empty child transforms on the player body
+    [Tooltip("Left (Main Hand) anchor. 3D: the model's grip.L bone (ModelRig.gripL) is used " +
+             "unless this is already a transform inside the model.")]
+    public Transform leftHand;
+    [Tooltip("Right (Off Hand) anchor. 3D: the model's grip.R bone (ModelRig.gripR) is used " +
+             "unless this is already a transform inside the model.")]
     public Transform rightHand;
 
     [Tooltip("Default bare-hands weapon (a Fists prefab with Tool + MeleeWeapon). One is " +
@@ -24,9 +28,6 @@ public class Hands : MonoBehaviour
              "loadout slot.")]
     public GameObject fistsPrefab;
 
-    [Tooltip("Source of the west-facing mirror flip. Falls back to a PlayerAnimator " +
-             "on this GameObject.")]
-    [SerializeField] PlayerAnimator playerAnimator;
 
     [Tooltip("How far the two halves of a load put down at once scatter around the spot.")]
     [SerializeField] float dropScatter = 0.15f;
@@ -52,8 +53,8 @@ public class Hands : MonoBehaviour
 
     void Awake()
     {
-        if (playerAnimator == null) playerAnimator = GetComponent<PlayerAnimator>();
         loadout = GetComponent<Loadout>();
+        ResolveGrips();
         leftFists = SpawnFists(leftHand);
         rightFists = SpawnFists(rightHand);
     }
@@ -107,43 +108,43 @@ public class Hands : MonoBehaviour
     // false for the Off Hand while the Main Hand's tool needs both hands
     bool HasFreeOffHand(HandSide side) => side == HandSide.Left || !loadout.MainIsTwoHanded(loadout.ActiveSet);
 
-    // The physical transform a hand's item should render at right now. leftHand/
-    // rightHand are fixed anchors, but which one visually reads as "left"/"right"
-    // flips when the player mirrors to face west (PlayerAnimator.FlipX) -- so the
-    // anchor for a side swaps too, and the item shown on it is re-parented onto it
-    // here rather than staying stuck on whichever anchor it was attached to.
-    // This holds mid-attack too: PlayerAnimator.PlayAttack flips the clip's _l/_r
-    // suffix on the same mirror, so a west-facing left-hand swing plays the _r
-    // clip, which animates rightHand -- exactly the anchor this swap puts the
-    // left item on.
+    // 3D: the hand anchors are the model's grip bones (ModelRig.gripL / gripR: hand
+    // items have their origin at the grip, handle along +Z). A serialized anchor that
+    // already lives inside the model (set by the converter) wins; one outside it (the
+    // old 2D hand rig) gives way to the bone.
+    void ResolveGrips()
+    {
+        ModelRig rig = GetComponent<ModelRig>();
+        if (rig == null) return;
+        Transform model = rig.model;
+        if (model == null && transform.childCount > 0) model = transform.Find("Model") ?? transform.GetChild(0);
+        if (model == null) return;
+
+        Transform gripL = rig.gripL != null ? rig.gripL : ModelRig.FindDeep(model, "grip.L");
+        Transform gripR = rig.gripR != null ? rig.gripR : ModelRig.FindDeep(model, "grip.R");
+        if (gripL != null && (leftHand == null || !leftHand.IsChildOf(model))) leftHand = gripL;
+        if (gripR != null && (rightHand == null || !rightHand.IsChildOf(model))) rightHand = gripR;
+    }
+
+    // The physical transform a hand's item hangs on right now: that hand's grip. (In
+    // 2D the anchors swapped when the sprite mirrored to face west; the 3D model turns
+    // instead, so each side keeps its own hand.) The item shown is re-parented onto it
+    // here if it isn't there already.
     public Transform Anchor(HandSide side)
     {
-        Transform anchor = (side == HandSide.Right) != FlipX ? rightHand : leftHand;
+        Transform anchor = side == HandSide.Right ? rightHand : leftHand;
 
         GameObject item = Shown(side);
         if (item != null && item.transform.parent != anchor) Attach(item, anchor, worldPositionStays: false);
         return anchor;
     }
 
-    bool FlipX => playerAnimator != null && playerAnimator.FlipX;
-
-    // Parent an item onto a hand anchor and match its sprite to the west-facing
-    // mirror. The anchor's own mirror (PlayerAnimator.LateUpdate) only moves and
-    // rotates the item, so asymmetric art (an axe head) needs flipX to read
-    // mirrored too. FlipX only changes together with the anchor swap above, so
-    // re-attaching is the one place the flip needs updating.
+    // Parent an item onto a hand anchor, its grip origin on the bone.
     void Attach(GameObject item, Transform anchor, bool worldPositionStays = true)
     {
         item.transform.SetParent(anchor, worldPositionStays);
         item.transform.localPosition = Vector3.zero;
         item.transform.localRotation = Quaternion.identity;
-        SetSpriteFlip(item, FlipX);
-    }
-
-    static void SetSpriteFlip(GameObject item, bool flip)
-    {
-        foreach (SpriteRenderer sr in item.GetComponentsInChildren<SpriteRenderer>(true))
-            sr.flipX = flip;
     }
 
     // Move a world item onto the given hand; false when that hand is already full.
@@ -169,11 +170,12 @@ public class Hands : MonoBehaviour
     // Drop a hand's item at the player's feet, a little toward the aim.
     public void Drop(HandSide side)
     {
-        Vector2 aim = UserInput.Instance.AimDirection(transform.position, cam);
-        DropAt(side, transform.position + (Vector3)(aim * 0.5f));
+        Vector2 aim = UserInput.Instance.AimDirection(transform.GroundPos(), cam);
+        DropAt(side, (transform.GroundPos() + aim * 0.5f).ToWorld());
     }
 
-    // Drop a hand's item at an explicit world position (e.g. a ghost-aimed drop).
+    // Drop a hand's item at an explicit world position (e.g. a ghost-aimed drop); it
+    // comes to rest on the ground there.
     public void DropAt(HandSide side, Vector3 dropPos)
     {
         GameObject item = Held(side);
@@ -193,7 +195,6 @@ public class Hands : MonoBehaviour
         if (item == null) return null;
 
         item.transform.SetParent(null, true);
-        SetSpriteFlip(item, false);
         Set(side, null);
         Refresh();
         Changed?.Invoke();
@@ -209,7 +210,7 @@ public class Hands : MonoBehaviour
         {
             GameObject item = Held(side);
             if (item == null) continue;
-            Place(item, pos + (Vector3)(UnityEngine.Random.insideUnitCircle * dropScatter));
+            Place(item, pos + (UnityEngine.Random.insideUnitCircle * dropScatter).ToWorldDir());
             Set(side, null);
         }
         Refresh();
@@ -219,8 +220,9 @@ public class Hands : MonoBehaviour
     void Place(GameObject item, Vector3 pos)
     {
         item.transform.SetParent(null);
-        item.transform.position = pos;
-        SetSpriteFlip(item, false);
+        // items rest on the ground (y 0), upright, keeping only their heading
+        item.transform.SetPositionAndRotation(new Vector3(pos.x, 0f, pos.z),
+                                              Quaternion.Euler(0f, item.transform.eulerAngles.y, 0f));
         item.GetComponent<WorldItem>().SetHeld(false);
         ItemEvents.RaiseLanded(item);
     }
@@ -255,6 +257,7 @@ public class Hands : MonoBehaviour
         if (fistsPrefab == null || hand == null) return null;
         GameObject f = Instantiate(fistsPrefab, hand);
         f.transform.localPosition = Vector3.zero;
+        f.transform.localRotation = Quaternion.identity;
         return f;
     }
 

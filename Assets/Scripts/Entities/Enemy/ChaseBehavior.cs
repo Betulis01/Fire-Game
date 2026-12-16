@@ -16,7 +16,7 @@ public class ChaseBehavior : MonoBehaviour, IEnemyMoveBehavior
     {
         if (target == null) return Vector2.zero;
 
-        Vector2 toTarget = (Vector2)target.position - (Vector2)self.position;
+        Vector2 toTarget = target.GroundPos() - self.GroundPos();
         if (toTarget.magnitude <= stopDistance)
         {
             reached = true;

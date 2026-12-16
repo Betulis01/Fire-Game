@@ -1,0 +1,29 @@
+{
+ "asset": "SmallBag",
+ "tris": 226,
+ "blend": "SmallBag.blend",
+ "fbx": "SmallBag.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "SmallBag": 226
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_SmallBag_Body",
+   "M_SmallBag_Dark",
+   "M_SmallBag_Hole",
+   "M_SmallBag_Shade",
+   "M_SmallBag_String"
+  ],
+  "dims": {
+   "SmallBag": [
+    0.157,
+    0.221,
+    0.126
+   ]
+  }
+ },
+ "notes": "Wearable pouch. Origin = belt attach point (top of the strap, on the back/+Y side); the bag hangs down (-Z), front faces -Y. Parent to a hip/belt socket with zero offset. ~0.22 m tall. | bbox min (-0.079, -0.063, -0.215) max (0.079, 0.063, 0.006)"
+}

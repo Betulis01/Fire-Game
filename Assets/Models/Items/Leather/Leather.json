@@ -1,0 +1,27 @@
+{
+ "asset": "Leather",
+ "tris": 126,
+ "blend": "Leather.blend",
+ "fbx": "Leather.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "Leather": 126
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_Leather_Edge",
+   "M_Leather_Top",
+   "M_Leather_Under"
+  ],
+  "dims": {
+   "Leather": [
+    0.387,
+    0.023,
+    0.225
+   ]
+  }
+ },
+ "notes": "Folded hide (flap folded back over itself). Ground pickup: lies flat, origin at centre bottom (z=0). | bbox min (-0.193, -0.112, 0.0) max (0.193, 0.112, 0.023)"
+}

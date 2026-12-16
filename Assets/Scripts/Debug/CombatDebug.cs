@@ -9,7 +9,7 @@ using UnityEngine.Rendering;
 //     its armed swing's latched aim) and also shows attackRange (orange)
 //   - every EnemyBrain's detection radius (cyan) -- otherwise only an
 //     Editor-only OnDrawGizmosSelected, invisible here without this
-//   - every other Collider2D in the scene (cyan) -- blockers, interaction
+//   - every other Collider in the scene (cyan, its ground footprint) -- blockers, interaction
 //     zones, deposit zones, world bounds, anything not already drawn above
 // Draws in the Game and Scene views via GL (works under URP). Self-contained:
 // delete this one file to remove the feature. Note: DebugReadout also uses C, so
@@ -23,7 +23,7 @@ public class CombatDebug : MonoBehaviour
     static readonly Color ColliderColor = Color.cyan;
     static readonly Color DetectionColor = Color.cyan;
 
-    readonly HashSet<Collider2D> drawnColliders = new();
+    readonly HashSet<Collider> drawnColliders = new();
 
     bool show = false;
     Material lineMat;
@@ -53,7 +53,7 @@ public class CombatDebug : MonoBehaviour
 
         foreach (Hurtbox hb in FindObjectsByType<Hurtbox>(FindObjectsSortMode.None))
         {
-            Collider2D col = hb.HurtCollider != null ? hb.HurtCollider : hb.GetComponentInChildren<Collider2D>();
+            Collider col = hb.HurtCollider != null ? hb.HurtCollider : hb.GetComponentInChildren<Collider>();
             if (col == null) continue;
             drawnColliders.Add(col);
             DrawCollider(col, HurtColor);
@@ -94,11 +94,11 @@ public class CombatDebug : MonoBehaviour
         // (Editor-only, needs the object selected), so it's otherwise invisible in
         // this GL-based overlay unlike everything else here.
         foreach (EnemyBrain brain in FindObjectsByType<EnemyBrain>(FindObjectsSortMode.None))
-            DrawCircle(brain.transform.position, brain.detectionRadius, DetectionColor);
+            DrawCircle(brain.transform.GroundPos(), brain.detectionRadius, DetectionColor);
 
         // Every other physics collider in the scene -- blockers, interaction zones,
         // deposit zones, world bounds, anything not already drawn as a Hurtbox above.
-        foreach (Collider2D col in FindObjectsByType<Collider2D>(FindObjectsSortMode.None))
+        foreach (Collider col in FindObjectsByType<Collider>(FindObjectsSortMode.None))
         {
             if (drawnColliders.Contains(col)) continue;
             DrawCollider(col, ColliderColor);
@@ -108,21 +108,28 @@ public class CombatDebug : MonoBehaviour
         GL.PopMatrix();
     }
 
-    void DrawCollider(Collider2D col, Color color)
+    // 3D: each collider's footprint on the ground plane -- a circle for a vertical
+    // capsule or a sphere, else its bounds' XZ rectangle.
+    void DrawCollider(Collider col, Color color)
     {
-        if (col == null) return;
+        if (col == null || !col.enabled) return;
 
-        if (col is CircleCollider2D circle)
+        Vector3 s = col.transform.lossyScale;
+        float horiz = Mathf.Max(Mathf.Abs(s.x), Mathf.Abs(s.z));
+        if (col is CapsuleCollider capsule && capsule.direction == 1)
         {
-            Vector2 c = circle.transform.TransformPoint(circle.offset);
-            Vector3 s = col.transform.lossyScale;
-            float r = circle.radius * Mathf.Max(Mathf.Abs(s.x), Mathf.Abs(s.y));
-            DrawCircle(c, r, color);
+            Vector2 c = capsule.transform.TransformPoint(capsule.center).ToGround();
+            DrawCircle(c, capsule.radius * horiz, color);
+        }
+        else if (col is SphereCollider sphere)
+        {
+            Vector2 c = sphere.transform.TransformPoint(sphere.center).ToGround();
+            DrawCircle(c, sphere.radius * Mathf.Max(horiz, Mathf.Abs(s.y)), color);
         }
         else
         {
             Bounds b = col.bounds;
-            DrawRect(b.min, b.max, color);
+            DrawRect(b.min.ToGround(), b.max.ToGround(), color);
         }
     }
 
@@ -177,11 +184,15 @@ public class CombatDebug : MonoBehaviour
         if (arcAngle < 360f) Line(prev.x, prev.y, apex.x, apex.y);
     }
 
+    // A line on the ground plane between two ground points (x, z), lifted a hair so
+    // it doesn't z-fight the ground (ZTest is off anyway).
     void Line(float x0, float y0, float x1, float y1)
     {
-        GL.Vertex3(x0, y0, 0f);
-        GL.Vertex3(x1, y1, 0f);
+        GL.Vertex3(x0, GroundLift, y0);
+        GL.Vertex3(x1, GroundLift, y1);
     }
+
+    const float GroundLift = 0.02f;
 
     void EnsureMaterial()
     {

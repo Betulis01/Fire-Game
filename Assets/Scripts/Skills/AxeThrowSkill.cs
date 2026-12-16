@@ -22,9 +22,9 @@ using UnityEngine;
 public class AxeThrowSkill : ActiveSkill, IHandLock
 {
     [Header("Throw")]
-    [Tooltip("What flies: the Thrown Axe prefab (it takes on the thrown axe's sprite).")]
+    [Tooltip("What flies: the Thrown Axe prefab (it takes on the thrown axe's model).")]
     [SerializeField] ThrownAxe thrownAxePrefab;
-    [Tooltip("Attack clip family the throw plays ({dir}_attack_{style}_{l|r}).")]
+    [Tooltip("Attack clip family the throw plays (attack_{style}_{l|r}).")]
     [SerializeField] string throwStyle = "hack";
     [Tooltip("Full angle of the cone the target is picked in, centred on the aim.")]
     [SerializeField, Range(1f, 180f)] float aimArc = 40f;
@@ -55,7 +55,7 @@ public class AxeThrowSkill : ActiveSkill, IHandLock
     bool winding;          // the throw clip plays, the axe not yet let go
     bool away;             // in flight
     float readyAt;
-    readonly List<SpriteRenderer> hidden = new();
+    readonly List<Renderer> hidden = new();
     readonly List<StrikeTarget> locked = new();   // the cast click's targets, main one first
     readonly List<Hurtbox> flightTargets = new();
 
@@ -146,8 +146,7 @@ public class AxeThrowSkill : ActiveSkill, IHandLock
         winding = false;
 
         // the axe left the hand during the windup (dropped, swapped): no throw
-        if (tool == null || hands.ActiveItem(side) != tool.gameObject || !tool.TryGetComponent(out MeleeWeapon _)
-            || !tool.TryGetComponent(out SpriteRenderer held))
+        if (tool == null || hands.ActiveItem(side) != tool.gameObject || !tool.TryGetComponent(out MeleeWeapon _))
         {
             tool = null;
             locked.Clear();
@@ -164,7 +163,8 @@ public class AxeThrowSkill : ActiveSkill, IHandLock
         locked.Clear();
 
         Transform anchor = hands.Anchor(side);
-        float height = anchor.position.y - user.transform.position.y;
+        float height = anchor.position.y - user.transform.position.y;   // 3D: the grip bone's real height
+        Transform held = tool.transform;
         float curveSide = side == HandSide.Left ? 1f : -1f;
         ThrownAxe flying = ThrownAxe.Launch(thrownAxePrefab, held, anchor, height, aim, flightTargets, user, attack, flight, curveSide, Caught);
 
@@ -219,7 +219,7 @@ public class AxeThrowSkill : ActiveSkill, IHandLock
     void Hide(GameObject item)
     {
         hidden.Clear();
-        foreach (SpriteRenderer r in item.GetComponentsInChildren<SpriteRenderer>())
+        foreach (Renderer r in item.GetComponentsInChildren<Renderer>())
         {
             if (!r.enabled) continue;
             r.enabled = false;
@@ -229,7 +229,7 @@ public class AxeThrowSkill : ActiveSkill, IHandLock
 
     void Show()
     {
-        foreach (SpriteRenderer r in hidden)
+        foreach (Renderer r in hidden)
             if (r != null) r.enabled = true;
         hidden.Clear();
     }
@@ -259,6 +259,6 @@ public class AxeThrowSkill : ActiveSkill, IHandLock
     void OnDrawGizmosSelected()
     {
         Gizmos.color = new Color(0.95f, 0.6f, 0.3f);
-        Gizmos.DrawWireSphere(user != null ? (Vector3)Origin : transform.position, flight.range);
+        Gizmos.DrawWireSphere(user != null ? Origin.ToWorld() : transform.position, flight.range);
     }
 }

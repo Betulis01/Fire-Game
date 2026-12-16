@@ -33,7 +33,7 @@ public class CraftingController : MonoBehaviour
         StationType types = StationType.None;
         foreach (Station station in FindObjectsByType<Station>(FindObjectsInactive.Exclude))
         {
-            float distance = Vector2.Distance(transform.position, station.transform.position);
+            float distance = Vector2.Distance(transform.GroundPos(), station.transform.GroundPos());
             if (distance <= station.reach) types |= station.type;
         }
         return types;
@@ -83,7 +83,7 @@ public class CraftingController : MonoBehaviour
             else hands.Consume(d.side, d.amount);
         }
 
-        GameObject output = Instantiate(recipe.output.prefab, transform.position, Quaternion.identity);
+        GameObject output = Instantiate(recipe.output.prefab, transform.GroundPos().ToWorld(), Quaternion.identity);
         // checked above, so this only misses if something changed in between; then
         // the output simply lies at the player's feet
         if (inventory != null) inventory.TryTake(output.GetComponent<WorldItem>());

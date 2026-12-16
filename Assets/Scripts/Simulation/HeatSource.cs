@@ -25,8 +25,12 @@ public class HeatSource : MonoBehaviour
     void OnEnable() => All.Add(this);
     void OnDisable() => All.Remove(this);
 
-    // how much warmth this source gives to a point in the world
-    public float WarmthAt(Vector3 position)
+    // how much warmth this source gives to a point in the world (3D: by ground
+    // distance on XZ; height is ignored)
+    public float WarmthAt(Vector3 position) => WarmthAt(position.ToGround());
+
+    // same, for a ground point (worldX, worldZ)
+    public float WarmthAt(Vector2 groundPos)
     {
         if (fuel == null) return 0f;
 
@@ -37,19 +41,13 @@ public class HeatSource : MonoBehaviour
         // minRange instead of collapsing to 0 (that collapse was the old "slap")
         float effectiveRange = EffectiveRange;
 
-        float dist = Vector2.Distance(transform.position, position);
+        float dist = Vector2.Distance(transform.GroundPos(), groundPos);
         if (dist >= effectiveRange) return 0f;
 
         // closer = warmer: 1 at center, 0 at the edge
         float falloff = 1f - (dist / effectiveRange);
         return maxWarmth * fuelLevel * falloff;
     }
-
-
-
-
-
-
 
 
     // Scene-view visualization of the heat zone.
@@ -76,7 +74,7 @@ public class HeatSource : MonoBehaviour
         for (int i = 1; i <= segments; i++)
         {
             float a = (i / (float)segments) * Mathf.PI * 2f;
-            Vector3 next = center + new Vector3(Mathf.Cos(a) * radius, Mathf.Sin(a) * radius, 0f);
+            Vector3 next = center + new Vector3(Mathf.Cos(a) * radius, 0f, Mathf.Sin(a) * radius);   // on the XZ ground
             Gizmos.DrawLine(prev, next);
             prev = next;
         }

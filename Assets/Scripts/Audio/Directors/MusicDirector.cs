@@ -116,7 +116,7 @@ public class MusicDirector : MonoBehaviour
         foreach (Station s in stations)
         {
             if (s.type != StationType.Campfire || s.GetComponent<PlacementGhost>() != null) continue;
-            float d = Vector2.Distance(s.transform.position, player.position);
+            float d = Vector2.Distance(s.transform.GroundPos(), player.GroundPos());
             if (d > best || !s.TryGetComponent(out Fuel fuel)) continue;
             best = d;
             campfire = fuel;

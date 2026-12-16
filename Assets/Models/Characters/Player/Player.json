@@ -1,0 +1,221 @@
+{
+ "asset": "Player",
+ "tris": 2692,
+ "blend": "Player.blend",
+ "fbx": "Player.fbx",
+ "clips": [
+  {
+   "name": "attack_hack_l",
+   "loop": false,
+   "source": "se_attack_l/ne_attack_l",
+   "frames": 19,
+   "contact_frame": 13,
+   "events": [
+    {
+     "function": "OnAttackChargeReady",
+     "time": 0.5
+    },
+    {
+     "function": "OnAttackSwing",
+     "time": 0.5294
+    },
+    {
+     "function": "OnAttackHit",
+     "time": 0.7647
+    }
+   ]
+  },
+  {
+   "name": "attack_hack_r",
+   "loop": false,
+   "source": "se_attack_r/ne_attack_r",
+   "frames": 22,
+   "contact_frame": 15,
+   "events": [
+    {
+     "function": "OnAttackChargeReady",
+     "time": 0.5
+    },
+    {
+     "function": "OnAttackSwing",
+     "time": 0.5294
+    },
+    {
+     "function": "OnAttackHit",
+     "time": 0.7647
+    }
+   ]
+  },
+  {
+   "name": "attack_slash_l",
+   "loop": false,
+   "source": "se_attack_l/ne_attack_l (horizontal sweep variant)",
+   "frames": 19,
+   "contact_frame": 13,
+   "events": [
+    {
+     "function": "OnAttackChargeReady",
+     "time": 0.4706
+    },
+    {
+     "function": "OnAttackSwing",
+     "time": 0.5
+    },
+    {
+     "function": "OnAttackHit",
+     "time": 0.7647
+    }
+   ]
+  },
+  {
+   "name": "attack_slash_r",
+   "loop": false,
+   "source": "se_attack_r/ne_attack_r (horizontal sweep variant)",
+   "frames": 22,
+   "contact_frame": 15,
+   "events": [
+    {
+     "function": "OnAttackChargeReady",
+     "time": 0.4706
+    },
+    {
+     "function": "OnAttackSwing",
+     "time": 0.5
+    },
+    {
+     "function": "OnAttackHit",
+     "time": 0.7647
+    }
+   ]
+  },
+  {
+   "name": "hit",
+   "loop": false,
+   "source": "se_hit/ne_hit",
+   "frames": 10
+  },
+  {
+   "name": "idle",
+   "loop": true,
+   "source": "se_idle/ne_idle",
+   "frames": 37
+  },
+  {
+   "name": "roll",
+   "loop": false,
+   "source": "se_roll",
+   "frames": 70
+  },
+  {
+   "name": "run",
+   "loop": true,
+   "source": "se_run/ne_run",
+   "frames": 25,
+   "events": [
+    {
+     "function": "OnFootstep",
+     "time": 0
+    },
+    {
+     "function": "OnFootstep",
+     "time": 0.5
+    }
+   ]
+  },
+  {
+   "name": "whirlwind",
+   "loop": true,
+   "source": "whirlwind",
+   "frames": 19,
+   "events": [
+    {
+     "function": "OnWhirlwindHit",
+     "time": 0.5
+    }
+   ]
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "Player_Bag": 160,
+   "Player_Body": 1764,
+   "Player_Helmet": 604,
+   "Player_Pants": 164
+  },
+  "armatures": {
+   "Player_Rig": 22
+  },
+  "actions": {
+   "Player_Rig|Player_Rig|attack_hack_l": [
+    1.0,
+    19.0
+   ],
+   "Player_Rig|Player_Rig|attack_hack_r": [
+    1.0,
+    22.0
+   ],
+   "Player_Rig|Player_Rig|attack_slash_l": [
+    1.0,
+    19.0
+   ],
+   "Player_Rig|Player_Rig|attack_slash_r": [
+    1.0,
+    22.0
+   ],
+   "Player_Rig|Player_Rig|hit": [
+    1.0,
+    10.0
+   ],
+   "Player_Rig|Player_Rig|idle": [
+    1.0,
+    37.0
+   ],
+   "Player_Rig|Player_Rig|roll": [
+    1.0,
+    70.0
+   ],
+   "Player_Rig|Player_Rig|run": [
+    1.0,
+    25.0
+   ],
+   "Player_Rig|Player_Rig|whirlwind": [
+    1.0,
+    19.0
+   ]
+  },
+  "materials": [
+   "M_Player_Burlap",
+   "M_Player_BurlapDark",
+   "M_Player_Eye",
+   "M_Player_Iron",
+   "M_Player_IronDark",
+   "M_Player_IronLight",
+   "M_Player_Skin",
+   "M_Player_Strap"
+  ],
+  "dims": {
+   "Player_Bag": [
+    0.1,
+    0.245,
+    0.133
+   ],
+   "Player_Body": [
+    0.869,
+    1.573,
+    0.543
+   ],
+   "Player_Helmet": [
+    0.884,
+    0.708,
+    0.501
+   ],
+   "Player_Pants": [
+    0.361,
+    0.264,
+    0.336
+   ]
+  }
+ },
+ "notes": "Hero character. Rest pose = T-pose (Unity Humanoid). Naked base mesh Player_Body on Player_Rig. grip.L/grip.R: non-deforming, head at palm centre, tail +Z: parent hand items there with zero offset (handle +Z, blade -Y); clips pose the hands so a held tool points correctly (handle perpendicular to forearm). hit: sprite tag is a single 100 ms frame; extended to 10 frames (recoil at f3) so it reads in 3D. roll is in place (2 forward somersaults, f10-55). whirlwind spins the root bone 360 deg per loop (linear keys). attack_*_l clips are mirrors of the _r clips with the se_attack_l timing (18 f). slash = horizontal sweep variant derived from the attack frames. Anim strips were rendered with a temporary proxy axe in grip.R/grip.L. Gear meshes Player_Pants / Player_Bag / Player_Helmet are skinned to the same rig and exported in the FBX; Unity PaperDoll hides them until the matching EquipSlot (Legs / Bag / Head) is worn. Grip aim: idle/run hold tools 45 deg forward-down; attack clips keep the tool pointing upward.",
+ "synced_from_blender": "2026-12-16 21:00:44"
+}

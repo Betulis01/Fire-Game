@@ -1,0 +1,33 @@
+{
+ "asset": "StonePickaxe",
+ "tris": 276,
+ "blend": "StonePickaxe.blend",
+ "fbx": "StonePickaxe.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "StonePickaxe": 276
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_StonePickaxe_Edge",
+   "M_StonePickaxe_Socket",
+   "M_StonePickaxe_Steel",
+   "M_StonePickaxe_Under",
+   "M_StonePickaxe_Wood",
+   "M_StonePickaxe_Wooddark",
+   "M_StonePickaxe_Woodlit",
+   "M_StonePickaxe_Wrap",
+   "M_StonePickaxe_Wrapdark"
+  ],
+  "dims": {
+   "StonePickaxe": [
+    0.062,
+    0.82,
+    0.6
+   ]
+  }
+ },
+ "notes": "Hand item. Origin = grip point; haft along +Z; pick points along -Y (front) and +Y. Parent to grip.R with zero offset. Swing-trail effect is a separate asset. | bbox min (-0.031, -0.3, -0.1) max (0.031, 0.3, 0.72)"
+}

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A world-space arrow that orbits the player on the circle of the next attack's
+// A flat arrow lying on the ground (XZ, y = GroundQuad.Height) that orbits the player on the circle of the next attack's
 // reach, pointing where the player is aiming. It reads the same aim source as a real
 // swing (UserInput.AimDirection from the swing origin) and asks WeaponUse which hand
 // that swing would use, so it lands exactly on where an attack would. Shown only in
@@ -17,8 +17,14 @@ public class AimIndicator : MonoBehaviour
     [Tooltip("Camera for mouse aim. Defaults to Camera.main.")]
     public Camera cam;
 
-    [Tooltip("The arrow sprite. Toggled on/off with weapon/state; defaults to one here.")]
-    public SpriteRenderer arrow;
+    [Tooltip("The arrow's renderer. Toggled on/off with weapon/state. Empty = a flat ground quad built at runtime.")]
+    public Renderer arrow;
+
+    [Tooltip("Arrow art drawn flat on the ground. Empty = a small procedural arrowhead.")]
+    public Sprite arrowSprite;
+
+    [Tooltip("Optional material for the ground arrow (unlit, transparent). Defaults to Sprites/Default.")]
+    public Material arrowMaterial;
 
     [Tooltip("Degrees added so the sprite's drawn forward aligns with the aim (+X). " +
              "Arrow art pointing right = 0, up = -90.")]
@@ -31,7 +37,7 @@ public class AimIndicator : MonoBehaviour
     void Awake()
     {
         if (cam == null) cam = Camera.main;
-        if (arrow == null) arrow = GetComponent<SpriteRenderer>();
+        BuildArrow();
         if (hands != null)
         {
             weaponUse = hands.GetComponent<WeaponUse>();
@@ -39,10 +45,58 @@ public class AimIndicator : MonoBehaviour
             skills = hands.GetComponent<ActiveSkillSlots>();
         }
 
-        // Detach from the player so we escape its SortingGroup; otherwise the group
-        // forces us to sort with the player and our own Sorting Layer is ignored. We
-        // already follow the player by world position each frame, so no parent needed.
+        // Detach from the player so its model's rotation/scale can't tilt the flat arrow.
+        // We already follow the player by world position each frame, so no parent needed.
         transform.SetParent(null, true);
+    }
+
+    // Builds the arrow as a flat ground quad on a child of this object (which only yaws around +Y).
+    void BuildArrow()
+    {
+        if (arrow != null) return;   // a real 3D renderer was assigned
+
+        Mesh mesh;
+        Texture tex;
+        if (arrowSprite != null)
+        {
+            mesh = GroundQuad.SpriteQuad(arrowSprite);
+            tex = arrowSprite.texture;
+            arrowLength = arrowSprite.bounds.size.y;
+        }
+        else
+        {
+            // procedural arrowhead pointing +X, pivot at its centre
+            const int w = 7, h = 9;
+            var px = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                    if (Mathf.Abs(y - h / 2) <= (w - 1 - x) * (h / 2) / (float)(w - 1))
+                        px[y * w + x] = new Color32(255, 214, 64, 220);
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false)
+            { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            t.SetPixels32(px);
+            t.Apply(false, true);
+            tex = generatedTex = t;
+            mesh = GroundQuad.TextureQuad(w, h, new Vector2(0.5f, 0.5f), 32f);
+            arrowLength = w / 32f;
+        }
+
+        MeshRenderer mr = GroundQuad.Create("Aim Arrow", out MeshFilter mf, transform);
+        mf.sharedMesh = generatedMesh = mesh;
+        mr.sharedMaterial = generatedMat = GroundQuad.MakeMaterial(tex, arrowMaterial);
+        arrow = mr;
+    }
+
+    float arrowLength;
+    Mesh generatedMesh;
+    Material generatedMat;
+    Texture2D generatedTex;
+
+    void OnDestroy()
+    {
+        if (generatedMesh != null) Destroy(generatedMesh);
+        if (generatedMat != null) Destroy(generatedMat);
+        if (generatedTex != null) Destroy(generatedTex);
     }
 
     void LateUpdate()
@@ -61,17 +115,19 @@ public class AimIndicator : MonoBehaviour
         }
         if (arrow != null && !arrow.enabled) arrow.enabled = true;
 
-        // Pull the orbit in by the sprite's height so the arrow's tip (not its centre)
-        // sits on the strike rim rather than overshooting it.
-        if (arrow != null && arrow.sprite != null)
-            range -= arrow.sprite.bounds.size.y * Mathf.Abs(arrow.transform.lossyScale.y);
+        // Pull the orbit in by the arrow's length so its tip (not its centre) sits on the
+        // strike rim rather than overshooting it.
+        range -= arrowLength * Mathf.Abs(transform.lossyScale.x);
 
-        Vector2 origin = aimOrigin != null ? (Vector2)aimOrigin.position : (Vector2)transform.position;
+        if (UserInput.Instance == null) return;
+        if (cam == null) cam = Camera.main;
+        Vector2 origin = aimOrigin != null ? aimOrigin.GroundPos() : transform.GroundPos();
         Vector2 dir = UserInput.Instance.AimDirection(origin, cam);
-        float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+        float angle = Ground.Angle(dir);
 
-        transform.position = origin + dir * range;
-        transform.rotation = Quaternion.Euler(0f, 0f, angle + spriteAngleOffset);
+        // flat on the ground plane, yawed so the art's +X points along the aim
+        transform.SetPositionAndRotation((origin + dir * range).ToWorld(GroundQuad.Height),
+                                         Ground.GroundAngleToRotation(angle + spriteAngleOffset));
     }
 
     // Reach of the hand that's swinging right now (WeaponUse's pending swing), or

@@ -12,7 +12,7 @@ using UnityEngine;
 //      stations, plants), each pointed at its set and events
 //   4. every ItemDefinition's ItemSounds, by material; every recipe's craft sound; the
 //      UI's sound kit
-//   5. the footstep events on the run / walk clips (FootstepEvents)
+//   (footstep events on the run / walk clips come from the 3D model manifests, Assets/Models/**.json)
 // Idempotent and non-destructive: it adds what's missing and fills empty fields, never
 // replacing a set or event someone chose by hand. Run Sync Events From sound.md first
 // (the events must exist). EnemyArtSetup calls SetUpCreature on every rebuild.
@@ -153,7 +153,6 @@ public static class AudioPrefabSetup
 
         int items = SetUpItems();
         SetUpRecipes();
-        FootstepEvents.BakeAll();
         AssetDatabase.SaveAssets();
 
         string report = $"Audio set up on {prefabs} prefabs and {items} items." +

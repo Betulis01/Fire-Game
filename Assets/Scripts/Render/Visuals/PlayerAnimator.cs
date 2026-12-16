@@ -1,38 +1,32 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Drives the player's Animator by state name (no blend trees). The art has NE/SE
-// poses; NW/SW reuse them mirrored via SpriteRenderer.flipX. Play() only switches
-// when the state changes, so a looping clip is never restarted mid-stride.
+// Drives the player's 3D model (ModelRig) by animator state name (no blend trees).
+// The model turns to face the aim (mouse, or gamepad right stick) through
+// ModelRig.SetFacing; movement only decides whether the run plays forward or
+// backwards (moving away from the aim backpedals: "run_backwards" when the controller
+// has such a state -- the run clip at speed -1 -- else the plain run).
 //
-// The aim (mouse, or gamepad right stick) picks the facing for every clip; movement
-// only decides whether the run plays forward or backwards (moving away from the aim
-// backpedals with the *_run_backwards states, which play the run clip at speed -1).
-//
-// State names must match the AnimatorController:
-//   se_idle ne_idle  se_run ne_run  se_run_backwards ne_run_backwards
-//   se_attack_l ne_attack_l  se_attack_r ne_attack_r  (generic, any tool)
-//   {se,ne}_attack_{style}_{l,r}  (per Tool.AttackStyle: slash = swords, hack = axes)
-//   se_hit ne_hit  (played from OnHit when a hit lands; never interrupts a swing)
-//   whirlwind      (a spell: one full turn, drawn as a spin; see PlayCast)
+// 3D state names (no direction prefix; see CONVERSION.md):
+//   idle  run  [run_backwards]  hit  roll  whirlwind
+//   attack_hack_l attack_hack_r   (axes, pickaxes, fists, anything without a style)
+//   attack_slash_l attack_slash_r (swords: Tool.AttackStyle "slash")
+// The old 2D names ("se_attack_r", "ne_idle", ...) never reach the Animator: callers
+// pass a hand side + style, or a plain state name, and this maps them.
 //
 // Attacks go through PlayAttack(side, duration, aimDir, style), which latches the
 // attack state until its clip finishes so movement can't cut the swing off. Spells
 // go through PlayCast(state, loops, mirrored), which latches the same way for
 // `loops` plays of a looping clip.
 //
-// Order -100: LateUpdate mirrors the hand anchors after the Animator writes them
-// and before HeldItemRotationFilter (default order 0) reads them.
+// No mirroring in 3D: FlipX is always false, so Hands keeps the Main Hand item on the
+// left grip (grip.L) and the Off Hand item on grip.R, and a left-hand swing plays the
+// _l clip, which animates grip.L.
 [DefaultExecutionOrder(-100)]
-[RequireComponent(typeof(SpriteRenderer))]
 public class PlayerAnimator : MonoBehaviour, IHitReactor
 {
-    [Tooltip("Animator to drive. Falls back to one on this GameObject.")]
+    [Tooltip("Animator to drive. Leave empty: the ModelRig's model Animator is used.")]
     public Animator animator;
-
-    [Tooltip("Parent of the hand anchors. Each child is mirrored for west-facing " +
-             "(NW/SW). Leave empty to skip hand mirroring.")]
-    public Transform handRig;
 
     [Tooltip("Movement below this magnitude counts as idle.")]
     [SerializeField] float moveDeadzone = 0.05f;
@@ -40,58 +34,69 @@ public class PlayerAnimator : MonoBehaviour, IHitReactor
     [Tooltip("How long the hit clip holds before locomotion resumes.")]
     [SerializeField] float hitDuration = 0.2f;
 
-    // One hand anchor's mirror bookkeeping: the Animator's unmirrored pose, plus the
-    // pose we last wrote. If the anchor still holds what we wrote, the Animator
-    // didn't touch it this frame (e.g. a clip with no HandRig curves), and mirroring
-    // it again would make it oscillate.
-    class HandAnchor
-    {
-        public Transform t;
-        public Vector3 sourcePos, writtenPos;
-        public Quaternion sourceRot = Quaternion.identity, writtenRot = Quaternion.identity;
-        public bool primed;
-    }
+    [Tooltip("Cross-fade (seconds) between locomotion states.")]
+    [SerializeField] float locomotionFade = 0.1f;
 
-    SpriteRenderer sr;
+    [Tooltip("Cross-fade (seconds) into an attack / cast clip. Small, so the clip's events keep their timing.")]
+    [SerializeField] float attackFade = 0.04f;
+
+    ModelRig rig;
     Camera cam;
     WeaponUse weaponUse;
-    HandAnchor[] handAnchors = System.Array.Empty<HandAnchor>();
-    Vector2 facing = Vector2.down;   // start facing the camera
+    Vector2 facing = Vector2.down;   // start facing the camera (-Z)
     string currentState;
 
     // An attack owns the Animator until its clip finishes; attackFailsafe is only a
     // ceiling so a state that never completes can't lock us forever.
     bool attacking;
     string attackState;
-    string attackStyle;   // the swing's Tool.AttackStyle, kept so RetargetAttack stays in the same clip family
+    string attackStyle;
     float attackFailsafe;
-    int attackLoops = 1;  // plays of the clip before the attack ends (PlayCast spins loop it)
-    bool casting;         // the latched state is a spell (PlayCast), not a weapon swing
-    float holdUntil = -1f; // impact hold (HoldAttack): the clip stays frozen until then
+    int attackLoops = 1;
+    bool casting;
+    float holdUntil = -1f;
 
-    // Hit reaction: holds until hitUntil, then locomotion resumes.
     float hitUntil;
 
-    // Missing attack states already warned about, so each logs once.
     static readonly HashSet<string> warnedMissingStates = new();
 
     public Vector2 Facing => facing;
-    public bool FlipX { get; private set; }
+    // 3D never mirrors (kept for Hands / ShieldBlock / old callers).
+    public bool FlipX => false;
     public bool IsAttacking => attacking;
     public bool IsCasting => attacking && casting;
 
     void Awake()
     {
-        sr = GetComponent<SpriteRenderer>();
-        if (animator == null) animator = GetComponent<Animator>();
+        rig = GetComponent<ModelRig>();
         weaponUse = GetComponent<WeaponUse>();
+        ResolveAnimator();
+        WireHandsToGrips();
+    }
 
-        if (handRig != null)
-        {
-            handAnchors = new HandAnchor[handRig.childCount];
-            for (int i = 0; i < handAnchors.Length; i++)
-                handAnchors[i] = new HandAnchor { t = handRig.GetChild(i) };
-        }
+    void Start() => ResolveAnimator();
+
+    // The model's Animator (ModelRig), whatever the serialized field held in 2D.
+    bool ResolveAnimator()
+    {
+        Animator fromRig = RenderUtil.AnimatorOf(rig);
+        if (fromRig != null) animator = fromRig;
+        else if (animator == null) animator = GetComponentInChildren<Animator>();
+        return animator != null;
+    }
+
+    // Held items hang on the rig's grip bones. Hands owns the anchors; if they still
+    // point at the old 2D hand rig (not under the model), point them at the grips --
+    // before Hands.Awake spawns the fists on them (this runs at order -100).
+    void WireHandsToGrips()
+    {
+        if (rig == null || !TryGetComponent(out Hands hands)) return;
+        Transform model = rig.model != null ? rig.model : RenderUtil.ModelOf(gameObject);
+        if (model == null) return;
+        Transform gripL = rig.gripL != null ? rig.gripL : ModelRig.FindDeep(model, "grip.L");
+        Transform gripR = rig.gripR != null ? rig.gripR : ModelRig.FindDeep(model, "grip.R");
+        if (gripL != null && (hands.leftHand == null || !hands.leftHand.IsChildOf(model))) hands.leftHand = gripL;
+        if (gripR != null && (hands.rightHand == null || !hands.rightHand.IsChildOf(model))) hands.rightHand = gripR;
     }
 
     // A landed hit (Hurtbox fans it out to every IHitReactor on this entity) starts the
@@ -100,7 +105,10 @@ public class PlayerAnimator : MonoBehaviour, IHitReactor
 
     void Update()
     {
-        Vector2 move = UserInput.Instance.Move;
+        if (animator == null && !ResolveAnimator()) return;
+        if (animator.runtimeAnimatorController == null) return;
+
+        Vector2 move = UserInput.Instance != null ? UserInput.Instance.Move : Vector2.zero;
         bool moving = move.sqrMagnitude > moveDeadzone * moveDeadzone;
 
         // An impact hold runs out: the swing carries on through its follow-through.
@@ -110,88 +118,41 @@ public class PlayerAnimator : MonoBehaviour, IHitReactor
             animator.speed = 1f;
         }
 
-        // normalizedTime passes 1 when a non-looping clip ends, so the swing never
-        // sits frozen on its last frame.
         if (attacking)
         {
             AnimatorStateInfo st = animator.GetCurrentAnimatorStateInfo(0);
-            bool clipDone = st.IsName(attackState) && st.normalizedTime >= attackLoops;
+            bool clipDone = st.IsName(attackState) && st.normalizedTime >= attackLoops && !animator.IsInTransition(0);
             if (clipDone || Time.time >= attackFailsafe) attacking = false;
         }
 
-        // Facing follows the aim. Mid-attack it stays latched to the aim the swing
-        // picked (PlayAttack/RetargetAttack), so the swing isn't re-flipped between
-        // its events.
-        // Aimed from WeaponUse.Origin (the body's center) rather than the feet pivot,
-        // so the N/S split runs through the middle of the sprite and matches the swing.
-        if (!attacking)
+        // Facing follows the aim; mid-attack it stays latched to the aim the swing
+        // picked (PlayAttack / RetargetAttack).
+        if (!attacking && UserInput.Instance != null)
         {
             if (cam == null) cam = Camera.main;
-            Vector2 origin = weaponUse != null ? weaponUse.Origin : (Vector2)transform.position;
-            facing = UserInput.Instance.AimDirection(origin, cam);
+            Vector2 origin = weaponUse != null ? weaponUse.Origin : transform.GroundPos();
+            Vector2 aim = UserInput.Instance.AimDirection(origin, cam);
+            if (aim.sqrMagnitude > 1e-6f) facing = aim;
         }
-        (string dir, bool flip) = CardinalDir.Resolve(facing);
-        ApplyFlip(flip);
+        if (rig != null) rig.SetFacing(facing);
 
-        // Moving against the aim backpedals; perpendicular counts as forward.
         bool backwards = Vector2.Dot(move, facing) < 0f;
 
-        if (attacking) Play(attackState);
-        else if (Time.time < hitUntil) Play($"{dir}_hit");
-        else if (!moving) Play($"{dir}_idle");
-        else Play(backwards ? $"{dir}_run_backwards" : $"{dir}_run");
+        if (attacking) Play(attackState, attackFade);
+        else if (Time.time < hitUntil && HasState("hit")) Play("hit", 0.03f);
+        else if (!moving) Play("idle", locomotionFade);
+        else Play(backwards && HasState("run_backwards") ? "run_backwards" : "run", locomotionFade);
     }
 
-    // Mirror the hands for west-facing by reflecting each anchor's local pose
-    // (x -> -x, rotation conjugated about X) instead of negating the rig's scale.
-    // A negative scale makes every descendant a reflection, which a quaternion can't
-    // represent -- Unity fakes it with a 180° flip plus negative scale, corrupting
-    // held items' rotation.
-    void LateUpdate()
+    bool HasState(string state) => RenderUtil.HasState(animator, state);
+
+    void Play(string state, float fade)
     {
-        foreach (HandAnchor a in handAnchors)
-        {
-            if (a.t == null) continue;
+        if (state == currentState || state == null) return;
+        if (!HasState(state)) return;
 
-            Vector3 pos = a.t.localPosition;
-            Quaternion rot = a.t.localRotation;
-
-            // Anything other than our own last output is a fresh Animator pose.
-            if (!a.primed || pos != a.writtenPos || rot != a.writtenRot)
-            {
-                a.sourcePos = pos;
-                a.sourceRot = rot;
-            }
-
-            Vector3 outPos = a.sourcePos;
-            Quaternion outRot = a.sourceRot;
-            if (FlipX)
-            {
-                outPos.x = -outPos.x;
-                outRot = new Quaternion(outRot.x, -outRot.y, -outRot.z, outRot.w);
-            }
-
-            a.t.localPosition = a.writtenPos = outPos;
-            a.t.localRotation = a.writtenRot = outRot;
-            a.primed = true;
-        }
-    }
-
-    // Mirror the body for NW/SW. The hand rig is mirrored separately in LateUpdate.
-    void ApplyFlip(bool flip)
-    {
-        sr.flipX = flip;
-        FlipX = flip;
-    }
-
-    void Play(string state)
-    {
-        if (state == currentState) return;
-
-        // X_run <-> X_run_backwards share a clip, so keep the stride's phase and just
-        // reverse it instead of snapping to frame 0.
-        string runBase = RunBase(state);
-        if (runBase != null && currentState != null && runBase == RunBase(currentState))
+        // run <-> run_backwards share a clip: keep the stride's phase.
+        if (IsRun(state) && currentState != null && IsRun(currentState))
         {
             float t = animator.GetCurrentAnimatorStateInfo(0).normalizedTime;
             currentState = state;
@@ -200,158 +161,130 @@ public class PlayerAnimator : MonoBehaviour, IHitReactor
         }
 
         currentState = state;
-        animator.Play(state);
+        if (fade > 0f) animator.CrossFadeInFixedTime(state, fade, 0, 0f);
+        else animator.Play(state, 0, 0f);
     }
 
-    // "ne_run_backwards" -> "ne_run"; null for non-run states.
-    static string RunBase(string state)
+    static bool IsRun(string state) => state == "run" || state == "run_backwards";
+
+    // Maps a hand + Tool.AttackStyle onto the 3D clips: "slash" -> attack_slash_*, any
+    // other style (hack, throw, none) -> attack_<style>_* if the controller has it,
+    // else attack_hack_*. Old generic "attack_l/_r" states are the last resort.
+    string AttackState(HandSide side, string style)
     {
-        if (state.EndsWith("_run")) return state;
-        if (state.EndsWith("_run_backwards")) return state.Substring(0, state.Length - "_backwards".Length);
-        return null;
+        string hand = side == HandSide.Left ? "l" : "r";
+        return RenderUtil.FirstState(animator,
+            string.IsNullOrEmpty(style) ? null : $"attack_{style}_{hand}",
+            $"attack_hack_{hand}",
+            $"attack_{hand}")
+            ?? $"attack_hack_{hand}";
     }
 
-    // Mirroring turns a right-hand swing into a left-hand one, so the suffix flips
-    // with it: left hand facing SW plays se_attack_r mirrored, NW plays ne_attack_r
-    // mirrored. Hands.Anchor swaps anchors on the same mirror, so the held item sits
-    // on the anchor the clip animates (_l -> LeftHand, _r -> RightHand).
-    // A style (Tool.AttackStyle) picks {dir}_attack_{style}_{l|r}; with no style, or
-    // no such state, it's the generic {dir}_attack_{l|r}.
-    string AttackState(HandSide side, Vector2 aimDir, string style, out bool flip)
-    {
-        (string dir, bool f) = CardinalDir.Resolve(aimDir);
-        flip = f;
-        bool left = side == HandSide.Left;
-        string hand = left != flip ? "l" : "r";
-
-        if (!string.IsNullOrEmpty(style))
-        {
-            string styled = $"{dir}_attack_{style}_{hand}";
-            if (animator.HasState(0, Animator.StringToHash(styled))) return styled;
-        }
-        return $"{dir}_attack_{hand}";
-    }
-
-    // Play the attack clip for the aim direction and hand. `duration` is only the
-    // failsafe ceiling; the clip finishing ends the attack, and its Animation Events
-    // drive the hit (WeaponUse.OnAttackHit). Facing follows the aim so the windup
-    // starts out agreeing with where the swing began aiming; RetargetAttack re-picks
-    // it as the swing/hit events fire. `style` is the weapon's Tool.AttackStyle.
-    // `cast` plays it for a spell instead (AxeThrowSkill's throw): latched like a cast
-    // (IsCasting), so it isn't a WeaponUse swing -- no re-aim, no movement lock.
+    // Play the attack clip for the hand. `duration` is only the failsafe ceiling; the
+    // clip finishing ends the attack, and its Animation Events drive the hit
+    // (WeaponUse.OnAttackHit). `cast` plays it for a spell instead (AxeThrowSkill).
     public void PlayAttack(HandSide side, float duration, Vector2 aimDir, string style = null, bool cast = false)
     {
-        string state = AttackState(side, aimDir, style, out bool flip);
+        if (animator == null && !ResolveAnimator()) return;
+        string state = AttackState(side, style);
 
-        // Arming a swing with no clip would never reach clipDone and would lock out
-        // attacks until the failsafe (an hour for a charge-holdable swing).
-        if (!animator.HasState(0, Animator.StringToHash(state)))
+        if (!HasState(state))
         {
             if (warnedMissingStates.Add(state))
                 Debug.LogWarning($"[PlayerAnimator] No '{state}' clip yet — skipping swing so it can't lock movement/attacks.", this);
             return;
         }
 
-        facing = aimDir;
+        if (aimDir.sqrMagnitude > 1e-6f) facing = aimDir;
+        if (rig != null) rig.SetFacing(facing);
         attackState = state;
         attackStyle = style;
         attacking = true;
         attackLoops = 1;
         casting = cast;
         attackFailsafe = Time.time + Mathf.Max(duration, 3f);
-        ApplyFlip(flip);       // now, so Hands.Anchor agrees with the suffix this frame
         currentState = null;   // force the next Play to switch
-        animator.speed = 1f;   // in case a prior charge left it paused
+        animator.speed = 1f;
         holdUntil = -1f;
+        Play(attackState, attackFade);   // this frame, so the swing's events start on time
     }
 
     // Play a spell's clip `loops` times in a row (its state's clip must loop), latched
-    // like an attack: movement and new swings can't cut it off. The clip itself is
-    // non-directional (e.g. a full spin); `mirrored` plays it flipped, which also swaps
-    // the hand anchors (Hands.Anchor), so a left-hand cast swings on the anchor the
-    // clip animates. Returns false when the state doesn't exist.
+    // like an attack. 3D clips are not mirrored: `mirrored` is accepted for API
+    // compatibility and ignored. Returns false when the state doesn't exist.
     public bool PlayCast(string state, int loops, bool mirrored)
     {
-        if (!animator.HasState(0, Animator.StringToHash(state)))
+        if (animator == null && !ResolveAnimator()) return false;
+        string mapped = MapLegacyState(state);
+        if (!HasState(mapped))
         {
-            if (warnedMissingStates.Add(state))
-                Debug.LogWarning($"[PlayerAnimator] No '{state}' state in the Animator — can't cast.", this);
+            if (warnedMissingStates.Add(mapped))
+                Debug.LogWarning($"[PlayerAnimator] No '{mapped}' state in the Animator — can't cast.", this);
             return false;
         }
 
-        // Update re-derives the flip from `facing` every frame, so park facing on the
-        // SE/SW diagonal that resolves to the wanted mirror
-        facing = mirrored ? new Vector2(-1f, -1f) : new Vector2(1f, -1f);
-        attackState = state;
+        attackState = mapped;
         attackStyle = null;
         attacking = true;
         attackLoops = Mathf.Max(1, loops);
         casting = true;
         attackFailsafe = Time.time + Mathf.Max(attackLoops * 2f, 3f);
-        ApplyFlip(mirrored);
         currentState = null;
         animator.speed = 1f;
         holdUntil = -1f;
+        Play(attackState, attackFade);
         return true;
     }
 
-    // Re-aims the in-progress attack clip: called from the swing Animation Event
-    // (WeaponUse.OnAttackSwing, or OnAttackHit for a clip without one) with the aim
-    // sampled at that instant, so a
-    // mouse move mid-attack can still change which directional clip plays. Jumps to
-    // the equivalent normalized time in the new clip rather than restarting it -- this
-    // relies on a weapon's directional clip variants sharing event timing (confirmed
-    // for se/ne_attack_hack_l/r: swing @0.17, hit @0.26). Stays in the swing's style;
-    // a weapon missing the target direction's clip just keeps the current one.
+    // "se_whirlwind" / "ne_attack_r" -> "whirlwind" / "attack_hack_r".
+    static string MapLegacyState(string state)
+    {
+        if (string.IsNullOrEmpty(state)) return state;
+        if (state.StartsWith("se_") || state.StartsWith("ne_")) state = state.Substring(3);
+        if (state == "attack_r") return "attack_hack_r";
+        if (state == "attack_l") return "attack_hack_l";
+        if (state == "walk") return "run";
+        return state;
+    }
+
+    // Re-aims the in-progress attack (swing / hit Animation Event with the aim at that
+    // instant). The 3D clips are non-directional, so only the facing turns.
     public void RetargetAttack(HandSide side, Vector2 aimDir)
     {
         if (!attacking || casting) return;
-
-        string state = AttackState(side, aimDir, attackStyle, out bool flip);
-        if (state == attackState) return;
-
-        if (!animator.HasState(0, Animator.StringToHash(state)))
-        {
-            if (warnedMissingStates.Add(state))
-                Debug.LogWarning($"[PlayerAnimator] No '{state}' clip yet — keeping '{attackState}' for this swing.", this);
-            return;
-        }
-
-        float normalizedTime = animator.GetCurrentAnimatorStateInfo(0).normalizedTime;
+        if (aimDir.sqrMagnitude < 1e-6f) return;
         facing = aimDir;
-        attackState = state;
-        ApplyFlip(flip);
-        currentState = state;   // Play() below matches this already, so record it directly
-        animator.Play(state, 0, normalizedTime);
+        if (rig != null) rig.SetFacing(facing);
     }
 
-    // Charged attacks freeze the clip while held and resume on release. Pause is a
-    // no-op outside an attack so a stray call can't freeze locomotion.
-    public void PauseAttack() { if (attacking) animator.speed = 0f; }
-    public void ResumeAttack() { animator.speed = 1f; }
+    // Charged attacks freeze the clip while held and resume on release.
+    public void PauseAttack() { if (attacking && animator != null) animator.speed = 0f; }
+    public void ResumeAttack() { if (animator != null) animator.speed = 1f; }
 
     // Seconds from now until the playing attack clip reaches its `function` Animation
-    // Event (e.g. WeaponUse.OnAttackHit), at normal speed. -1 when no attack is playing,
-    // or its clip has no such event still ahead.
+    // Event, at normal speed. -1 when no attack is playing or no such event is ahead.
     public float SecondsUntilEvent(string function)
     {
-        if (!attacking) return -1f;
-        AnimatorClipInfo[] clips = animator.GetCurrentAnimatorClipInfo(0);
+        if (!attacking || animator == null) return -1f;
+        AnimatorClipInfo[] clips = RenderUtil.ActiveClips(animator);
         if (clips.Length == 0 || clips[0].clip == null) return -1f;
 
         AnimationClip clip = clips[0].clip;
-        float now = Mathf.Clamp01(animator.GetCurrentAnimatorStateInfo(0).normalizedTime) * clip.length;
+        AnimatorStateInfo st = RenderUtil.ActiveState(animator);
+        float stateSpeed = Mathf.Abs(st.speed * st.speedMultiplier);
+        if (stateSpeed < 1e-4f) stateSpeed = 1f;
+        float norm = st.normalizedTime;
+        if (clip.isLooping) norm -= Mathf.Floor(norm);
+        float now = Mathf.Clamp01(norm) * clip.length;
         foreach (AnimationEvent e in clip.events)
-            if (e.functionName == function && e.time >= now) return e.time - now;
+            if (e.functionName == function && e.time >= now) return (e.time - now) / stateSpeed;
         return -1f;
     }
 
-    // Impact hold: freeze the swing on its current (contact) frame for `seconds`, as if
-    // the weapon bit into what it hit, then let it play on. Game time, so a global
-    // HitStop on the same hit extends it rather than eating it.
+    // Impact hold: freeze the swing on its current (contact) frame for `seconds`.
     public void HoldAttack(float seconds)
     {
-        if (!attacking || seconds <= 0f) return;
+        if (!attacking || seconds <= 0f || animator == null) return;
         animator.speed = 0f;
         holdUntil = Time.time + seconds;
     }

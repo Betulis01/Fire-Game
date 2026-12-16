@@ -46,7 +46,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tool
   kind: 16
-  twoHanded: 0
   minDamage: 4
   maxDamage: 6
   range: 0.6

@@ -15,6 +15,6 @@ MonoBehaviour:
   id: Stone Axe
   displayName: Stone Axe
   prefab: {fileID: 3462038774614361535, guid: c8ee75a8feac6234ba821e9bd5dd1a78, type: 3}
-  icon: {fileID: 0}
+  icon: {fileID: -317825125816557920, guid: 25bf893df1650be47b7095890145afef, type: 3}
   size: 0
   sounds: {fileID: 11400000, guid: a78195a6d6b373848a955e9aaaf55837, type: 2}

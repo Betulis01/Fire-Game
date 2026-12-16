@@ -2,14 +2,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Player-controlled zoom: Page Up / Page Down (UserInput.ZoomIn / ZoomOut) step
-// through zoom levels. It only picks the level -- CameraZoom owns the camera's
-// orthographic size, eases to the new base size and layers the charged-attack zoom
-// on top. The camera's own size is the default: play starts there exactly, and
+// through zoom levels. It only picks the level -- CameraZoom owns the zoom size
+// (3D: turned into the camera's distance by CameraFollow), eases to the new base size
+// and layers the charged-attack zoom on top. The camera's own size is the default: play starts there exactly, and
 // it's merged into the levels so stepping can always come back to it.
 [RequireComponent(typeof(CameraZoom))]
 public class CameraZoomControl : MonoBehaviour
 {
-    [Tooltip("Extra orthographic sizes to step through around the camera's own size " +
+    [Tooltip("Extra zoom sizes (old orthographic half-heights) to step through around the camera's own size " +
              "(smaller = zoomed in). Order doesn't matter.")]
     [SerializeField] float[] levels = { 3f, 4f, 5f, 6.5f, 8f };
 

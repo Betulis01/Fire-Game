@@ -120,3 +120,12 @@ InitTestScene*.unity*
 *.aup4
 *.aup4.meta
 *.aup4-*
+
+# Blender source folder: only the .blend files are sources. The FBX/JSON next to them and the
+# preview renders are stale copies from the original export (Unity uses Assets/Models/...).
+/Blender/**/*.fbx
+/Blender/**/*.json
+/Blender/**/preview.png
+/Blender/**/turnaround.png
+/Blender/**/night_check.png
+/Blender/**/anim/

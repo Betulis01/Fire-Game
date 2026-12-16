@@ -106,7 +106,7 @@ public abstract class ItemProcessor : MonoBehaviour
         {
             if (!OutputItem.IsBig && !inventory.HasRoomFor(OutputItem, null)) break;
 
-            GameObject item = Instantiate(OutputItem.prefab, transform.position, Quaternion.identity);
+            GameObject item = Instantiate(OutputItem.prefab, transform.position.Flat(), Quaternion.identity);
             if (!inventory.TryTake(item.GetComponent<WorldItem>()))
             {
                 Destroy(item);
@@ -132,9 +132,8 @@ public abstract class ItemProcessor : MonoBehaviour
         if (job == null) return false;
 
         // (true): an item fed from the bag is inactive
-        SpriteRenderer sr = PropArt.BodyOf(item.gameObject);
-        if (sr == null) sr = item.GetComponentInChildren<SpriteRenderer>(true);
-        job.icon = sr != null ? sr.sprite : null;
+        // 3D: the item's UI icon (its definition's icon) instead of its world sprite
+        job.icon = item.item != null ? item.item.ResolveIcon() : null;
         queue.Add(job);
         return true;
     }

@@ -1,0 +1,91 @@
+{
+ "asset": "Campfire",
+ "tris": 700,
+ "blend": "Campfire.blend",
+ "fbx": "Campfire.fbx",
+ "clips": [
+  {
+   "name": "ember",
+   "loop": true,
+   "source": "ember",
+   "frames": 13,
+   "duration_ms": 400
+  },
+  {
+   "name": "small",
+   "loop": true,
+   "source": "small",
+   "frames": 13,
+   "duration_ms": 400
+  },
+  {
+   "name": "medium",
+   "loop": true,
+   "source": "medium",
+   "frames": 13,
+   "duration_ms": 400
+  },
+  {
+   "name": "roaring",
+   "loop": true,
+   "source": "roaring",
+   "frames": 13,
+   "duration_ms": 400
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "Campfire_Base": 388,
+   "Campfire_Fire": 312
+  },
+  "armatures": {
+   "Campfire_Rig": 12
+  },
+  "actions": {
+   "Campfire_Rig|Campfire_Rig|ember": [
+    1.0,
+    13.0
+   ],
+   "Campfire_Rig|Campfire_Rig|medium": [
+    1.0,
+    13.0
+   ],
+   "Campfire_Rig|Campfire_Rig|roaring": [
+    1.0,
+    13.0
+   ],
+   "Campfire_Rig|Campfire_Rig|small": [
+    1.0,
+    13.0
+   ]
+  },
+  "materials": [
+   "M_Campfire_Bark",
+   "M_Campfire_Char",
+   "M_Campfire_CoalGlow",
+   "M_Campfire_Fire_Dark",
+   "M_Campfire_Fire_Orange",
+   "M_Campfire_Fire_Pale",
+   "M_Campfire_Fire_Red",
+   "M_Campfire_Fire_Redor",
+   "M_Campfire_Fire_Yellow",
+   "M_Campfire_Moss",
+   "M_Campfire_Stone",
+   "M_Campfire_StoneDark",
+   "M_Campfire_WoodCut"
+  ],
+  "dims": {
+   "Campfire_Base": [
+    0.938,
+    0.194,
+    0.969
+   ],
+   "Campfire_Fire": [
+    0.209,
+    0.3,
+    0.211
+   ]
+  }
+ },
+ "notes": "Fire flicker loops (12 frames @30fps, keyed every frame 1..13, frame 13 == frame 1). Flame tongues are separate bones (flame_core, flame_1..4, flame_back) scaled/rotated per level; sparks spark_1..3 rise and shrink to scale 0.001 when unused. Bone light_anchor (non-deforming) at flame centre, 0.3 m above ground: parent the Unity point light to it. Fire materials are emissive (base colour == emission colour)."
+}

@@ -1,12 +1,18 @@
 using UnityEngine;
 
-[RequireComponent(typeof(SpriteRenderer), typeof(Hands), typeof(PlayerTemperature))]
-[RequireComponent(typeof(Rigidbody2D))]
+// 3D: moves on the XZ ground plane. Input Move (x, y) maps to ground (x, z): W = +Z,
+// away from the camera. The Rigidbody is converter-set (no gravity, Y frozen, rotation
+// frozen, interpolated). Facing is the aim's (PlayerAnimator drives ModelRig.SetFacing);
+// only without a PlayerAnimator does this face the move direction itself.
+[RequireComponent(typeof(Hands), typeof(PlayerTemperature))]
+[RequireComponent(typeof(Rigidbody))]
 public class PlayerController : MonoBehaviour
 {
-    SpriteRenderer spriteRenderer;
+    Collider bodyCollider;
+    ModelRig rig;
+    bool driveFacing;
     PlayerTemperature body;
-    Rigidbody2D rb;
+    Rigidbody rb;
     Knockback knockback;
     AttackLunge lunge;
     WeaponUse weaponUse;
@@ -32,13 +38,15 @@ public class PlayerController : MonoBehaviour
     float speedMultiplier = 1f;
     float smoothVel;
     Vector2 moveVelocity;
-    Vector3 moveSmoothVel;
+    Vector2 moveSmoothVel;
 
     void Start()
     {
-        spriteRenderer = GetComponent<SpriteRenderer>();
         body = GetComponent<PlayerTemperature>();
-        rb = GetComponent<Rigidbody2D>();
+        rb = GetComponent<Rigidbody>();
+        bodyCollider = FindBodyCollider(gameObject);
+        rig = GetComponent<ModelRig>();
+        driveFacing = rig != null && GetComponent<PlayerAnimator>() == null;
 
         // We own the player's single MovePosition, so fold knockback in here rather
         // than letting it move the body separately (two MovePosition calls conflict).
@@ -79,18 +87,18 @@ public class PlayerController : MonoBehaviour
         if (input.sqrMagnitude > 0.0001f)
         {
             if (slip > 0f)
-                moveVelocity = Vector3.SmoothDamp(moveVelocity, targetMoveVelocity, ref moveSmoothVel, slip);
+                moveVelocity = Vector2.SmoothDamp(moveVelocity, targetMoveVelocity, ref moveSmoothVel, slip);
             else
             {
                 // actively steering: instant response, no lag while held
                 moveVelocity = targetMoveVelocity;
-                moveSmoothVel = Vector3.zero;
+                moveSmoothVel = Vector2.zero;
             }
         }
         else
         {
             // released: ease the last velocity down to zero instead of cutting dead
-            moveVelocity = Vector3.SmoothDamp(moveVelocity, Vector3.zero, ref moveSmoothVel, Mathf.Max(stopSmoothTime, slip));
+            moveVelocity = Vector2.SmoothDamp(moveVelocity, Vector2.zero, ref moveSmoothVel, Mathf.Max(stopSmoothTime, slip));
         }
         Vector2 velocity = moveVelocity;
 
@@ -99,9 +107,31 @@ public class PlayerController : MonoBehaviour
         if (lunge != null) velocity += lunge.Velocity;
 
         // move through the physics engine so colliders stop us against trees, etc.
-        Vector2 newPos = rb.position + velocity * Time.fixedDeltaTime;
+        Vector2 newPos = rb.GroundPosition() + velocity * Time.fixedDeltaTime;
         if (WorldBounds.Instance != null)
-            newPos = WorldBounds.Instance.ClampPoint(newPos, spriteRenderer.bounds.extents);
-        rb.MovePosition(newPos);
+            newPos = WorldBounds.Instance.ClampPoint(newPos, GroundExtents(bodyCollider));
+        rb.MoveGroundPosition(newPos);
+
+        if (driveFacing && moveVelocity.sqrMagnitude > 0.01f) rig.SetFacing(moveVelocity);
+    }
+
+    // The body's solid (non-trigger) collider on this object, else any collider.
+    internal static Collider FindBodyCollider(GameObject go)
+    {
+        Collider fallback = null;
+        foreach (Collider c in go.GetComponents<Collider>())
+        {
+            if (!c.isTrigger) return c;
+            if (fallback == null) fallback = c;
+        }
+        return fallback;
+    }
+
+    // A body's half size on the ground plane (x, z), for WorldBounds insets.
+    internal static Vector2 GroundExtents(Collider c)
+    {
+        if (c == null || !c.enabled) return Vector2.zero;
+        Vector3 e = c.bounds.extents;
+        return new Vector2(e.x, e.z);
     }
 }

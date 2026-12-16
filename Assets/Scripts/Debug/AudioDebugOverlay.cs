@@ -77,7 +77,7 @@ public class AudioDebugOverlay : MonoBehaviour
     {
         Camera cam = Camera.main;
         if (cam == null || Mouse.current == null) return AudioSpace.Centre;
-        return cam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+        return Ground.ScreenToGround(cam, Mouse.current.position.ReadValue());   // ground coords (x, z)
     }
 
     void OnGUI()
@@ -149,8 +149,9 @@ public class AudioDebugOverlay : MonoBehaviour
         for (int i = 0; i < 96; i++)
         {
             float a = i * Mathf.PI * 2f / 96f;
-            Vector3 w = (Vector3)(AudioSpace.Centre + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r);
+            Vector3 w = (AudioSpace.Centre + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r).ToWorld(0f);
             Vector3 s = cam.WorldToScreenPoint(w);
+            if (s.z <= 0f) continue;   // behind the camera
             GUI.DrawTexture(new Rect(s.x - 1, Screen.height - s.y - 1, 3, 3), dot);
         }
         GUI.color = Color.white;

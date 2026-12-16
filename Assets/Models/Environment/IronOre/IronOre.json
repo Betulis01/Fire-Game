@@ -1,0 +1,54 @@
+{
+ "asset": "IronOre",
+ "tris": 532,
+ "blend": "IronOre.blend",
+ "fbx": "IronOre.fbx",
+ "clips": [
+  {
+   "name": "hit",
+   "loop": false,
+   "frames": 12,
+   "source": "Hit (frames 1-4, 4x100ms)",
+   "contact_frame": 1
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "IronOre_Body": 460,
+   "IronOre_Snow": 72
+  },
+  "armatures": {
+   "IronOre_Rig": 2
+  },
+  "actions": {
+   "IronOre_Rig|IronOre_Rig|hit": [
+    1.0,
+    12.0
+   ]
+  },
+  "materials": [
+   "M_IronOre_IronOrange",
+   "M_IronOre_Moss",
+   "M_IronOre_MossLight",
+   "M_IronOre_Rust",
+   "M_IronOre_Snow",
+   "M_IronOre_Stone",
+   "M_IronOre_StoneBeige",
+   "M_IronOre_StoneDark",
+   "M_IronOre_StoneLight"
+  ],
+  "dims": {
+   "IronOre_Body": [
+    1.282,
+    1.391,
+    1.182
+   ],
+   "IronOre_Snow": [
+    1.707,
+    0.144,
+    1.415
+   ]
+  }
+ },
+ "notes": "Bones root/body, body pivots at ground centre. Snow rim bound to root (stays put). Sprite hit shows chip/dust particles: use a VFX in Unity."
+}

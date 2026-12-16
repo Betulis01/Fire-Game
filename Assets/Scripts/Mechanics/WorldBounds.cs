@@ -1,11 +1,11 @@
 using UnityEngine;
 using UnityEngine.Serialization;
 
-// Single source of truth for the playable area, defined in the ground Grid's cell
-// space (a rectangle there) rather than world space, where the isometric Grid
-// renders that same rectangle as a diamond. Movement scripts clamp positions to it
-// directly; CameraFollow clamps its view so the edge of the map is never shown
-// past bounds.
+// Single source of truth for the playable area. 3D: everything works in ground
+// coordinates (worldX, worldZ) -- the old 2D world (x, y) maps 1:1 onto them, so the
+// area is still defined in the old isometric cell space (a rectangle there) and is
+// the same diamond on the XZ ground plane as it was in the 2D world. Movement scripts
+// clamp ground positions to it directly; CameraFollow can clamp its look-at point.
 public class WorldBounds : MonoBehaviour
 {
     public static WorldBounds Instance { get; private set; }
@@ -22,19 +22,44 @@ public class WorldBounds : MonoBehaviour
 
     public Vector2 ClampPoint(Vector2 point) => ClampInCellSpace(point, 0f);
 
-    // Same as ClampPoint, but insets the diamond by halfExtents (a sprite's half
-    // width/height) so the sprite itself stays inside bounds instead of just its
-    // center, i.e. the entity can't visually poke past the edge.
+    // Same as ClampPoint, but insets the diamond by halfExtents (a body's half
+    // size on ground x / ground z, e.g. its collider's bounds.extents x/z) so the body
+    // itself stays inside bounds instead of just its center.
     public Vector2 ClampPoint(Vector2 point, Vector2 halfExtents) =>
         ClampInCellSpace(point, CellInset(halfExtents));
 
-    // Clamps a camera's center so its orthographic view rectangle stays inside the
-    // diamond. Same inset trick as ClampPoint, using the camera's own half-extents.
+    // Clamps a camera's ground look-at point so its view footprint on the ground stays
+    // inside the diamond (as far as possible). Orthographic: the old half-extents.
+    // Perspective: the half-extents of the viewport's footprint on the ground plane,
+    // measured around the screen centre's ground point.
     public Vector2 ClampCamera(Vector2 center, Camera cam)
     {
-        float halfHeight = cam.orthographicSize;
-        float halfWidth = halfHeight * cam.aspect;
-        return ClampInCellSpace(center, CellInset(new Vector2(halfWidth, halfHeight)));
+        if (cam == null) return ClampPoint(center);
+        Vector2 half;
+        if (cam.orthographic)
+        {
+            float halfHeight = cam.orthographicSize;
+            half = new Vector2(halfHeight * cam.aspect, halfHeight);
+        }
+        else
+        {
+            Vector2 mid = ViewportToGround(cam, 0.5f, 0.5f);
+            Vector2 bl = ViewportToGround(cam, 0f, 0f), br = ViewportToGround(cam, 1f, 0f);
+            Vector2 tl = ViewportToGround(cam, 0f, 1f), tr = ViewportToGround(cam, 1f, 1f);
+            float hx = Mathf.Max(Mathf.Abs(bl.x - mid.x), Mathf.Abs(br.x - mid.x), Mathf.Abs(tl.x - mid.x), Mathf.Abs(tr.x - mid.x));
+            float hz = Mathf.Max(Mathf.Abs(bl.y - mid.y), Mathf.Abs(br.y - mid.y), Mathf.Abs(tl.y - mid.y), Mathf.Abs(tr.y - mid.y));
+            // the far edge can reach the horizon; cap so the clamp stays meaningful
+            half = new Vector2(Mathf.Min(hx, 50f), Mathf.Min(hz, 50f));
+        }
+        return ClampInCellSpace(center, CellInset(half));
+    }
+
+    static Vector2 ViewportToGround(Camera cam, float vx, float vy)
+    {
+        Ray r = cam.ViewportPointToRay(new Vector3(vx, vy, 0f));
+        var plane = new Plane(Vector3.up, Vector3.zero);
+        if (plane.Raycast(r, out float t)) return r.GetPoint(t).ToGround();
+        return (r.origin + r.direction.Flat().normalized * 50f).ToGround();
     }
 
     // Exact cell-space inset that keeps an axis-aligned world-space box of the given
@@ -76,9 +101,9 @@ public class WorldBounds : MonoBehaviour
         Vector2 b = CellToWorld(new Vector2(maxCell.x, minCell.y));
         Vector2 c = CellToWorld(new Vector2(maxCell.x, maxCell.y));
         Vector2 d = CellToWorld(new Vector2(minCell.x, maxCell.y));
-        Gizmos.DrawLine(a, b);
-        Gizmos.DrawLine(b, c);
-        Gizmos.DrawLine(c, d);
-        Gizmos.DrawLine(d, a);
+        Gizmos.DrawLine(a.ToWorld(), b.ToWorld());
+        Gizmos.DrawLine(b.ToWorld(), c.ToWorld());
+        Gizmos.DrawLine(c.ToWorld(), d.ToWorld());
+        Gizmos.DrawLine(d.ToWorld(), a.ToWorld());
     }
 }

@@ -1,0 +1,29 @@
+{
+ "asset": "Sap",
+ "tris": 138,
+ "blend": "Sap.blend",
+ "fbx": "Sap.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "Sap": 138
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_Sap_Bark",
+   "M_Sap_Barktop",
+   "M_Sap_Resin",
+   "M_Sap_Resindark",
+   "M_Sap_Shine"
+  ],
+  "dims": {
+   "Sap": [
+    0.16,
+    0.073,
+    0.112
+   ]
+  }
+ },
+ "notes": "Amber resin lump on a bark chip (sprite colours: bark browns + resin). Ground pickup: lies flat, origin at centre bottom (z=0). | bbox min (-0.08, -0.056, 0.0) max (0.08, 0.056, 0.073)"
+}

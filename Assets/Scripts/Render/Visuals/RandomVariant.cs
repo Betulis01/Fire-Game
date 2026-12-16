@@ -1,24 +1,36 @@
 using UnityEngine;
 
-// Shows one random variant of a prop's art and keeps it. A variant is a frame of an
-// untagged multi-frame Aseprite file (Rock, Stick, Iron Stone): the importer plays
-// such a file's frames as one looping clip on the art's own Animator. This starts
-// that clip at a random point, lets it write that frame to every layer, then turns
-// the Animator off so it stays. Nothing is linked: adding a variant frame in
-// Aseprite is all it takes.
-//
-// The Animator stays off for the item's life, so the frame survives the item being
-// stowed and dropped again (re-enabling an Animator would restart its clip).
+// Shows one random variant of a prop's / item's model and keeps it. 3D: when the
+// model holds several variant meshes as children named "..._A", "..._B", ... (or
+// "Variant..."), one is kept and the others are hidden; with a single mesh, the
+// variation is a random yaw and slight size change (PropArt does it, or this when
+// the prop's PropArt has random yaw off). Picked once, so the look survives the item
+// being stowed and dropped again.
 [RequireComponent(typeof(PropArt))]
 public class RandomVariant : MonoBehaviour
 {
-    void Start()   // the Animator has its default state by now
-    {
-        Animator animator = GetComponent<PropArt>().Animator;
-        if (animator == null || animator.runtimeAnimatorController == null) return;
+    bool picked;
 
-        animator.Play(animator.GetCurrentAnimatorStateInfo(0).shortNameHash, 0, Random.value);
-        animator.Update(0f);
-        animator.enabled = false;
+    void Start()
+    {
+        if (picked) return;
+        picked = true;
+
+        Transform model = RenderUtil.ModelOf(gameObject);
+        if (model == null) return;
+
+        var variants = new System.Collections.Generic.List<GameObject>();
+        foreach (Transform c in model.GetComponentsInChildren<Transform>(true))
+        {
+            if (c == model || c.GetComponent<Renderer>() == null) continue;
+            string n = c.name;
+            int u = n.LastIndexOf('_');
+            bool suffixed = u >= 0 && n.Length - u == 2 && char.IsUpper(n[n.Length - 1]);
+            if (suffixed || n.StartsWith("Variant")) variants.Add(c.gameObject);
+        }
+        if (variants.Count < 2) return;
+
+        int keep = Random.Range(0, variants.Count);
+        for (int i = 0; i < variants.Count; i++) variants[i].SetActive(i == keep);
     }
 }

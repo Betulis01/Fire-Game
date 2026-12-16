@@ -1,0 +1,39 @@
+{
+ "asset": "HitSpark_Bow",
+ "tris": 88,
+ "blend": "HitSpark_Bow.blend",
+ "fbx": "HitSpark_Bow.fbx",
+ "clips": [
+  {
+   "name": "play",
+   "loop": false,
+   "frames": 9,
+   "source": "Effects_Combat_Attack-effect tag BowHitEffect (frames 17-19)"
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "HitSpark_Bow_Shards": 88
+  },
+  "armatures": {
+   "HitSpark_Bow_Rig": 8
+  },
+  "actions": {
+   "HitSpark_Bow_Rig|HitSpark_Bow_Rig|play": [
+    1.0,
+    10.0
+   ]
+  },
+  "materials": [
+   "M_HitSpark_Bow_Red"
+  ],
+  "dims": {
+   "HitSpark_Bow_Shards": [
+    0.054,
+    0.06,
+    0.054
+   ]
+  }
+ },
+ "notes": "Impact burst: 6 shard bones + core star, origin = impact point (not the ground). Shards pop out from the centre, keep drifting outward and shrink to scale 0 by the last frame. Emissive materials; disable shadow casting in Unity. Play once and destroy."
+}

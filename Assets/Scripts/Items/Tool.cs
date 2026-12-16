@@ -84,8 +84,8 @@ public class Tool : MonoBehaviour
     public float chargeTime = 0.3f;
 
     // Which family of player attack clips this tool swings with: PlayerAnimator plays
-    // {dir}_attack_{style}_{l|r}, falling back to {dir}_attack_{l|r} when the style is
-    // null or that clip doesn't exist.
+    // attack_{style}_{l|r} (3D: attack_hack_* / attack_slash_*; the old {dir}_ prefix
+    // is gone), falling back to another family when the style is null or has no clip.
     public string AttackStyle => kind switch
     {
         ToolKind.Sword => "slash",
@@ -136,15 +136,18 @@ public class Tool : MonoBehaviour
         float angleOffset = isHeavy ? heavy.swingEffectAngleOffset : swingEffectAngleOffset;
         if (prefab == null) return;
 
+        // 3D: `origin`/`dir` are ground coords; the effect prefab (SwingArc_*) is spawned
+        // on the ground plane (y 0) and carries its own height.
         if (prefab.TryGetComponent(out ISwingEffectAnchor _))
         {
-            GameObject effect = Instantiate(prefab, origin, Quaternion.identity);
+            GameObject effect = Instantiate(prefab, origin.ToWorld(), Ground.FacingRotation(dir));
             effect.GetComponent<ISwingEffectAnchor>().Orient(dir, mirrorSweep, anchor, reach);
             return;
         }
 
-        float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-        Instantiate(prefab, origin + dir * reach, Quaternion.Euler(0f, 0f, angle + angleOffset));
+        // Legacy art: yawed so its local +X runs along the aim (+ the angle offset).
+        float angle = Ground.Angle(dir);
+        Instantiate(prefab, (origin + dir * reach).ToWorld(), Ground.GroundAngleToRotation(angle + angleOffset));
     }
 }
 

@@ -22,8 +22,8 @@ public class Flammable : MonoBehaviour, IHitReactor
     [Tooltip("Looping fire VFX shown on the target while burning. Parented to this entity.")]
     public GameObject fireEffectPrefab;
 
-    [Tooltip("Where the VFX sits relative to the entity. Leave at 0 to use the center of " +
-             "the Hurtbox collider instead.")]
+    [Tooltip("Where the VFX sits relative to the entity: x = sideways (world X), y = height " +
+             "above the ground (3D). Leave at 0 to use the center of the Hurtbox collider instead.")]
     public Vector2 effectOffset;
 
     Health health;
@@ -106,14 +106,19 @@ public class Flammable : MonoBehaviour, IHitReactor
         if (remaining <= 0f) Extinguish();
     }
 
-    Vector2 Center => effectOffset != Vector2.zero || hurtbox == null || hurtbox.HurtCollider == null
-        ? (Vector2)transform.position + effectOffset
-        : (Vector2)hurtbox.HurtCollider.bounds.center;
+    // Ground point of the burn (for the damage's contact point).
+    Vector2 Center => WorldCenter.ToGround();
+
+    // 3D position of the fire VFX: the offset (x sideways, y as height) from the feet,
+    // else the middle of the hurt collider's volume.
+    Vector3 WorldCenter => effectOffset != Vector2.zero || hurtbox == null || hurtbox.HurtCollider == null
+        ? new Vector3(transform.position.x + effectOffset.x, transform.position.y + effectOffset.y, transform.position.z)
+        : hurtbox.HurtCollider.bounds.center;
 
     void SpawnFire()
     {
         if (fireEffectPrefab == null) return;
-        fire = Instantiate(fireEffectPrefab, Center, Quaternion.identity, transform);
+        fire = Instantiate(fireEffectPrefab, WorldCenter, Quaternion.identity, transform);
         fireFuel = fire.GetComponent<Fuel>();
         if (fireFuel != null) fireFuel.Reset(1f, 1f / burnDuration);
     }

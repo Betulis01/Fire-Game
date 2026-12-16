@@ -25,8 +25,14 @@ using UnityEngine.SceneManagement;
 // unloaded takes its World voices and loops with it -- including any started by its
 // objects' OnDisable on the way out, which would otherwise burst out on a reload.
 //
-// Every AudioSource is 2D (spatialBlend 0); AudioSpace computes gain and pan from the
-// camera's view. The one AudioListener lives here (where it sits doesn't matter).
+// 3D: every World voice's AudioSource is spatialBlend 1, placed at its world position
+// (a followed Transform's own position, or a ground point at AudioSpace.SourceHeight),
+// with a flat custom rolloff -- the gain still comes from AudioSpace (ground distance
+// from the camera's view centre, zoom-aware), which also drives culling and the virtual
+// loops; Unity's 3D model supplies the direction. Screen voices stay spatialBlend 0.
+// The one AudioListener lives on a "Listener" child that AudioSpace places above the
+// view's centre each frame, turned like the camera (the original design: heard from
+// the camera's view, not from the camera body or the player).
 //
 // The danger duck: while a one-shot whose event has duckOthers plays (the player hurt,
 // an aggro), voices on AudioConfig.duckGroups (World, Creatures) dip by duckDb, so a
@@ -51,7 +57,8 @@ public class AudioSystem : MonoBehaviour
         public AudioSource source;      // one-shots always; loops only while audible
         public Transform follow;
         public bool hasFollow;
-        public Vector2 point;
+        public Vector2 point;           // ground coords (x, z)
+        public Vector3 world;           // where the source sits in 3D
         public float baseGain;          // the event's level and jitter x the caller's volume
         public float basePitch;         // jitter x the caller's pitch
         public float pitchScale = 1f;
@@ -143,7 +150,9 @@ public class AudioSystem : MonoBehaviour
             foreach (AudioMixerGroup group in config.mixer.FindMatchingGroups("Ambience"))
                 if (group.name == "Ambience") ambienceGroup = group;
 
-        listener = gameObject.AddComponent<AudioListener>();
+        var listenerGo = new GameObject("Listener");
+        listenerGo.transform.SetParent(transform, false);
+        listener = listenerGo.AddComponent<AudioListener>();
 
         oneShots = new Voice[config.oneShotVoices];
         for (int i = 0; i < oneShots.Length; i++)
@@ -193,12 +202,42 @@ public class AudioSystem : MonoBehaviour
         s.playOnAwake = false;
         s.spatialBlend = 0f;
         s.dopplerLevel = 0f;
+        // gain is computed by AudioSpace; Unity's distance model must not attenuate twice
+        s.rolloffMode = AudioRolloffMode.Custom;
+        s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, FlatRolloff);
+        s.minDistance = 1f;
+        s.maxDistance = 30f;
         return s;
+    }
+
+    static readonly AnimationCurve FlatRolloff = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 1f));
+
+    // A ground point -> where its source sits.
+    static Vector3 GroundToWorld(Vector2 point) => point.ToWorld(AudioSpace.SourceHeight);
+
+    // spatial settings of a voice's source: Screen = plain 2D, World = 3D at the voice's
+    // position, spread from panWidth, max distance = the event's hearing radius
+    void Place(Voice v, AudioSource s)
+    {
+        if (v.screen)
+        {
+            s.spatialBlend = 0f;
+            return;
+        }
+        s.spatialBlend = 1f;
+        s.panStereo = 0f;
+        s.spread = (1f - config.panWidth) * 180f;
+        s.maxDistance = Mathf.Max(s.minDistance + 0.01f, AudioSpace.Radius(config, v.ev.rangeScale));
+        s.transform.position = v.world;
     }
 
     // ---------------------------------------------------------------- one-shots
 
     internal SoundHandle PlayOneShot(SoundEvent e, Transform follow, Vector2 point, bool forceScreen,
+                                     float volume, float pitch, int depth = 0) =>
+        PlayOneShot(e, follow, GroundToWorld(point), forceScreen, volume, pitch, depth);
+
+    internal SoundHandle PlayOneShot(SoundEvent e, Transform follow, Vector3 point, bool forceScreen,
                                      float volume, float pitch, int depth = 0)
     {
         if (e == null || quitting) return default;
@@ -223,7 +262,7 @@ public class AudioSystem : MonoBehaviour
         if (startsThisFrame >= config.maxStartsPerFrame && !critical) { dropCount++; return default; }
 
         bool screen = forceScreen || e.space == SoundEvent.SoundSpace.Screen;
-        Vector2 pos = follow != null ? (Vector2)follow.position : point;
+        Vector2 pos = follow != null ? follow.GroundPos() : point.ToGround();
         float att = screen ? 1f : AudioSpace.Gain(config, AudioSpace.RadiiAway(config, pos, e.rangeScale));
         float baseGain = DbToLinear(e.volumeDb + Random.Range(-e.volumeJitterDb, e.volumeJitterDb)) * Mathf.Max(0f, volume);
         if (!critical && att * baseGain < DbToLinear(config.cullDb)) return default;
@@ -252,7 +291,8 @@ public class AudioSystem : MonoBehaviour
         AudioSource s = v.source;
         s.loop = false;
         s.volume = v.gain;
-        s.panStereo = screen ? 0f : AudioSpace.Pan(config, pos);
+        s.panStereo = 0f;
+        Place(v, s);
         if (delay > 0f) s.PlayDelayed(delay); else s.Play();
 
         st.lastStart = now;
@@ -304,6 +344,10 @@ public class AudioSystem : MonoBehaviour
     // ---------------------------------------------------------------- loops
 
     internal SoundHandle PlayLoop(SoundEvent e, Transform follow, Vector2 point, bool forceScreen,
+                                  float volume, float playhead) =>
+        PlayLoop(e, follow, GroundToWorld(point), forceScreen, volume, playhead);
+
+    internal SoundHandle PlayLoop(SoundEvent e, Transform follow, Vector3 point, bool forceScreen,
                                   float volume, float playhead)
     {
         if (e == null || quitting) return default;
@@ -354,6 +398,9 @@ public class AudioSystem : MonoBehaviour
         s.ignoreListenerPause = v.ev.ignorePause;
         s.priority = SourcePriority(v.ev.priority);
         s.time = Mathf.Clamp(v.playhead, 0f, Mathf.Max(0f, v.clip.length - 0.01f));
+        s.pitch = v.basePitch * v.pitchScale;
+        s.volume = 0f;
+        Place(v, s);
         s.Play();
         return true;
     }
@@ -370,7 +417,7 @@ public class AudioSystem : MonoBehaviour
 
     // ---------------------------------------------------------------- shared
 
-    void Begin(Voice v, SoundEvent e, AudioClip clip, Transform follow, Vector2 point, bool screen,
+    void Begin(Voice v, SoundEvent e, AudioClip clip, Transform follow, Vector3 point, bool screen,
                float baseGain, float pitch, float now)
     {
         v.active = true;
@@ -380,7 +427,8 @@ public class AudioSystem : MonoBehaviour
         v.clip = clip;
         v.follow = follow;
         v.hasFollow = follow != null;
-        v.point = follow != null ? (Vector2)follow.position : point;
+        v.world = follow != null ? follow.position : point;
+        v.point = v.world.ToGround();
         v.screen = screen;
         v.baseGain = baseGain;
         v.basePitch = pitch;
@@ -483,7 +531,9 @@ public class AudioSystem : MonoBehaviour
 
     void LateUpdate()
     {
-        AudioSpace.Refresh();
+        AudioSpace.Refresh(config.listenerHeightPerHalfWidth);
+        if (listener != null)
+            listener.transform.SetPositionAndRotation(AudioSpace.ListenerPosition, AudioSpace.ListenerRotation);
         float dt = Time.unscaledDeltaTime;
         bool listenerPaused = AudioListener.pause;
         UpdateDuck(dt, listenerPaused);
@@ -570,7 +620,7 @@ public class AudioSystem : MonoBehaviour
     {
         if (v.hasFollow)
         {
-            if (v.follow != null) v.point = v.follow.position;
+            if (v.follow != null) { v.world = v.follow.position; v.point = v.world.ToGround(); }
             else v.hasFollow = false;   // keep sounding where it was
         }
         return v.point;
@@ -582,7 +632,7 @@ public class AudioSystem : MonoBehaviour
         float att = v.screen ? 1f : AudioSpace.Gain(config, AudioSpace.RadiiAway(config, pos, v.ev.rangeScale));
         v.gain = att * v.baseGain * v.userGain * v.fade * Duck(v.ev);
         s.volume = Mathf.Clamp01(v.gain);
-        s.panStereo = v.screen ? 0f : AudioSpace.Pan(config, pos);
+        Place(v, s);
         s.pitch = v.basePitch * v.pitchScale;
     }
 
@@ -615,7 +665,7 @@ public class AudioSystem : MonoBehaviour
         AudioListener.volume = !focused && AudioSettingsStore.MuteWhenUnfocused ? 0f : 1f;
     }
 
-    // The 2D model needs exactly one listener: this one. A camera that brought its own
+    // The model needs exactly one listener: this one. A camera that brought its own
     // (Unity adds one to every new camera) is switched off.
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {

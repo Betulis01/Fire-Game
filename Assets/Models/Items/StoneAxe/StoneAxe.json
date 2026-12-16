@@ -1,0 +1,32 @@
+{
+ "asset": "StoneAxe",
+ "tris": 208,
+ "blend": "StoneAxe.blend",
+ "fbx": "StoneAxe.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "StoneAxe": 208
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_StoneAxe_Edge",
+   "M_StoneAxe_Socket",
+   "M_StoneAxe_Steel",
+   "M_StoneAxe_Wood",
+   "M_StoneAxe_Wooddark",
+   "M_StoneAxe_Woodlit",
+   "M_StoneAxe_Wrap",
+   "M_StoneAxe_Wrapdark"
+  ],
+  "dims": {
+   "StoneAxe": [
+    0.056,
+    0.75,
+    0.277
+   ]
+  }
+ },
+ "notes": "Hand item. Origin = grip point (palm centre); haft along +Z; blade edge faces -Y. Parent to grip.R with zero offset. Swing-trail effect is a separate asset. | bbox min (-0.028, -0.202, -0.1) max (0.028, 0.075, 0.65)"
+}

@@ -1,0 +1,57 @@
+{
+ "asset": "Bow",
+ "tris": 294,
+ "blend": "Bow.blend",
+ "fbx": "Bow.fbx",
+ "clips": [
+  {
+   "name": "draw",
+   "loop": false,
+   "frames": 19,
+   "source": "(none: no bow animation in the sprites)",
+   "notes": "string pulled 0.47 m back (+Y), limbs flex; full draw from f17, holds to f19"
+  },
+  {
+   "name": "release",
+   "loop": false,
+   "frames": 12,
+   "source": "(none)",
+   "contact_frame": 2,
+   "notes": "string snaps forward on f1-3 (arrow leaves ~f2), damped vibration to rest at f12"
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "Bow": 294
+  },
+  "armatures": {
+   "Bow_Rig": 6
+  },
+  "actions": {
+   "Bow_Rig|Bow_Rig|draw": [
+    1.0,
+    19.0
+   ],
+   "Bow_Rig|Bow_Rig|release": [
+    1.0,
+    12.0
+   ]
+  },
+  "materials": [
+   "M_Bow_String",
+   "M_Bow_Tip",
+   "M_Bow_Wood",
+   "M_Bow_Woodlit",
+   "M_Bow_Wrap",
+   "M_Bow_Wraplit"
+  ],
+  "dims": {
+   "Bow": [
+    0.043,
+    1.227,
+    0.161
+   ]
+  }
+ },
+ "notes": "Hand item, held in the LEFT hand normally: origin = grip (centre of the blue wrap); limbs along +/-Z; shooting direction -Y, string on the +Y (archer) side. Bone \"string\" = nocking point: parent the Arrow (nock end) to it while drawing. 1.2 m tall. | bbox min (-0.022, -0.023, -0.614) max (0.022, 0.138, 0.614)"
+}

@@ -1,0 +1,27 @@
+{
+ "asset": "Rock",
+ "tris": 80,
+ "blend": "Rock.blend",
+ "fbx": "Rock.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "Rock": 80
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_Rock_Lit",
+   "M_Rock_Moss",
+   "M_Rock_Stone"
+  ],
+  "dims": {
+   "Rock": [
+    0.263,
+    0.145,
+    0.199
+   ]
+  }
+ },
+ "notes": "Grey stone with a mossy top (sprite frame 0). Ground pickup: lies flat, origin at centre bottom (z=0). | bbox min (-0.132, -0.099, 0.0) max (0.132, 0.099, 0.145)"
+}

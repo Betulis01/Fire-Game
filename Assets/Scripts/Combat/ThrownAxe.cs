@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The axe in flight from AxeThrowSkill, spawned from the Thrown Axe prefab
-// (Prefabs/Skills): this root moves and Y-sorts; its `spin` child turns, carrying
-// `art`, which takes on the thrown axe's own sprite, flip and material and sits
-// offset so it spins about its middle, not the grip it's pivoted on; `shadow` lies on
-// the ground under it (a small ellipse is made when it has no sprite of its own).
-// Add trails or particles to the prefab freely: under `spin` they turn with the axe,
-// under the root they only follow it. It flies at the height of the hand it left
-// (Y-sorting by the ground point it's over, like ThrownItem) and comes back the same
-// way:
+// (Prefabs/Skills). 3D: this root moves over the ground plane at the height of the
+// hand it left; its `spin` child turns end over end (around the horizontal axis across
+// the throw), carrying the axe's model -- `model` when set, else a visual copy of the
+// thrown item's own meshes -- offset so it spins about its middle, not the grip it's
+// pivoted on. Real-time lighting casts its shadow (the old sprite `art`/`shadow` are
+// unused and hidden). Add trails or particles to the prefab freely: under `spin` they
+// turn with the axe, under the root they only follow it. All flight maths runs in
+// ground coordinates (world X, world Z). It flies out and comes back the same way:
 //   Out   -- a quadratic Bezier to its current target's hurt collider, swung out to
 //            the side opposite the return (so out and back trace a loop), its end
 //            re-aimed every frame so a moving target still gets hit; it passes
@@ -53,8 +53,9 @@ public class ThrownAxe : MonoBehaviour
     const float SettleFraction = 0.25f;  // the last stretch home settles into the held pose
 
     [SerializeField] Transform spin;
-    [SerializeField] SpriteRenderer art;
-    [SerializeField] SpriteRenderer shadow;
+    [Tooltip("3D: model spawned under `spin` (e.g. the StoneAxe model). Empty = a visual copy " +
+             "of the thrown item's own meshes.")]
+    [SerializeField] GameObject model;
 
     Settings cfg;
     GameObject owner;
@@ -62,7 +63,8 @@ public class ThrownAxe : MonoBehaviour
     Hurtbox target;                                  // the hop's target; null = a miss
     readonly List<Hurtbox> remaining = new();        // targets still to hop to
     Transform hand;
-    SpriteRenderer held;
+    Transform held;                                  // the thrown item in the hand (hidden meanwhile)
+    Vector3 heldCentreLocal;                         // its model's middle, in its own space
     float curveSide;
     Action caught;
 
@@ -71,7 +73,6 @@ public class ThrownAxe : MonoBehaviour
     public event Action<Vector2> Stuck;
     public event Action<bool> Returning;
 
-    YSort ysort;
     float height;
     Phase phase;
     Vector2 dir;
@@ -83,34 +84,29 @@ public class ThrownAxe : MonoBehaviour
     Vector2 stuckOffset;
     Vector2 backFrom;
     float backT;
-    float angle;
-    float spinSign;
+    Vector3 spinAxis;    // world axis it turns about: across the throw, so it goes end over end
 
-    static Sprite shadowSprite;
-
-    // Throw a `prefab` from `hand` (whose `held` renderer is the axe being thrown) along
-    // `aim`, at `targets` in turn -- the first, then whichever left is closest to the one
-    // just hit (none, or none still alive: straight along the aim). `height` is the
-    // hand's height above the ground; `curveSide` (+1/-1) which side the return swings
-    // out to.
-    public static ThrownAxe Launch(ThrownAxe prefab, SpriteRenderer held, Transform hand, float height, Vector2 aim,
+    // Throw a `prefab` from `hand` (`held` is the axe item being thrown) along `aim`
+    // (ground dir), at `targets` in turn -- the first, then whichever left is closest
+    // to the one just hit (none, or none still alive: straight along the aim).
+    // `height` is the hand's height above the ground; `curveSide` (+1/-1) which side
+    // the return swings out to.
+    public static ThrownAxe Launch(ThrownAxe prefab, Transform held, Transform hand, float height, Vector2 aim,
                                    IReadOnlyList<Hurtbox> targets, GameObject owner, in AttackData attack, in Settings cfg,
                                    float curveSide, Action caught)
     {
-        ThrownAxe axe = Instantiate(prefab, CenterOf(held), Quaternion.identity);
+        Vector3 centre = held != null ? VisualCentre(held) : hand != null ? hand.position : Vector3.zero;
+        ThrownAxe axe = Instantiate(prefab, centre, Quaternion.identity);
         axe.name = prefab.name;
-        axe.spin.SetPositionAndRotation(axe.transform.position, held.transform.rotation);
-        axe.spin.localScale = held.transform.lossyScale;
-        axe.art.sprite = held.sprite;
-        axe.art.sharedMaterial = held.sharedMaterial;
-        axe.art.sortingLayerID = held.sortingLayerID;
-        axe.SetFlip(held.flipX);
-        axe.ysort = axe.GetComponent<YSort>();
-        if (axe.shadow != null)
+        if (axe.spin == null) axe.spin = axe.transform;
+
+        axe.held = held;
+        if (held != null)
         {
-            if (axe.shadow.sprite == null) axe.shadow.sprite = DefaultShadow();
-            axe.shadow.sortingLayerID = held.sortingLayerID;
+            axe.heldCentreLocal = held.InverseTransformPoint(centre);
+            axe.spin.SetPositionAndRotation(centre, held.rotation);
         }
+        axe.BuildVisual();
 
         axe.cfg = cfg;
         axe.owner = owner;
@@ -121,16 +117,16 @@ public class ThrownAxe : MonoBehaviour
         axe.target = axe.remaining.Count > 0 ? axe.remaining[0] : null;
         if (axe.target != null) axe.remaining.RemoveAt(0);
         axe.hand = hand;
-        axe.held = held;
         axe.height = height;
         axe.curveSide = curveSide;
         axe.caught = caught;
         axe.dir = aim.sqrMagnitude > 1e-6f ? aim.normalized : Vector2.right;
-        axe.angle = held.transform.eulerAngles.z;
-        axe.spinSign = axe.dir.x >= 0f ? -1f : 1f;   // over the top, toward the throw
-        axe.outFrom = axe.transform.position;
-        axe.outTo = axe.target != null ? axe.target.HurtCollider.ClosestPoint(axe.outFrom) : axe.outFrom + axe.dir * cfg.range;
-        axe.Place(axe.transform.position);
+        // over the top, toward the throw: turning about the axis to the throw's right
+        // carries the top forward
+        axe.spinAxis = Vector3.Cross(Vector3.up, axe.dir.ToWorldDir()).normalized;
+        axe.outFrom = centre.ToGround();
+        axe.outTo = axe.target != null ? axe.target.HurtCollider.ClosestGroundPoint(axe.outFrom) : axe.outFrom + axe.dir * cfg.range;
+        axe.Place(axe.outFrom);
         return axe;
     }
 
@@ -154,7 +150,7 @@ public class ThrownAxe : MonoBehaviour
             if (!Valid(target)) lost = true;
             else
             {
-                Vector2 at = target.HurtCollider.ClosestPoint(transform.position);
+                Vector2 at = target.HurtCollider.ClosestGroundPoint(transform.GroundPos());
                 if (Vector2.Distance(outFrom, at) > cfg.range * 1.5f) lost = true;
                 else outTo = at;
             }
@@ -172,7 +168,7 @@ public class ThrownAxe : MonoBehaviour
 
         if (chasing)
         {
-            Vector2 contact = target.HurtCollider.ClosestPoint(pos);
+            Vector2 contact = target.HurtCollider.ClosestGroundPoint(pos);
             if (outT >= 1f || Vector2.Distance(pos, contact) <= HitRadius) Hit(contact);
             return;
         }
@@ -188,7 +184,7 @@ public class ThrownAxe : MonoBehaviour
         HitResolution.NotifyAttacker(owner, attack, point);
 
         Place(point);
-        stuckOffset = point - (Vector2)target.Owner.transform.position;
+        stuckOffset = point - target.Owner.transform.GroundPos();
         stuckUntil = Time.time + cfg.stickTime;
         phase = Phase.Stuck;
         Stuck?.Invoke(point);
@@ -196,10 +192,10 @@ public class ThrownAxe : MonoBehaviour
 
     void Stick()
     {
-        Vector2 at = transform.position;
+        Vector2 at = transform.GroundPos();
         if (target != null && target.Owner != null)
         {
-            at = target.Owner.transform.position;
+            at = target.Owner.transform.GroundPos();
             Place(at + stuckOffset);
         }
         if (Time.time < stuckUntil) return;
@@ -220,7 +216,7 @@ public class ThrownAxe : MonoBehaviour
                 remaining.RemoveAt(i);
                 continue;
             }
-            float d = ((Vector2)hb.Owner.transform.position - from).sqrMagnitude;
+            float d = (hb.Owner.transform.GroundPos() - from).sqrMagnitude;
             if (d < best)
             {
                 best = d;
@@ -232,9 +228,9 @@ public class ThrownAxe : MonoBehaviour
         remaining.Remove(next);
         target = next;
         lost = false;
-        outFrom = transform.position;
+        outFrom = transform.GroundPos();
         outT = 0f;
-        outTo = next.HurtCollider.ClosestPoint(outFrom);
+        outTo = next.HurtCollider.ClosestGroundPoint(outFrom);
         curveSide = -curveSide;   // zigzag: each hop bows the other way
         phase = Phase.Out;
         return true;
@@ -243,7 +239,7 @@ public class ThrownAxe : MonoBehaviour
     void TurnBack()
     {
         bool fromTarget = phase == Phase.Stuck;
-        backFrom = transform.position;
+        backFrom = transform.GroundPos();
         backT = 0f;
         phase = Phase.Back;
         Returning?.Invoke(fromTarget);
@@ -257,7 +253,7 @@ public class ThrownAxe : MonoBehaviour
             return;
         }
 
-        Vector2 to = held != null ? CenterOf(held) : (Vector2)hand.position;
+        Vector2 to = held != null ? held.TransformPoint(heldCentreLocal).ToGround() : hand.GroundPos();
         Vector2 control = Control(backFrom, to);
         float speed = cfg.returnSpeed * Mathf.Lerp(0.35f, 1.3f, backT);   // eases in: slow, then a whoosh
         backT = Mathf.Min(1f, backT + speed * dt / Length(backFrom, control, to));
@@ -266,10 +262,7 @@ public class ThrownAxe : MonoBehaviour
         Spin(dt);
         float settle = Mathf.InverseLerp(1f - SettleFraction, 1f, backT);
         if (settle > 0f && held != null)
-        {
-            spin.rotation = Quaternion.Slerp(spin.rotation, held.transform.rotation, settle);
-            SetFlip(held.flipX);
-        }
+            spin.rotation = Quaternion.Slerp(spin.rotation, held.rotation, settle);
         Place(pos);
 
         if (backT >= 1f) Catch();
@@ -300,56 +293,87 @@ public class ThrownAxe : MonoBehaviour
         Destroy(gameObject);
     }
 
+    // End over end, about the horizontal axis across the throw.
     void Spin(float dt)
     {
-        angle += cfg.spinSpeed * spinSign * dt;
-        spin.rotation = Quaternion.Euler(0f, 0f, angle);
+        if (spinAxis.sqrMagnitude < 1e-6f) return;
+        spin.rotation = Quaternion.AngleAxis(cfg.spinSpeed * dt, spinAxis) * spin.rotation;
     }
 
-    // Move to `pos` (at hand height) and sort by the ground point under it.
-    void Place(Vector2 pos)
+    // Move to ground point `pos`, at hand height.
+    void Place(Vector2 pos) => transform.position = pos.ToWorld(height);
+
+    // ----- 3D visual ----------------------------------------------------------------
+
+    // The model under `spin`, offset so `spin` turns it about its middle.
+    void BuildVisual()
     {
-        transform.position = pos;
-        float groundY = pos.y - height;
-        if (ysort != null) ysort.ApplyAt(groundY);
-        if (shadow != null)
+        Transform visual;
+        if (model != null)
         {
-            shadow.transform.position = new Vector3(pos.x, groundY, 0f);
-            shadow.sortingOrder = art.sortingOrder - 1;
+            visual = Instantiate(model, spin).transform;
+            visual.localPosition = Vector3.zero;
+            visual.localRotation = Quaternion.identity;
+            if (held != null)
+            {
+                // the held item's world scale, as the 2D art took on the hand's
+                Vector3 hs = held.lossyScale, ps = spin.lossyScale;
+                visual.localScale = new Vector3(SafeDiv(hs.x, ps.x), SafeDiv(hs.y, ps.y), SafeDiv(hs.z, ps.z));
+            }
         }
+        else if (held != null) visual = CopyMeshes(held, spin);
+        else return;
+
+        if (TryRendererBounds(visual, out Bounds b)) visual.position += spin.position - b.center;
     }
 
-    // Mirror the art, keeping its middle on `spin` (flipX mirrors about the pivot).
-    void SetFlip(bool flip)
+    static float SafeDiv(float a, float b) => Mathf.Abs(b) < 1e-6f ? a : a / b;
+
+    // A renderer-only copy of an item's meshes (no colliders, no scripts), placed where
+    // they are now, parented under `parent`.
+    static Transform CopyMeshes(Transform item, Transform parent)
     {
-        art.flipX = flip;
-        Vector2 c = art.sprite != null ? (Vector2)art.sprite.bounds.center : Vector2.zero;
-        art.transform.localPosition = new Vector3(flip ? c.x : -c.x, -c.y, 0f);
+        Transform root = new GameObject("Model").transform;
+        root.SetParent(parent, false);
+        root.SetPositionAndRotation(item.position, item.rotation);
+        foreach (Renderer r in item.GetComponentsInChildren<Renderer>())
+        {
+            if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
+            Mesh mesh = null;
+            if (r is SkinnedMeshRenderer smr) mesh = smr.sharedMesh;
+            else if (r is MeshRenderer && r.TryGetComponent(out MeshFilter mf)) mesh = mf.sharedMesh;
+            if (mesh == null) continue;   // particles, trails, leftover sprites
+
+            GameObject piece = new GameObject(r.name);
+            piece.transform.SetParent(root, false);
+            piece.transform.SetPositionAndRotation(r.transform.position, r.transform.rotation);
+            Vector3 ls = r.transform.lossyScale, ps = root.lossyScale;
+            piece.transform.localScale = new Vector3(SafeDiv(ls.x, ps.x), SafeDiv(ls.y, ps.y), SafeDiv(ls.z, ps.z));
+            piece.AddComponent<MeshFilter>().sharedMesh = mesh;
+            MeshRenderer copy = piece.AddComponent<MeshRenderer>();
+            copy.sharedMaterials = r.sharedMaterials;
+            copy.shadowCastingMode = r.shadowCastingMode;
+        }
+        return root;
     }
 
-    // World position of a renderer's sprite middle, honouring its flipX.
-    static Vector2 CenterOf(SpriteRenderer r)
+    static bool TryRendererBounds(Transform root, out Bounds bounds)
     {
-        Vector2 c = r.sprite != null ? (Vector2)r.sprite.bounds.center : Vector2.zero;
-        return r.transform.TransformPoint(new Vector3(r.flipX ? -c.x : c.x, c.y, 0f));
+        bounds = default;
+        bool any = false;
+        foreach (Renderer r in root.GetComponentsInChildren<Renderer>())
+        {
+            if (!r.enabled || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;
+            if (!any) { bounds = r.bounds; any = true; }
+            else bounds.Encapsulate(r.bounds);
+        }
+        return any;
     }
+
+    // World position of an item's model middle (its grip pivot when it has no meshes).
+    static Vector3 VisualCentre(Transform item) =>
+        TryRendererBounds(item, out Bounds b) ? b.center : item.position;
 
     static bool Valid(Hurtbox hb) =>
         hb != null && hb.HurtCollider != null && hb.Health != null && !hb.Health.IsDead && hb.CanBeHit;
-
-    // A small soft ellipse, for a Shadow with no sprite of its own.
-    static Sprite DefaultShadow()
-    {
-        if (shadowSprite != null) return shadowSprite;
-        const int w = 7, h = 3;
-        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
-        for (int y = 0; y < h; y++)
-            for (int x = 0; x < w; x++)
-            {
-                float dx = (x + 0.5f - w / 2f) / (w / 2f), dy = (y + 0.5f - h / 2f) / (h / 2f);
-                tex.SetPixel(x, y, new Color(0f, 0f, 0f, dx * dx + dy * dy <= 1f ? 0.35f : 0f));
-            }
-        tex.Apply();
-        return shadowSprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 64f);
-    }
 }

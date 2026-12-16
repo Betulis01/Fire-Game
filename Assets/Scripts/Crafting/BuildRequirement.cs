@@ -22,9 +22,14 @@ public class BuildRequirement : ItemReceiver
         this.promptPrefab = promptPrefab;
         deposited = new int[recipe.ingredients.Length];
 
-        CircleCollider2D trigger = gameObject.AddComponent<CircleCollider2D>();
+        // 3D: the deposit zone is a vertical trigger capsule, a 0.75 circle on the
+        // ground, tall enough to hold any point at ground or hand height
+        CapsuleCollider trigger = gameObject.AddComponent<CapsuleCollider>();
         trigger.isTrigger = true;
+        trigger.direction = 1;   // Y axis
         trigger.radius = 0.75f;
+        trigger.height = 4f;
+        trigger.center = new Vector3(0f, 1f, 0f);
         RefreshZones();   // pick up the deposit-zone collider we just added
     }
 

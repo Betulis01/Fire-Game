@@ -1,21 +1,28 @@
 using UnityEngine;
 
 // Blocking with a Shield: holding the Use button of the loadout hand it's drawn in
-// (LMB = Main Hand, RMB = Off Hand) raises the hand rig
-// (visually lifting the shield in front of the body) and reduces incoming damage
-// while held. IsBlocking/DamageReduction are read by Health.OnHit, the same way it
-// already reads ToolDamageFilter -- a per-hit gate, not a mutation of HitInfo
+// (LMB = Main Hand, RMB = Off Hand) lifts that hand's grip bone (the shield rides on it)
+// by the shield's raiseOffset -- forward and up in the body's frame -- and reduces
+// incoming damage while held. IsBlocking/DamageReduction are read by Health.OnHit, the
+// same way it already reads ToolDamageFilter -- a per-hit gate, not a mutation of HitInfo
 // itself (HitInfo/AttackData are immutable).
+[DefaultExecutionOrder(210)] // after the Animator and ModelRig have posed the model this frame
 [RequireComponent(typeof(Hands))]
 public class ShieldBlock : MonoBehaviour
 {
-    [Tooltip("Hand rig raised while blocking. Falls back to a PlayerAnimator on this GameObject.")]
-    [SerializeField] PlayerAnimator playerAnimator;
+    [Tooltip("Seconds to ease the shield up / down.")]
+    [SerializeField] float raiseTime = 0.08f;
 
     Hands hands;
     Loadout loadout;
-    Vector3 restHandRigPos;
+    ModelRig rig;
     Shield activeShield;
+    HandSide activeSide;
+
+    // grip lift state (works whether or not the Animator keys the grip bone)
+    Transform liftedGrip;
+    Vector3 gripBase, gripWritten;
+    float raise;   // 0..1 eased
 
     public bool IsBlocking { get; private set; }
     public float DamageReduction => activeShield != null ? activeShield.blockReduction : 0f;
@@ -31,9 +38,7 @@ public class ShieldBlock : MonoBehaviour
     {
         hands = GetComponent<Hands>();
         loadout = GetComponent<Loadout>();
-        if (playerAnimator == null) playerAnimator = GetComponent<PlayerAnimator>();
-        if (playerAnimator != null && playerAnimator.handRig != null)
-            restHandRigPos = playerAnimator.handRig.localPosition;
+        rig = GetComponent<ModelRig>();
     }
 
     void Update()
@@ -42,11 +47,37 @@ public class ShieldBlock : MonoBehaviour
         bool wasBlocking = IsBlocking;
         IsBlocking = activeShield != null;
         if (IsBlocking != wasBlocking) BlockingChanged?.Invoke(IsBlocking);
-
-        if (playerAnimator == null || playerAnimator.handRig == null) return;
-        Vector3 offset = IsBlocking ? (Vector3)activeShield.raiseOffset : Vector3.zero;
-        playerAnimator.handRig.localPosition = restHandRigPos + offset;
     }
+
+    void LateUpdate()
+    {
+        float target = IsBlocking ? 1f : 0f;
+        raise = raiseTime > 0f ? Mathf.MoveTowards(raise, target, Time.deltaTime / raiseTime) : target;
+
+        Transform grip = IsBlocking ? (activeSide == HandSide.Right ? hands.rightHand : hands.leftHand) : liftedGrip;
+        if (grip != liftedGrip) { RestoreGrip(); liftedGrip = grip; if (grip != null) gripBase = gripWritten = grip.localPosition; }
+        if (liftedGrip == null || liftedGrip.parent == null) return;
+
+        // The Animator rewrote the grip this frame if it no longer holds what we wrote: take that as the base.
+        if (liftedGrip.localPosition != gripWritten) gripBase = liftedGrip.localPosition;
+
+        Vector2 o = activeShield != null ? activeShield.raiseOffset : lastOffset;
+        if (activeShield != null) lastOffset = o;
+        Vector3 forward = rig != null ? Ground.FacingRotation(rig.Facing) * Vector3.forward : transform.forward;
+        Vector3 worldLift = (forward * o.x + Vector3.up * o.y) * raise;
+        gripWritten = gripBase + liftedGrip.parent.InverseTransformVector(worldLift);
+        liftedGrip.localPosition = gripWritten;
+        if (raise <= 0f && !IsBlocking) { RestoreGrip(); liftedGrip = null; }
+    }
+
+    Vector2 lastOffset;
+
+    void RestoreGrip()
+    {
+        if (liftedGrip != null && liftedGrip.localPosition == gripWritten) liftedGrip.localPosition = gripBase;
+    }
+
+    void OnDisable() { RestoreGrip(); liftedGrip = null; raise = 0f; }
 
     // The shield whose hand's Use button is held, if any. Each hand blocks on its
     // own button, so the other hand can still swing a weapon meanwhile. Not during a
@@ -58,7 +89,10 @@ public class ShieldBlock : MonoBehaviour
         {
             GameObject item = hands.ActiveItem(side);
             if (item != null && item.TryGetComponent(out Shield shield) && UserInput.Instance.UseHeld(side))
+            {
+                activeSide = side;
                 return shield;
+            }
         }
         return null;
     }

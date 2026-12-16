@@ -48,6 +48,7 @@ MonoBehaviour:
   thrownAxePrefab: {fileID: 7100000000000000003, guid: 42c79c3c917b4a69a48a0929d0a75d90, type: 3}
   throwStyle: hack
   aimArc: 40
+  targetsByRank: 010000000200000003000000
   damageMultiplier: 0.5
   cooldown: 3
   flight:

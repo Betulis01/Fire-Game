@@ -1,0 +1,28 @@
+{
+ "asset": "BloodDecal_Ground_D",
+ "tris": 102,
+ "blend": "BloodDecal_Ground_D.blend",
+ "fbx": "BloodDecal_Ground_D.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "BloodDecal_Ground_D": 102
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_BloodDecal_Ground_D_Dark",
+   "M_BloodDecal_Ground_D_Light",
+   "M_BloodDecal_Ground_D_Mid"
+  ],
+  "dims": {
+   "BloodDecal_Ground_D": [
+    0.874,
+    0.005,
+    0.788
+   ]
+  }
+ },
+ "notes": "Flat ground blood decal (variant D = Effects_Blood_Ground_Blood_Splatter frame 3). Fans at z 6-11 mm to avoid z-fighting; no rig/anim. Origin = splat centre on the ground. Randomise Y rotation per spawn; fade out in Unity if needed.",
+ "source": "Effects_Blood_Ground_Blood_Splatter frame 3"
+}

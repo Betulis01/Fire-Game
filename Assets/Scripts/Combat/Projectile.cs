@@ -1,12 +1,16 @@
 using UnityEngine;
 
+// 3D: flies on the ground plane at flightHeight; its Rigidbody is kinematic (moved
+// through the transform) and its trigger collider meets the hurtboxes' triggers.
+// Positions in events are ground coords (world X, Z).
+//
 // A fired arrow: travels in a straight line and delivers its hit the moment it
 // touches a Hurtbox, via the same HitResolution rules a melee strike uses (skip the
 // owner, respect ToolDamageFilter). Unlike a melee strike this isn't a one-shot poll — it
 // keeps moving and checking every frame until it lands or runs out of range. Speed
 // eases down to 0 over the final third of that range rather than cutting off at
 // full speed, so it reads as losing momentum rather than vanishing mid-flight.
-[RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(Rigidbody))]
 public class Projectile : MonoBehaviour
 {
     // Speed starts easing toward 0 once this fraction of maxRange has been covered.
@@ -18,6 +22,10 @@ public class Projectile : MonoBehaviour
     const float MinSpeed = 0.05f;
 
     public LayerMask hurtboxLayers;
+
+    [Tooltip("3D: height above the ground the arrow flies at (purely visual; hits are " +
+             "decided on the ground plane by the hurtboxes' trigger volumes).")]
+    public float flightHeight = 0.5f;
 
     AttackData attack;
     GameObject owner;
@@ -38,16 +46,17 @@ public class Projectile : MonoBehaviour
         this.owner = owner;
         this.direction = direction.normalized;
         baseSpeed = speed;
-        spawnPos = transform.position;
+        spawnPos = transform.GroundPos();
         maxRange = range;
 
-        transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
+        // fly at a fixed visual height, the model's +Z (arrow tip) along the aim
+        transform.SetPositionAndRotation(spawnPos.ToWorld(flightHeight), Ground.FacingRotation(this.direction));
         Launched?.Invoke();
     }
 
     void FixedUpdate()
     {
-        float traveled = Vector2.Distance(transform.position, spawnPos);
+        float traveled = Vector2.Distance(transform.GroundPos(), spawnPos);
         float decelStart = maxRange * DecelStartFraction;
         float speed = traveled <= decelStart
             ? baseSpeed
@@ -55,18 +64,18 @@ public class Projectile : MonoBehaviour
 
         if (traveled >= maxRange || speed <= MinSpeed)
         {
-            Expired?.Invoke(transform.position);
+            Expired?.Invoke(transform.GroundPos());
             Destroy(gameObject);
             return;
         }
 
-        transform.position += (Vector3)(direction * speed * Time.fixedDeltaTime);
+        transform.position += (direction * speed * Time.fixedDeltaTime).ToWorldDir();
     }
 
-    void OnTriggerEnter2D(Collider2D col)
+    void OnTriggerEnter(Collider col)
     {
         if (((1 << col.gameObject.layer) & hurtboxLayers) == 0) return;
-        if (!HitResolution.TryHit(col, owner, attack, transform.position, out HitInfo hit)) return;
+        if (!HitResolution.TryHit(col, owner, attack, transform.GroundPos(), out HitInfo hit)) return;
 
         HitResolution.NotifyAttacker(owner, attack, hit.point);
         HitSomething?.Invoke(hit.point);

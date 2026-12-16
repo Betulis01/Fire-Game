@@ -71,7 +71,7 @@ public class PlayerInteractor : MonoBehaviour
     PlayerController player;
     Hands hands;
     Inventory inventory;
-    SpriteRenderer body;
+    Collider body;   // the player's solid body collider (its middle is where a fumble starts)
     InteractPrompt prompt;
     DropGhost dropGhost;
     ItemReceiver currentReceiver;   // receiver whose deposit prompt is currently shown
@@ -100,7 +100,7 @@ public class PlayerInteractor : MonoBehaviour
         player = GetComponent<PlayerController>();
         hands = GetComponent<Hands>();
         inventory = GetComponent<Inventory>();
-        body = GetComponent<SpriteRenderer>();
+        body = PlayerController.FindBodyCollider(gameObject);
         interactableLayer = LayerMask.NameToLayer("Interactable");
         if (promptPrefab != null)
             prompt = Instantiate(promptPrefab);
@@ -137,11 +137,11 @@ public class PlayerInteractor : MonoBehaviour
         // watching its bars.
         bool carrying = hands.TryGetLastFilled(out HandSide side);
         WorldItem held = carrying ? hands.Held(side).GetComponent<WorldItem>() : null;
-        ItemReceiver inZone = ItemReceiver.FindInZone(transform.position, held);
+        ItemReceiver inZone = ItemReceiver.FindInZone(transform.position.Flat(), held);
 
         // The prompt can advertise more than we can deposit into right now: a placed
         // build site shows what it still needs even when the player is empty-handed.
-        ItemReceiver promptZone = ItemReceiver.FindPromptTarget(transform.position, held);
+        ItemReceiver promptZone = ItemReceiver.FindPromptTarget(transform.position.Flat(), held);
         UpdateReceiverPrompt(promptZone, held);
 
         // Light the interact overlay on whatever is currently showing a prompt.
@@ -229,7 +229,8 @@ public class PlayerInteractor : MonoBehaviour
             DropGhostShown?.Invoke();
         }
 
-        Vector3 target = UserInput.Instance.AimPoint(transform.position, hands.cam, throwRange);
+        // a world point on the ground (y = 0)
+        Vector3 target = UserInput.Instance.AimPoint(transform.GroundPos(), hands.cam, throwRange);
         if (dropGhost != null) dropGhost.MoveTo(target);
 
         // LMB also commits a throw; claim the press so it doesn't put the load down too
@@ -243,7 +244,7 @@ public class PlayerInteractor : MonoBehaviour
         CancelQ();
     }
 
-    // An item taken with no room for it: it falls from the middle of the player sprite
+    // An item taken with no room for it: it falls from the middle of the player body
     // to the ground a step away, in a random direction, and lies there marked Dropped
     // (so the bag leaves it alone until the player has stepped off it). Unparented
     // first, so a bush's berries count as gone. False if it's already held.
@@ -255,9 +256,9 @@ public class PlayerInteractor : MonoBehaviour
         item.SetActive(true);
         wi.SetHeld(true);   // pickup collider off in the air; landing puts it back in the world
 
-        Vector3 feet = transform.position;
-        float middle = body != null ? body.bounds.center.y - feet.y : 0f;
-        Vector3 land = feet + (Vector3)(Random.insideUnitCircle.normalized * fumbleDistance);
+        Vector3 feet = transform.position.Flat();
+        float middle = body != null ? Mathf.Max(0f, body.bounds.center.y) : 0.45f;
+        Vector3 land = feet + (Random.insideUnitCircle.normalized * fumbleDistance).ToWorldDir();
         ThrownItem.Launch(item, feet, land, fumbleDuration, fumbleHop, middle, deposit: false);
         Fumbled?.Invoke(wi);
         return true;
@@ -266,7 +267,10 @@ public class PlayerInteractor : MonoBehaviour
     void Throw(HandSide side, Vector3 target)
     {
         GameObject item = hands.Release(side);
-        if (item != null) ThrownItem.Launch(item, item.transform.position, target, throwDuration, throwArc);
+        if (item == null) return;
+        // from the hand: its ground point, starting at the hand's height
+        Vector3 from = item.transform.position;
+        ThrownItem.Launch(item, from.Flat(), target, throwDuration, throwArc, Mathf.Max(0f, from.y));
     }
 
     void CancelQ()
@@ -291,7 +295,7 @@ public class PlayerInteractor : MonoBehaviour
     // interactable and/or the Q receiver zone) and clear it from anything that no longer
     // is. Set-based so an object that is BOTH (a station: Interactable + FuelReceiver) is
     // lit once and stays lit until neither channel wants it. A focused pickup item lights
-    // the Highlight layer of its own sprite instead, green (TargetHighlight).
+    // its own Highlight instead, green (TargetHighlight).
     void UpdateHighlights(Interactable interactable, ItemReceiver receiver)
     {
         TargetHighlight pickup = interactable is Pickupable or Harvestable
@@ -330,7 +334,7 @@ public class PlayerInteractor : MonoBehaviour
     // The usable interactable in range nearest the aim point (see the header), or null.
     Interactable FindAimed()
     {
-        Vector3 aim = UserInput.Instance.AimPoint(transform.position, hands.cam, aimReach);
+        Vector2 aim = UserInput.Instance.AimGroundPoint(transform.GroundPos(), hands.cam, aimReach);
         Interactable best = null;
         float bestScore = float.MaxValue;
         float currentScore = float.MaxValue;
@@ -341,7 +345,7 @@ public class PlayerInteractor : MonoBehaviour
             if (it == null || !it.isActiveAndEnabled) continue;
             if (!it.CanInteract(player)) continue;
 
-            float score = Vector2.Distance(it.PromptAnchor.position, aim) + Bias(it);
+            float score = Vector2.Distance(it.PromptAnchor.GroundPos(), aim) + Bias(it);
             if (it == current) currentScore = score;
             if (score < bestScore)
             {
@@ -368,14 +372,15 @@ public class PlayerInteractor : MonoBehaviour
     // (a generous trigger on the Interactable layer), not by its physics/hurtbox
     // collider. Ignoring every other collider keeps range to a single zone per item
     // so there are no dead-zone bands between two differently sized colliders.
-    void OnTriggerEnter2D(Collider2D other)
+    // 3D: the player's Rigidbody receives OnTrigger* from the zones it overlaps.
+    void OnTriggerEnter(Collider other)
     {
         if (other.gameObject.layer != interactableLayer) return;
         Interactable it = other.GetComponentInParent<Interactable>();
         if (it != null) inRange.Add(it);
     }
 
-    void OnTriggerExit2D(Collider2D other)
+    void OnTriggerExit(Collider other)
     {
         if (other.gameObject.layer != interactableLayer) return;
         Interactable it = other.GetComponentInParent<Interactable>();

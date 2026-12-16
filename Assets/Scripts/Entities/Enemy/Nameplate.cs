@@ -14,7 +14,8 @@ public class Nameplate : MonoBehaviour
     [SerializeField] Vector2 offset = new(0f, 1f);
 
     public Health Health { get; private set; }
-    public Vector3 Anchor => transform.position + (Vector3)offset;
+    // 3D: offset.y is height above the root (world up), offset.x is sideways (world X).
+    public Vector3 Anchor => transform.position + new Vector3(offset.x, offset.y, 0f);
 
     void Awake()
     {

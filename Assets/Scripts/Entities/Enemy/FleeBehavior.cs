@@ -24,7 +24,7 @@ public class FleeBehavior : MonoBehaviour, IEnemyMoveBehavior
 
     // Flight is over: safe, timed out, or the threat is gone.
     public bool Done => threat == null || Time.time >= endTime ||
-                        Vector2.Distance(transform.position, threat.position) >= safeDistance;
+                        Vector2.Distance(transform.GroundPos(), threat.GroundPos()) >= safeDistance;
 
     public void Begin(Transform from)
     {
@@ -37,7 +37,7 @@ public class FleeBehavior : MonoBehaviour, IEnemyMoveBehavior
     {
         if (threat == null) return Vector2.zero;
 
-        Vector2 away = (Vector2)(self.position - threat.position);
+        Vector2 away = self.GroundPos() - threat.GroundPos();
         away = away.sqrMagnitude > 1e-6f ? away.normalized : Random.insideUnitCircle.normalized;
 
         float sway = (Mathf.PerlinNoise(seed, Time.time * 0.8f) * 2f - 1f) * weave;

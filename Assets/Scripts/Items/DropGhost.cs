@@ -6,9 +6,11 @@ using UnityEngine;
 // throw, ThrownItem).
 // Purely visual: all behaviours and colliders on the clone are disabled, mirroring
 // PlacementGhost, but this one is driven externally rather than reading input.
+// 3D: a translucent copy of the item's model resting on the ground (y 0) at the aim
+// point (GhostVisual).
 public class DropGhost : MonoBehaviour
 {
-    SpriteRenderer[] renderers;
+    GhostVisual visual;
 
     public static DropGhost Begin(GameObject itemPrefab)
     {
@@ -23,24 +25,21 @@ public class DropGhost : MonoBehaviour
         // strip everything that would make this act like a real world item
         foreach (Behaviour b in GetComponentsInChildren<Behaviour>())
             if (b != null && b != this) b.enabled = false;
-        foreach (Collider2D c in GetComponentsInChildren<Collider2D>())
+        foreach (Collider c in GetComponentsInChildren<Collider>())
             if (c != null) c.enabled = false;
+        foreach (Rigidbody rb in GetComponentsInChildren<Rigidbody>())
+        {
+            rb.isKinematic = true;
+            rb.detectCollisions = false;
+        }
 
-        renderers = GetComponentsInChildren<SpriteRenderer>();
-        SetOpacity(0.5f);
+        visual = new GhostVisual(gameObject, 0.5f);
     }
 
-    public void MoveTo(Vector3 worldPos) => transform.position = worldPos;
+    // `worldPos`: a world position (or ground point x, z); the ghost rests on the ground.
+    public void MoveTo(Vector3 worldPos) => transform.position = new Vector3(worldPos.x, 0f, worldPos.z);
 
     public void Dismiss() => Destroy(gameObject);
 
-    void SetOpacity(float alpha)
-    {
-        foreach (SpriteRenderer r in renderers)
-        {
-            Color c = r.color;
-            c.a = alpha;
-            r.color = c;
-        }
-    }
+    void OnDestroy() => visual?.Dispose();
 }

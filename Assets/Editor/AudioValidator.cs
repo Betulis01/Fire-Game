@@ -149,8 +149,8 @@ public static class AudioValidator
             foreach (Animator animator in prefab.GetComponentsInChildren<Animator>(true))
             {
                 RuntimeAnimatorController rac = animator.runtimeAnimatorController;
-                if (rac == null || animator.GetComponent<FootstepAudio>() != null) continue;
-                if (rac.animationClips.Any(c => c != null && AnimationUtility.GetAnimationEvents(c).Any(ev => ev.functionName == FootstepEvents.Function)))
+                if (rac == null || animator.GetComponentInParent<FootstepAudio>() != null) continue;
+                if (rac.animationClips.Any(c => c != null && AnimationUtility.GetAnimationEvents(c).Any(ev => ev.functionName == "OnFootstep")))
                     Problem($"{path}: '{animator.name}' plays footstep events but has no FootstepAudio.");
             }
             // a fire the player tends (not a burning-effect VFX, which FlammableAudio voices)

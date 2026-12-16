@@ -6,7 +6,7 @@ using UnityEngine;
 [RequireComponent(typeof(Health))]
 public class CombatTextEmitter : MonoBehaviour
 {
-    public Vector3 offset = new Vector3(0f, 1f, 0f);   // spawn height above the target
+    public Vector3 offset = new Vector3(0f, 1f, 0f);   // spawn offset above the target (world, Y up)
 
     Health health;
 
@@ -35,7 +35,8 @@ public class CombatTextEmitter : MonoBehaviour
 
     void OnDamaged(DamageInfo info)
     {
-        Vector3 spawnPos = info.point.HasValue ? (Vector3)info.point.Value + offset : transform.position + offset;
+        // info.point is in ground coords (world X, Z): lift it to the target's height
+        Vector3 spawnPos = info.point.HasValue ? info.point.Value.ToWorld(transform.position.y) + offset : transform.position + offset;
 
         // a crit is its own moment: shown at once, never merged into a pending total
         if (info.isCrit)

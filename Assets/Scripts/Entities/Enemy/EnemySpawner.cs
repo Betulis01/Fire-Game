@@ -54,7 +54,8 @@ public class EnemySpawner : MonoBehaviour
         Vector2 pos = RandomPointInRing();
         if (WorldBounds.Instance != null) pos = WorldBounds.Instance.ClampPoint(pos);
 
-        GameObject enemy = Instantiate(prefab, pos, Quaternion.identity);
+        // ground coords -> world: spawned on the ground (y = 0), random facing
+        GameObject enemy = Instantiate(prefab, pos.ToWorld(0f), Quaternion.identity);
         activeCount++;
 
         // release the cap slot exactly once, whether the enemy dies or despawns
@@ -78,7 +79,7 @@ public class EnemySpawner : MonoBehaviour
         float angle = Random.Range(0f, Mathf.PI * 2f);
         float dist = Random.Range(minRadius, maxRadius);
         Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * dist;
-        return (Vector2)transform.position + offset;
+        return transform.GroundPos() + offset;
     }
 
     void OnDrawGizmosSelected()

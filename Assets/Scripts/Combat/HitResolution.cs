@@ -1,5 +1,6 @@
 using UnityEngine;
 
+// 3D: every point/direction here is in ground coordinates (world X, world Z).
 // Shared hit delivery, used by every hit detector (MeleeWeapon's targeted strike,
 // Projectile's per-frame trigger). Keeping it in one place means melee and ranged
 // attacks can't drift apart on what a hit is: skip the attacker, require a Hurtbox
@@ -8,7 +9,7 @@ using UnityEngine;
 public static class HitResolution
 {
     // Projectile path: does this touched collider count as a hit? Delivers it if so.
-    public static bool TryHit(Collider2D col, GameObject owner, in AttackData attack,
+    public static bool TryHit(Collider col, GameObject owner, in AttackData attack,
                                Vector2 center, out HitInfo hit)
     {
         hit = default;
@@ -16,7 +17,7 @@ public static class HitResolution
         Hurtbox hb = col.GetComponentInParent<Hurtbox>();
         if (hb == null || hb.Health == null || hb.Owner == owner || !hb.CanBeHit) return false;
 
-        hit = Deliver(hb, owner, attack, hb.HurtCollider.ClosestPoint(center));
+        hit = Deliver(hb, owner, attack, hb.HurtCollider.ClosestGroundPoint(center));
         return true;
     }
 
@@ -26,8 +27,8 @@ public static class HitResolution
     public static HitInfo Deliver(Hurtbox hb, GameObject owner, in AttackData attack, Vector2 point,
                                   bool primary = true, float secondaryDamage = 1f, float secondaryCritFactor = 1f)
     {
-        Vector2 attackerPos = owner != null ? (Vector2)owner.transform.position : point;
-        Vector2 toTarget = (Vector2)hb.Owner.transform.position - attackerPos;
+        Vector2 attackerPos = owner != null ? owner.transform.GroundPos() : point;
+        Vector2 toTarget = hb.Owner.transform.GroundPos() - attackerPos;
         Vector2 dir = toTarget.sqrMagnitude > 1e-6f ? toTarget.normalized : Vector2.zero;
 
         float damage = DamageCalculator.Resolve(attack, hb, primary, secondaryDamage, secondaryCritFactor, out bool crit);

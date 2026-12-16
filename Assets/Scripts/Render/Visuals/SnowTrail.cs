@@ -3,136 +3,144 @@ using System.Collections.Generic;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-// Leaves a continuous snow trench behind an entity (the player now; enemies later):
-// every `spacing` art pixels it moves, it stamps the trail's three layers into the
-// shared SnowTrailCanvas, which paints them once and merges them into one trench.
-// Each stamp picks one of the variants at random (snow-trail, snow-trail2, ...), so
-// the trench's edge doesn't repeat; the canvas merge keeps the trench itself whole.
-// Stamps are laid along the whole path moved since the last one, so a fast move
-// (lunge, knockback) leaves no gaps. CanStamp keeps the trench on snow (TerrainMap).
-// The variants mirror the .aseprite files in Sprites/Effects/Snow Walking
-// (SnowTrailImport rebuilds the list whenever one is added, changed or removed).
+// Leaves trodden-snow footprints behind an entity. 3D: every step spawns a flat
+// footprint decal (footprintPrefab, made from Models/Effects/SnowFootprint) on the
+// ground, turned to the walking direction (the patch's long axis, local X, along the
+// walk) and alternating left / right. Steps come from the run / walk clips'
+// OnFootstep Animation Events (forwarded to this root by AnimEventRelay); between
+// events -- or for anything without them (a lunge, knockback, a model with no event)
+// -- a step is also laid every `stepLength` moved, so a fast move leaves no gaps.
+// CanStamp keeps the footprints on snow (TerrainMap). The oldest footprints go once
+// more than maxFootprints exist (all emitters together).
+//
+// The footprint prefab's model holds two patch variants as children ("..._A" and
+// "..._B", each origin at its patch centre): one is picked per step and zeroed onto
+// the step point, the other hidden. A prefab without such children is used whole.
 public class SnowTrail : MonoBehaviour
 {
-    // One stamp: the three layers of a snow-trail*.aseprite file.
-    [Serializable]
-    public class StampVariant
-    {
-        public Sprite floor;   // Buttom: the trench floor, drawn over everything
-        public Sprite wall;    // Middle: the inner wall ring
-        public Sprite rim;     // Top: the snow pushed up around it, outside only
-    }
-
-    [SerializeField] StampVariant[] variants = Array.Empty<StampVariant>();
-
-    [Tooltip("Art pixels moved between stamps. Smaller than the floor (8 px) keeps the trench continuous.")]
-    [SerializeField] int spacing = 6 ;
-
-    [Tooltip("Where the trench is pressed. Falls back to this transform (the player's pivot is at the feet).")]
+    [Tooltip("Where the step is pressed. Falls back to this transform (the pivot is at the feet).")]
     [SerializeField] Transform feet;
 
-    [Tooltip("A jump farther than this (teleport, respawn) restarts the trail instead of drawing a line.")]
+    [Tooltip("A jump farther than this (teleport, respawn) restarts the trail instead of filling it.")]
     [SerializeField] float maxGap = 3f;
 
-    SnowStamp[] stamps = Array.Empty<SnowStamp>();
-    Vector2 last;
-    bool started;
+    [Header("3D footprints")]
+    [Tooltip("Footprint decal prefab (from Models/Effects/SnowFootprint).")]
+    [SerializeField] GameObject footprintPrefab;
 
-    void Start()
+    [Tooltip("Distance moved that lays a step when no OnFootstep event came in that time.")]
+    [SerializeField] float stepLength = 0.32f;
+
+    [Tooltip("Sideways offset of each foot from the path centre (world units).")]
+    [SerializeField] float footSpread = 0.07f;
+
+    [Tooltip("Random scale range of a footprint.")]
+    [SerializeField] Vector2 scaleRange = new(0.9f, 1.1f);
+
+    [Tooltip("Random yaw jitter of a footprint (degrees, +-).")]
+    [SerializeField] float yawJitter = 8f;
+
+    [Tooltip("Height of the decal above the ground (avoids z-fighting with the ground tiles).")]
+    [SerializeField] float groundHeight = 0.005f;
+
+    [Tooltip("Most footprints in the world at once (all emitters); the oldest go first.")]
+    [Min(1)] [SerializeField] int maxFootprints = 300;
+
+    static readonly Queue<GameObject> alive = new();
+
+    Vector2 last;          // ground point of the last laid step
+    Vector2 prev;          // last frame's ground point (walking direction)
+    Vector2 heading = Vector2.down;
+    bool started;
+    bool leftFoot;
+
+    Vector2 FeetPos => feet != null ? feet.GroundPos() : transform.GroundPos();
+
+    void OnEnable() => started = false;
+
+    // Animation Event (run / walk contact frames), forwarded by AnimEventRelay.
+    public void OnFootstep()
     {
-        var built = new List<SnowStamp>();
-        foreach (StampVariant v in variants)
-        {
-            if (v != null && v.floor != null && v.wall != null && v.rim != null)
-                built.Add(SnowStamp.For(v.floor, v.wall, v.rim));
-            else
-                Debug.LogWarning("[SnowTrail] A stamp variant is missing its floor, wall or rim sprite; skipped.", this);
-        }
-        stamps = built.ToArray();
-        if (stamps.Length == 0) Debug.LogWarning("[SnowTrail] No complete stamp variants; no trail.", this);
+        if (!isActiveAndEnabled) return;
+        Vector2 pos = FeetPos;
+        if (!started) Begin(pos);
+        else if ((pos - last).sqrMagnitude < stepLength * stepLength * 0.16f) return;   // treading in place
+        Step(pos);
+    }
+
+    void Begin(Vector2 pos)
+    {
+        started = true;
+        last = prev = pos;
     }
 
     void LateUpdate()
     {
-        if (stamps.Length == 0) return;
+        Vector2 pos = FeetPos;
+        if (!started) { Begin(pos); return; }
 
-        Vector2 pos = feet != null ? feet.position : transform.position;
-        if (!started)
-        {
-            started = true;
-            last = pos;
-            return;
-        }
+        Vector2 moved = pos - prev;
+        if (moved.sqrMagnitude > 1e-6f) heading = moved.normalized;
+        prev = pos;
 
         Vector2 delta = pos - last;
         float distance = delta.magnitude;
         if (distance > maxGap) { last = pos; return; }
+        if (stepLength <= 0f || distance < stepLength) return;
 
-        float step = (float)spacing / SnowTrailCanvas.PixelsPerUnit;
-        if (distance < step) return;
-
+        // fill the path in steps (no event came in over a whole stride)
         Vector2 dir = delta / distance;
-        int count = Mathf.FloorToInt(distance / step);
+        int count = Mathf.FloorToInt(distance / stepLength);
         for (int i = 1; i <= count; i++)
-        {
-            Vector2 at = last + dir * (step * i);
-            if (CanStamp(at)) SnowTrailCanvas.Instance.Stamp(at, stamps[Random.Range(0, stamps.Length)]);
-        }
-        last += dir * (step * count);
+            Step(last + dir * (stepLength * i), advanceLast: false);
+        last += dir * (stepLength * count);
     }
 
-    // Whether the ground at `worldPos` takes a trench: only snow, down to the patch's
-    // pixel (TerrainMap); everywhere when the scene has no TerrainMap.
+    void Step(Vector2 at, bool advanceLast = true)
+    {
+        if (advanceLast) last = at;
+        leftFoot = !leftFoot;
+        if (footprintPrefab == null || !CanStamp(at)) return;
+
+        Vector2 side = new Vector2(heading.y, -heading.x) * (leftFoot ? -footSpread : footSpread);
+        Vector2 p = at + side;
+        float angle = Ground.Angle(heading) + Random.Range(-yawJitter, yawJitter);
+        GameObject fp = Instantiate(footprintPrefab, p.ToWorld(groundHeight), Ground.GroundAngleToRotation(angle));
+        fp.transform.localScale *= Random.Range(scaleRange.x, scaleRange.y);
+        PickVariant(fp.transform, leftFoot);
+
+        alive.Enqueue(fp);
+        while (alive.Count > maxFootprints)
+        {
+            GameObject oldest = alive.Dequeue();
+            if (oldest != null) Destroy(oldest);
+        }
+    }
+
+    // Show one of the "_A" / "_B" patch children, zeroed onto the step point.
+    static void PickVariant(Transform root, bool left)
+    {
+        var options = new List<Transform>();
+        foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+        {
+            if (t == root) continue;
+            if ((t.name.EndsWith("_A") || t.name.EndsWith("_B") || t.name.EndsWith("_C") || t.name.EndsWith("_D"))
+                && t.GetComponent<Renderer>() != null)
+                options.Add(t);
+        }
+        if (options.Count < 2) return;
+
+        int pick = Random.Range(0, options.Count);
+        for (int i = 0; i < options.Count; i++)
+        {
+            bool on = i == pick;
+            options[i].gameObject.SetActive(on);
+            if (on) options[i].localPosition = Vector3.zero;
+        }
+    }
+
+    // Whether the ground at `worldPos` (ground coords) takes a footprint: only snow
+    // (TerrainMap); everywhere when the scene has no TerrainMap.
     protected virtual bool CanStamp(Vector2 worldPos) =>
         TerrainMap.Instance == null || TerrainMap.Instance.LeavesTrail(worldPos);
-}
-
-// A trail stamp's pixels, read once from its three layer sprites and shared by
-// every emitter using the same sprites. Bands are painted rim -> wall -> floor with
-// ranks 1 -> 3 (see SnowTrailCanvas). Offsets place each band relative to the stamp
-// point using the sprite's pivot, so the three layers line up as in Aseprite.
-public class SnowStamp
-{
-    public class Band
-    {
-        public Color32[] pixels;
-        public int width, height;
-        public int offsetX, offsetY;   // band's bottom-left relative to the stamp point
-        public byte rank;
-    }
-
-    public readonly Band[] Bands;
-
-    static readonly Dictionary<(Sprite, Sprite, Sprite), SnowStamp> cache = new();
-
-    SnowStamp(Sprite floor, Sprite wall, Sprite rim)
-    {
-        Bands = new[] { Read(rim, 1), Read(wall, 2), Read(floor, 3) };
-    }
-
-    public static SnowStamp For(Sprite floor, Sprite wall, Sprite rim)
-    {
-        if (!cache.TryGetValue((floor, wall, rim), out SnowStamp stamp))
-            cache[(floor, wall, rim)] = stamp = new SnowStamp(floor, wall, rim);
-        return stamp;
-    }
-
-    // The sprite's packed pixels (SpritePixels), placed by its pivot.
-    static Band Read(Sprite sprite, byte rank)
-    {
-        Color32[] pixels = SpritePixels.Read(sprite, out int w, out int h);
-
-        // sprite.pivot is in sprite-rect pixels; textureRectOffset is where the packed
-        // (trimmed) pixels start inside that rect
-        Vector2 offset = sprite.textureRectOffset - sprite.pivot;
-        return new Band
-        {
-            pixels = pixels,
-            width = w,
-            height = h,
-            offsetX = Mathf.RoundToInt(offset.x),
-            offsetY = Mathf.RoundToInt(offset.y),
-            rank = rank,
-        };
-    }
 }

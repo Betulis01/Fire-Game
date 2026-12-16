@@ -1,0 +1,28 @@
+{
+ "asset": "MeatCooked",
+ "tris": 152,
+ "blend": "MeatCooked.blend",
+ "fbx": "MeatCooked.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "MeatCooked": 152
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_MeatCooked_Bone",
+   "M_MeatCooked_Mark",
+   "M_MeatCooked_Side",
+   "M_MeatCooked_Top"
+  ],
+  "dims": {
+   "MeatCooked": [
+    0.339,
+    0.063,
+    0.184
+   ]
+  }
+ },
+ "notes": "Cooked polar bear meat (brown top with grill marks, same shape as MeatRaw). Ground pickup: lies flat, origin at centre bottom (z=0). | bbox min (-0.169, -0.092, 0.0) max (0.169, 0.092, 0.063)"
+}

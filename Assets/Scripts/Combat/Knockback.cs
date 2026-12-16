@@ -1,5 +1,6 @@
 using UnityEngine;
 
+// 3D: Velocity is in ground coordinates (world X, world Z).
 // Reusable shove: holds a velocity that decays to zero and slides the entity along
 // it. Opt-in per prefab (enemies, the player). Apply() adds an impulse; the velocity
 // eases down to zero over `smoothTime` (SmoothDamp) rather than bleeding off at a
@@ -8,7 +9,7 @@ using UnityEngine;
 // rb.MovePosition (e.g. PlayerController) sets SelfMove = false and folds Velocity
 // into its own move so there's only ever one MovePosition per step. On ice the decay
 // takes longer (GroundSensor.KnockbackSlide), so the shove slides further.
-[RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(Rigidbody))]
 public class Knockback : MonoBehaviour, IHitReactor
 {
     [Tooltip("Seconds for the knockback velocity to ease down to zero. Lower = snappier.")]
@@ -20,12 +21,12 @@ public class Knockback : MonoBehaviour, IHitReactor
 
     public Vector2 Velocity => velocity;
 
-    Rigidbody2D rb;
+    Rigidbody rb;
     GroundSensor ground;
     Vector2 velocity;
     Vector3 smoothVel;
 
-    void Awake() => rb = GetComponent<Rigidbody2D>();
+    void Awake() => rb = GetComponent<Rigidbody>();
 
     void Start() => ground = GroundSensor.On(gameObject);
 
@@ -47,7 +48,7 @@ public class Knockback : MonoBehaviour, IHitReactor
     {
         if (velocity.sqrMagnitude < 1e-6f) { velocity = Vector2.zero; smoothVel = Vector3.zero; return; }
 
-        if (SelfMove) rb.MovePosition(rb.position + velocity * Time.fixedDeltaTime);
+        if (SelfMove) rb.MoveGroundPosition(rb.GroundPosition() + velocity * Time.fixedDeltaTime);
 
         // We own the decay regardless of who does the moving, so consumers only read.
         // Ice stretches it, so a shove there carries much further (GroundSensor).

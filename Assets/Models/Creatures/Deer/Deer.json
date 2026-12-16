@@ -1,0 +1,101 @@
+{
+ "asset": "Deer",
+ "tris": 974,
+ "blend": "Deer.blend",
+ "fbx": "Deer.fbx",
+ "clips": [
+  {
+   "name": "idle",
+   "loop": true,
+   "source": "se_idle/ne_idle",
+   "frames": 73,
+   "beats": "f1-7 stand, f10-28 turn head to camera + ear flick (f19), f31-37 raise head & sniff, f46-52 ear + tail flick, f64-70 graze (nose to ground, chew f67) then rise"
+  },
+  {
+   "name": "walk",
+   "loop": true,
+   "source": "se_walk/ne_walk",
+   "frames": 34,
+   "contact_frame": 1,
+   "events": [
+    {
+     "function": "OnFootstep",
+     "time": 0.0909
+    },
+    {
+     "function": "OnFootstep",
+     "time": 0.5455
+    }
+   ]
+  },
+  {
+   "name": "run",
+   "loop": true,
+   "source": "se_run/ne_run",
+   "frames": 31,
+   "contact_frame": 8,
+   "note": "bounding gallop; front hooves land ~f8, hind ~f14, push-off ~f22",
+   "events": [
+    {
+     "function": "OnFootstep",
+     "time": 0.2
+    },
+    {
+     "function": "OnFootstep",
+     "time": 0.7
+    }
+   ]
+  },
+  {
+   "name": "death",
+   "loop": false,
+   "source": "se_death/ne_death",
+   "frames": 13,
+   "contact_frame": 10,
+   "note": "buckles at f4, kneels f7, lies on its right side from f10 (held to f13)"
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "Deer_Body": 974
+  },
+  "armatures": {
+   "Deer_Rig": 23
+  },
+  "actions": {
+   "Deer_Rig|Deer_Rig|death": [
+    1.0,
+    13.0
+   ],
+   "Deer_Rig|Deer_Rig|idle": [
+    1.0,
+    73.0
+   ],
+   "Deer_Rig|Deer_Rig|run": [
+    1.0,
+    31.0
+   ],
+   "Deer_Rig|Deer_Rig|walk": [
+    1.0,
+    34.0
+   ]
+  },
+  "materials": [
+   "M_Deer_Antler",
+   "M_Deer_AntlerTip",
+   "M_Deer_Fur",
+   "M_Deer_Hoof",
+   "M_Deer_Legs",
+   "M_Deer_Light",
+   "M_Deer_Pale"
+  ],
+  "dims": {
+   "Deer_Body": [
+    0.82,
+    1.735,
+    1.651
+   ]
+  }
+ },
+ "notes": "Single skinned mesh (smooth procedural weights on body/neck/legs, rigid head/antlers/hooves). Bones: STYLE quadruped set + ear.L/R, tail_1-2. Legs solved with 2-bone IK to planted hooves for idle/walk/run (in place, root static)."
+}

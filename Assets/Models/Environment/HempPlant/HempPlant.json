@@ -1,0 +1,43 @@
+{
+ "asset": "HempPlant",
+ "tris": 865,
+ "blend": "HempPlant.blend",
+ "fbx": "HempPlant.fbx",
+ "clips": [
+  {
+   "name": "collide",
+   "loop": false,
+   "frames": 12,
+   "source": "collide (frames 1-4, 4x100ms)",
+   "contact_frame": 1
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "HempPlant_Plant": 865
+  },
+  "armatures": {
+   "HempPlant_Rig": 4
+  },
+  "actions": {
+   "HempPlant_Rig|HempPlant_Rig|collide": [
+    1.0,
+    12.0
+   ]
+  },
+  "materials": [
+   "M_HempPlant_Leaf",
+   "M_HempPlant_LeafDark",
+   "M_HempPlant_Stalk",
+   "M_HempPlant_StalkDark"
+  ],
+  "dims": {
+   "HempPlant_Plant": [
+    0.712,
+    1.948,
+    0.639
+   ]
+  }
+ },
+ "notes": "Bone chain root/stem_1/stem_2/stem_3, smooth height weights so the stalk bends."
+}

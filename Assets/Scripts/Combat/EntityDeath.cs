@@ -27,15 +27,35 @@ public class EntityDeath : MonoBehaviour
     void Die()
     {
         // Stop the corpse interacting: no more collisions, no AI/movement.
-        foreach (Collider2D c in GetComponentsInChildren<Collider2D>()) c.enabled = false;
+        foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
         foreach (Behaviour b in disableOnDeath) if (b != null) b.enabled = false;
 
-        if (!string.IsNullOrEmpty(deathTrigger))
-        {
-            Animator anim = GetComponentInChildren<Animator>();
-            if (anim != null) anim.SetTrigger(deathTrigger);
-        }
+        if (!string.IsNullOrEmpty(deathTrigger)) PlayDeath();
 
         if (!keepBody) Destroy(gameObject, destroyDelay);   // a delay of 0 destroys at end of this frame
+    }
+
+    // 3D: the model's death clip is an animator state ("die" / "death", see ModelRig);
+    // deathTrigger names it (any case). Falls back to an Animator trigger parameter of
+    // that name, as in 2D.
+    void PlayDeath()
+    {
+        ModelRig rig = GetComponent<ModelRig>();
+        if (rig != null)
+        {
+            if (rig.Play(deathTrigger) || rig.Play(deathTrigger.ToLowerInvariant()) || rig.Play("die") || rig.Play("death"))
+                return;
+        }
+
+        Animator anim = rig != null && rig.animator != null ? rig.animator : GetComponentInChildren<Animator>();
+        if (anim == null) return;
+        foreach (AnimatorControllerParameter p in anim.parameters)
+        {
+            if (p.type == AnimatorControllerParameterType.Trigger && p.name == deathTrigger)
+            {
+                anim.SetTrigger(deathTrigger);
+                return;
+            }
+        }
     }
 }

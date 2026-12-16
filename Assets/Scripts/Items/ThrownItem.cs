@@ -2,9 +2,7 @@ using UnityEngine;
 
 // A carried item in flight after a held-Q throw (PlayerInteractor). It slides along
 // the ground from the throw point to the target while a sine arc lifts it, staying
-// "held" (pickup collider off) the whole way so nothing grabs it mid-air. While it
-// flies it Y-sorts by the ground point it's over (the arc only lifts it), so it
-// passes in front of and behind things like anything walking there. On landing
+// "held" (pickup collider off) the whole way so nothing grabs it mid-air. On landing
 // a receiver whose zone holds the spot and accepts it takes it -- a log thrown into
 // the fire becomes fuel, stone onto a build site counts as delivered -- otherwise it
 // lies where it fell, marked Dropped like any other drop. Added at runtime and
@@ -13,6 +11,11 @@ using UnityEngine;
 // A fumble (PlayerInteractor.Fumble: an item picked up with no room for it) flies
 // the same way, but starts startHeight above the ground -- the player's middle --
 // easing down to it, and never lands in a receiver.
+//
+// 3D: `from` and `to` are world positions; only their ground point (x, z) counts --
+// the flight runs over the ground plane with the arc as real height (Y), and the item
+// lands resting on the ground (y 0). A `from` above the ground (the item still at hand
+// height) adds that height to the start, easing down like startHeight.
 [RequireComponent(typeof(WorldItem))]
 public class ThrownItem : MonoBehaviour
 {
@@ -23,23 +26,22 @@ public class ThrownItem : MonoBehaviour
     float elapsed;
     float startHeight;
     bool deposit;
-    YSort ysort;
-    float anchorOffset;
+    Quaternion startRot;
+    Quaternion endRot;
 
-    // `from` and `to` are ground points; the item starts startHeight above `from`.
     public static void Launch(GameObject item, Vector3 from, Vector3 to, float duration, float arcHeight,
                               float startHeight = 0f, bool deposit = true)
     {
         ThrownItem t = item.AddComponent<ThrownItem>();
-        t.from = from;
-        t.to = to;
+        t.from = new Vector3(from.x, 0f, from.z);
+        t.to = new Vector3(to.x, 0f, to.z);
         t.duration = Mathf.Max(0.01f, duration);
         t.arcHeight = arcHeight;
-        t.startHeight = startHeight;
+        t.startHeight = startHeight + Mathf.Max(0f, from.y);
         t.deposit = deposit;
-        item.transform.position = from + Vector3.up * startHeight;
-        t.ysort = item.GetComponent<YSort>();
-        if (t.ysort != null) t.anchorOffset = t.ysort.AnchorOffsetY;
+        t.startRot = item.transform.rotation;
+        t.endRot = Quaternion.Euler(0f, item.transform.eulerAngles.y, 0f);   // lands upright
+        item.transform.position = t.from + Vector3.up * t.startHeight;
         if (deposit) ItemEvents.RaiseThrown(item);   // a fumble isn't a throw
     }
 
@@ -48,14 +50,15 @@ public class ThrownItem : MonoBehaviour
         elapsed += Time.deltaTime;
         float t = Mathf.Clamp01(elapsed / duration);
         Vector3 ground = Vector3.Lerp(from, to, t);
-        transform.position = ground + Vector3.up * (startHeight * (1f - t) + Mathf.Sin(t * Mathf.PI) * arcHeight);
-        if (ysort != null) ysort.ApplyAt(ground.y + anchorOffset);
+        transform.SetPositionAndRotation(
+            ground + Vector3.up * (startHeight * (1f - t) + Mathf.Sin(t * Mathf.PI) * arcHeight),
+            Quaternion.Slerp(startRot, endRot, t));
         if (t >= 1f) Land();
     }
 
     void Land()
     {
-        transform.position = to;
+        transform.SetPositionAndRotation(to, endRot);
         WorldItem wi = GetComponent<WorldItem>();
 
         ItemReceiver receiver = deposit ? ItemReceiver.FindInZone(to, wi) : null;

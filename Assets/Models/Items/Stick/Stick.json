@@ -1,0 +1,28 @@
+{
+ "asset": "Stick",
+ "tris": 86,
+ "blend": "Stick.blend",
+ "fbx": "Stick.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "Stick": 86
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_Stick_Bark",
+   "M_Stick_Barkdark",
+   "M_Stick_Barklit",
+   "M_Stick_Cut"
+  ],
+  "dims": {
+   "Stick": [
+    0.513,
+    0.049,
+    0.16
+   ]
+  }
+ },
+ "notes": "Sprite frame 0 (straight branch + side twig) used as the main variant. Ground pickup: lies flat, origin at centre bottom (z=0). | bbox min (-0.257, -0.08, 0.0) max (0.257, 0.08, 0.049)"
+}

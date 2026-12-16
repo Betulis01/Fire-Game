@@ -1,0 +1,61 @@
+{
+ "asset": "ScotsPine",
+ "tris": 2234,
+ "blend": "ScotsPine.blend",
+ "fbx": "ScotsPine.fbx",
+ "clips": [
+  {
+   "name": "sway",
+   "loop": true,
+   "frames": 90,
+   "source": "sway_1 (single still frame; wind loop authored for 3D)"
+  },
+  {
+   "name": "hit",
+   "loop": false,
+   "frames": 18,
+   "source": "hit (frames 1-6, 6x100ms)",
+   "contact_frame": 1
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "ScotsPine_Snow": 56,
+   "ScotsPine_Tree": 2178
+  },
+  "armatures": {
+   "ScotsPine_Rig": 3
+  },
+  "actions": {
+   "ScotsPine_Rig|ScotsPine_Rig|hit": [
+    1.0,
+    18.0
+   ],
+   "ScotsPine_Rig|ScotsPine_Rig|sway": [
+    1.0,
+    90.0
+   ]
+  },
+  "materials": [
+   "M_ScotsPine_Bark",
+   "M_ScotsPine_BarkDark",
+   "M_ScotsPine_Needles",
+   "M_ScotsPine_NeedlesDark",
+   "M_ScotsPine_NeedlesLight",
+   "M_ScotsPine_Snow"
+  ],
+  "dims": {
+   "ScotsPine_Snow": [
+    1.389,
+    0.185,
+    1.421
+   ],
+   "ScotsPine_Tree": [
+    4.4,
+    7.632,
+    3.088
+   ]
+  }
+ },
+ "notes": "Pivot at trunk base. Bones root/trunk/crown, trunk+crown weighted by height. Base snow mound bound to root (does not move). Sprite hit frames show falling snow particles: use a VFX in Unity. Sprite frame 7 (stump, untagged) not modelled."
+}

@@ -97,7 +97,10 @@ public class StationPanelUI : MonoBehaviour, IDropHandler
         if (cam == null) cam = Camera.main;
         if (cam == null) return;
 
-        Vector2 screen = cam.WorldToScreenPoint(Current.transform.position + (Vector3)Current.menuOffset);
+        // menuOffset (x, y) = sideways, height above the station (the 2D "up" is now world up)
+        Vector2 off = Current.menuOffset;
+        Vector3 screen = cam.WorldToScreenPoint(Current.transform.position + Vector3.right * off.x + Vector3.up * off.y);
+        if (screen.z <= 0f) return;
         if (RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, screen, null, out Vector2 local))
             panel.anchoredPosition = new Vector2(Mathf.Round(local.x), Mathf.Round(local.y));
     }

@@ -1,35 +1,48 @@
 using UnityEngine;
-using UnityEngine.Rendering;
 
 // Victim-side reactor: spawns the contact VFX for hits this entity takes, picked by
 // what this entity is made of (HitEffect), not by which weapon struck — a punch to a
 // tree looks the same as an axe to a tree. Sits on the entity
 // root next to Health/Knockback; Hurtbox fans landed hits out to every IHitReactor
 // there, so melee strikes and projectiles both arrive with no extra wiring.
-// Spawned as drawn, unless the HitEffect is alignToHit (a blood spray): then it's
-// turned to fly along the hit, away from the attacker, at any angle. atSpriteCentre
-// moves it from the contact point (the hurtbox's near edge) to the middle of the art.
-//
-// sortWithBody puts the VFX inside the entity's SortingGroup (as a child, so it also
-// rides along with knockback): in front of the body art when it flies down-screen
-// (toward the camera), behind it when it flies up-screen. Without a SortingGroup it
-// keeps the prefab's own sorting.
+// 3D: the VFX is a 3D effect prefab (HitSpark_*, BloodHit). It spawns at the contact
+// point (ground coords) lifted to the middle of the body's height, or -- atSpriteCentre
+// -- at the middle of the model. Spawned unrotated, unless the HitEffect is alignToHit
+// (a blood spray): then its +Z is turned along the hit, away from the attacker.
+// sortWithBody parents it to the entity so it rides along with knockback (depth
+// sorting itself is automatic in 3D).
 public class SurfaceHitEffect : MonoBehaviour, IHitReactor
 {
     public HitEffect hitEffect;
 
-    [Tooltip("The body art: where an atSpriteCentre effect spawns (its centre) and what a " +
-             "sortWithBody effect sorts against. For art split into layers (the skeleton's " +
-             "Body and Head). Empty = this object's own sprite.")]
-    public SpriteRenderer[] bodySprites;
+    [Tooltip("The body's renderers: where an atSpriteCentre effect spawns (their centre) " +
+             "and how high a contact-point effect sits. Empty = the model's renderers " +
+             "(ModelRig.Renderers, else every mesh renderer under this object).")]
+    public Renderer[] bodySprites;
 
-    SortingGroup group;
+    [Tooltip("Height of a contact-point effect when the body has no renderers to measure.")]
+    public float fallbackHeight = 0.45f;
 
     void Awake()
     {
-        group = GetComponent<SortingGroup>();
-        if (bodySprites == null || bodySprites.Length == 0)
-            bodySprites = TryGetComponent(out SpriteRenderer own) ? new[] { own } : new SpriteRenderer[0];
+        if (bodySprites == null || bodySprites.Length == 0 || !HasMesh(bodySprites))
+        {
+            ModelRig rig = GetComponent<ModelRig>();
+            Renderer[] source = rig != null && rig.Renderers != null && rig.Renderers.Length > 0
+                ? rig.Renderers
+                : GetComponentsInChildren<Renderer>(true);
+            var list = new System.Collections.Generic.List<Renderer>();
+            foreach (Renderer r in source)
+                if (r is MeshRenderer || r is SkinnedMeshRenderer) list.Add(r);
+            bodySprites = list.ToArray();
+        }
+    }
+
+    static bool HasMesh(Renderer[] rs)
+    {
+        foreach (Renderer r in rs)
+            if (r is MeshRenderer || r is SkinnedMeshRenderer) return true;
+        return false;
     }
 
     public void OnHit(in HitInfo hit)
@@ -38,68 +51,34 @@ public class SurfaceHitEffect : MonoBehaviour, IHitReactor
 
         if (hitEffect.effectPrefab != null)
         {
-            GameObject fx = Instantiate(hitEffect.effectPrefab, SpawnPoint(hit), Quaternion.identity);
-            if (hitEffect.alignToHit && hit.direction != Vector2.zero)
-                AlignTo(fx, hit.direction, hitEffect.drawnAngle);
-            if (hitEffect.sortWithBody)
-                SortWithBody(fx, hit.direction);
+            Quaternion rot = hitEffect.alignToHit && hit.direction != Vector2.zero
+                ? Ground.FacingRotation(hit.direction)
+                : Quaternion.identity;
+            GameObject fx = Instantiate(hitEffect.effectPrefab, SpawnPoint(hit), rot);
+            if (hitEffect.sortWithBody) fx.transform.SetParent(transform, true);
         }
     }
 
-    // The centre of the art as it's drawn right now (this frame's sprite), else the
-    // contact point when there's no art to measure.
-    Vector2 SpawnPoint(in HitInfo hit)
+    // The middle of the model as it stands right now, else the contact point lifted
+    // to the body's mid height.
+    Vector3 SpawnPoint(in HitInfo hit)
     {
-        if (!hitEffect.atSpriteCentre) return hit.point;
-
-        Bounds? art = null;
-        foreach (SpriteRenderer sr in bodySprites)
-        {
-            if (sr == null || sr.sprite == null) continue;
-            if (art.HasValue)
-            {
-                Bounds b = art.Value;
-                b.Encapsulate(sr.bounds);
-                art = b;
-            }
-            else art = sr.bounds;
-        }
-        return art.HasValue ? (Vector2)art.Value.center : hit.point;
+        bool hasArt = TryBodyBounds(out Bounds art);
+        if (hitEffect.atSpriteCentre && hasArt) return art.center;
+        float y = hasArt ? art.center.y : transform.position.y + fallbackHeight;
+        return hit.point.ToWorld(y);
     }
 
-    // One order above the body's top layer (in front) or below its bottom one (behind),
-    // on the body's sorting layer. Layers outside bodySprites (the skeleton's ground
-    // shadow and target outline) sit further down, clear of the behind slot.
-    void SortWithBody(GameObject fx, Vector2 dir)
+    bool TryBodyBounds(out Bounds bounds)
     {
-        if (group == null || bodySprites.Length == 0 || bodySprites[0] == null) return;
-
-        int lowest = int.MaxValue, highest = int.MinValue;
-        foreach (SpriteRenderer sr in bodySprites)
+        bounds = default;
+        bool any = false;
+        foreach (Renderer r in bodySprites)
         {
-            if (sr == null) continue;
-            lowest = Mathf.Min(lowest, sr.sortingOrder);
-            highest = Mathf.Max(highest, sr.sortingOrder);
+            if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+            if (!any) { bounds = r.bounds; any = true; }
+            else bounds.Encapsulate(r.bounds);
         }
-
-        bool behind = dir.y > 0f;
-        fx.transform.SetParent(transform, true);
-        foreach (SpriteRenderer sr in fx.GetComponentsInChildren<SpriteRenderer>())
-        {
-            sr.sortingLayerID = bodySprites[0].sortingLayerID;
-            sr.sortingOrder = behind ? lowest - 1 : highest + 1;
-        }
-    }
-
-    // Rotate the art from its drawn direction onto dir. Leftward hits mirror it first
-    // (flipX), so it never turns more than 90 degrees and its top edge stays on top.
-    static void AlignTo(GameObject fx, Vector2 dir, float drawnAngle)
-    {
-        bool mirror = dir.x < 0f;
-        float drawn = mirror ? 180f - drawnAngle : drawnAngle;
-        float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - drawn;
-        fx.transform.rotation = Quaternion.Euler(0f, 0f, angle);
-        foreach (SpriteRenderer sr in fx.GetComponentsInChildren<SpriteRenderer>())
-            sr.flipX = mirror;
+        return any;
     }
 }

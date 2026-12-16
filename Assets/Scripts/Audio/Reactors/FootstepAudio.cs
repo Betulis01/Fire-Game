@@ -35,7 +35,7 @@ public class FootstepAudio : MonoBehaviour
         health = GetComponent<Health>();
     }
 
-    void OnEnable() => lastPos = transform.position;
+    void OnEnable() => lastPos = transform.GroundPos();
 
     void OnDisable() => slide.Stop(0.1f);
 
@@ -51,7 +51,7 @@ public class FootstepAudio : MonoBehaviour
     {
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
-        Vector2 pos = transform.position;
+        Vector2 pos = transform.GroundPos();
         float d = (pos - lastPos).magnitude;
         lastPos = pos;
         speed = Mathf.Lerp(speed, d / dt, 1f - Mathf.Exp(-dt * 12f));

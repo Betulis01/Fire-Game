@@ -58,7 +58,7 @@ public class CreatureAudio : MonoBehaviour
         if (health != null) { health.Damaged += OnDamaged; health.Died += OnDied; }
         if (despawner != null) despawner.Despawned += OnDespawned;
         if (push != null) push.Applied += OnPushed;
-        lastPos = transform.position;
+        lastPos = transform.GroundPos();
         ScheduleBark();
     }
 
@@ -80,7 +80,7 @@ public class CreatureAudio : MonoBehaviour
         float dt = Time.deltaTime;
         if (dt > 0f)
         {
-            Vector2 pos = transform.position;
+            Vector2 pos = transform.GroundPos();
             moved = Mathf.Lerp(moved, (pos - lastPos).magnitude / dt, 1f - Mathf.Exp(-dt * 8f));
             lastPos = pos;
         }

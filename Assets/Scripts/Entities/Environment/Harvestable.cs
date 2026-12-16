@@ -4,10 +4,11 @@ using UnityEngine;
 // its harvestLayers (the Leafs and Snow), leaving the bare stem, until regrowTime has
 // passed and they grow back. The item goes where an E pickup would (Inventory.TryTake);
 // with no room for it the player fumbles it beside them (PlayerInteractor.Fumble), so a
-// harvest never fails. The layers are the art's own renderers, found by name
-// (PropArt.Layer); hiding one turns its renderer off, which the importer's clips (they
-// key only sprites) never turn back on. A bare stem shows no prompt.
-[RequireComponent(typeof(PropArt))]
+// harvest never fails. A bare stem shows no prompt.
+// 3D: the layers are the model's own renderers, found by name (a child named exactly
+// the layer, or ending in "_<layer>", e.g. "HempPlant_Leafs"); hiding one turns its
+// renderer off. A model with none of those layers (the Hemp Plant is one mesh) is cut
+// down instead: its model is scaled to harvestedScale until it regrows.
 public class Harvestable : Interactable
 {
     [Tooltip("What one harvest gives.")]
@@ -17,13 +18,36 @@ public class Harvestable : Interactable
     [Tooltip("Seconds after a harvest before the layers grow back.")]
     public float regrowTime = 60f;
 
-    PropArt art;
+    [Tooltip("Model scale while harvested, when the model has none of the harvest layers.")]
+    [SerializeField] Vector3 harvestedScale = new Vector3(0.6f, 0.25f, 0.6f);
+
+    Renderer[] layerRenderers;
+    Transform model;
+    Vector3 modelScale = Vector3.one;
     bool grown = true;
     float timer;
 
     public bool IsGrown => grown;
 
-    void Awake() => art = GetComponent<PropArt>();
+    void Awake()
+    {
+        var found = new System.Collections.Generic.List<Renderer>();
+        foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
+        {
+            string n = r.gameObject.name;
+            foreach (string layerName in harvestLayers)
+                if (n == layerName || n.EndsWith("_" + layerName, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    found.Add(r);
+                    break;
+                }
+        }
+        layerRenderers = found.ToArray();
+
+        ModelRig rig = GetComponent<ModelRig>();
+        model = rig != null && rig.model != null ? rig.model : transform.Find("Model");
+        if (model != null) modelScale = model.localScale;
+    }
 
     void Update()
     {
@@ -42,7 +66,7 @@ public class Harvestable : Interactable
     {
         if (!CanInteract(player)) return false;
 
-        WorldItem yield = Instantiate(item.prefab, transform.position, Quaternion.identity).GetComponent<WorldItem>();
+        WorldItem yield = Instantiate(item.prefab, transform.position.Flat(), Quaternion.identity).GetComponent<WorldItem>();
         bool taken = player.TryGetComponent(out Inventory inventory) && inventory.TryTake(yield);
         if (!taken && !(player.TryGetComponent(out PlayerInteractor interactor) && interactor.Fumble(yield)))
         {
@@ -64,10 +88,12 @@ public class Harvestable : Interactable
     {
         grown = value;
         timer = 0f;
-        foreach (string layerName in harvestLayers)
+        if (layerRenderers != null && layerRenderers.Length > 0)
         {
-            SpriteRenderer layer = art.Layer(layerName);
-            if (layer != null) layer.enabled = value;
+            foreach (Renderer layer in layerRenderers)
+                if (layer != null) layer.enabled = value;
         }
+        else if (model != null)
+            model.localScale = value ? modelScale : Vector3.Scale(modelScale, harvestedScale);
     }
 }

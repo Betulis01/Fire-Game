@@ -90,7 +90,7 @@ public abstract class ActiveSkill : MonoBehaviour, IActiveSkill
     public virtual void OnAnimationEvent(string function) { }
 
     // Where strikes start: the body's centre (WeaponUse.Origin), else the player's feet.
-    protected Vector2 Origin => weaponUse != null ? weaponUse.Origin : (Vector2)user.transform.position;
+    protected Vector2 Origin => weaponUse != null ? weaponUse.Origin : user.transform.GroundPos();   // ground coords
 
     protected bool IsHeld(GameObject item) =>
         hands.ActiveItem(HandSide.Left) == item || hands.ActiveItem(HandSide.Right) == item;

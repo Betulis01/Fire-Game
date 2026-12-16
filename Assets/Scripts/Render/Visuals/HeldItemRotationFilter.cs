@@ -1,19 +1,22 @@
 using UnityEngine;
 
-// Held items are parented onto the hand rig's LeftHand/RightHand transforms, which
-// have their rotation keyframed directly in the animation clips (idle sway, attack
-// swings). That rotation would otherwise apply to every held item uniformly. This
-// filters it by capability: weapons (anything with a Tool component, including bare
-// fists) follow the hand's swing/sway; anything else (torches, etc.) is counter-
-// rotated every frame so it stays visually upright regardless of the hand's pose.
+// Held items are parented onto the rig's grip bones (ModelRig.gripL / gripR, via
+// Hands.leftHand / rightHand), which the clips pose so a held tool points correctly
+// with zero offset (hand items: origin at the grip, handle +Z). This filters the
+// grip's rotation by capability: weapons and tools (anything with a Tool component,
+// torches and bare fists included) sit at identity on the grip and follow the swing;
+// anything else (a carried log, a stone) is kept upright, turned with the body, so a
+// load never tumbles with the hand's sway.
 [RequireComponent(typeof(Hands))]
 public class HeldItemRotationFilter : MonoBehaviour
 {
     Hands hands;
+    ModelRig rig;
 
     void Awake()
     {
         hands = GetComponent<Hands>();
+        rig = GetComponent<ModelRig>();
     }
 
     void LateUpdate()
@@ -25,10 +28,17 @@ public class HeldItemRotationFilter : MonoBehaviour
     void Apply(HandSide side, Transform hand)
     {
         GameObject item = hands.Shown(side);
-        if (item == null) return;
+        if (item == null || hand == null) return;
 
-        item.transform.localRotation = item.GetComponent<Tool>() != null
-            ? Quaternion.identity
-            : Quaternion.Inverse(hand.localRotation);
+        if (item.GetComponent<Tool>() != null)
+        {
+            item.transform.localRotation = Quaternion.identity;
+            return;
+        }
+
+        Quaternion body = rig != null && rig.model != null
+            ? Quaternion.Euler(0f, rig.model.eulerAngles.y, 0f)
+            : Ground.FacingRotation(rig != null ? rig.Facing : Vector2.down);
+        item.transform.rotation = body;
     }
 }

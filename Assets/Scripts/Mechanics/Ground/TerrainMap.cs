@@ -1,37 +1,35 @@
 using UnityEngine;
-using UnityEngine.Tilemaps;
 
-// Answers "what ground is at this point?" for the scene, down to the pixel. It sits on
-// the Ground Detail tilemap (GroundDetailSetup adds it): the base ground is baseGround
-// everywhere, and a Ground Detail TerrainTile overrides it wherever its sprite's baked
-// mask covers the point. Patches are bigger than a cell and overlap freely, so a query
-// looks at every cell within `reach` of the point, brings the point into each tile's
-// sprite space (undoing the cell position and the tile's offset), and asks its mask;
-// of the covering tiles, the one the renderer draws last -- the one on top -- wins.
-// Also holds the table of how each ground type moves an entity (GroundSensor reads it).
-[RequireComponent(typeof(Tilemap))]
+// Answers "what ground is at this point?" for the scene (points are ground coords:
+// worldX, worldZ). Also holds the table of how each ground type moves an entity
+// (GroundSensor reads it).
+//
+// 3D: the base ground is baseGround everywhere; a GroundSurface (on the 3D ground
+// tiles / patches, with a collider) overrides it where a downward ray through the
+// point hits it -- the highest surface on top.
 public class TerrainMap : MonoBehaviour
 {
     public static TerrainMap Instance { get; private set; }
 
-    [Tooltip("The ground wherever no Ground Detail patch covers the point (the base tilemap's).")]
+    [Tooltip("The ground wherever no surface / patch covers the point.")]
     public GroundType baseGround = GroundType.Snow;
 
     [Tooltip("How each ground type moves whoever stands on it. A type missing here has no effect.")]
     public GroundProps[] props = GroundProps.Defaults();
 
-    [Tooltip("Cells around the point searched for covering patches. A 4x4-cell patch reaches about 2.2 cells " +
-             "from its painted cell.")]
-    [SerializeField] int reach = 3;
+    [Header("3D ground surfaces")]
+    [Tooltip("Layers holding GroundSurface colliders.")]
+    public LayerMask groundMask = Physics.DefaultRaycastLayers;
+    [Tooltip("Height the downward ray starts from.")]
+    [SerializeField] float rayHeight = 20f;
+    [Tooltip("How far below the ground plane the ray reaches.")]
+    [SerializeField] float rayDepth = 5f;
 
-    Tilemap tilemap;
-    TilemapRenderer tilemapRenderer;
+    readonly RaycastHit[] hits = new RaycastHit[16];
 
     void Awake()
     {
         Instance = this;
-        tilemap = GetComponent<Tilemap>();
-        tilemapRenderer = GetComponent<TilemapRenderer>();
     }
 
     void OnDestroy()
@@ -41,29 +39,35 @@ public class TerrainMap : MonoBehaviour
 
     public GroundType At(Vector2 world)
     {
-        Vector3 local = tilemap.WorldToLocal(world);
-        Vector3Int centre = tilemap.LocalToCell(local);
-        Vector3 anchor = tilemap.tileAnchor;
+        return SurfaceAt(world, out GroundType surface) ? surface : baseGround;
+    }
 
+    // World-position overload: flattened to ground coords (x, z).
+    public GroundType At(Vector3 worldPos) => At(worldPos.ToGround());
+
+    // The top GroundSurface under the ground point, if any.
+    bool SurfaceAt(Vector2 g, out GroundType ground)
+    {
+        ground = baseGround;
+        var origin = new Vector3(g.x, rayHeight, g.y);
+        int n = Physics.RaycastNonAlloc(origin, Vector3.down, hits, rayHeight + rayDepth, groundMask,
+                                        QueryTriggerInteraction.Collide);
         bool found = false;
-        Vector3Int top = default;
-        GroundType ground = baseGround;
-        for (int dy = -reach; dy <= reach; dy++)
-        for (int dx = -reach; dx <= reach; dx++)
+        float bestY = float.NegativeInfinity;
+        int bestPriority = int.MinValue;
+        for (int i = 0; i < n; i++)
         {
-            var cell = new Vector3Int(centre.x + dx, centre.y + dy, centre.z);
-            if (tilemap.GetTile(cell) is not TerrainTile tile) continue;
-
-            Vector3 fromCell = local - tilemap.CellToLocalInterpolated(cell + anchor);
-            Vector3 p = tilemap.GetTransformMatrix(cell).inverse.MultiplyPoint3x4(fromCell);
-            if (!tile.Covers(p)) continue;
-
-            if (found && !DrawsAfter(cell, top)) continue;
+            GroundSurface s = hits[i].collider.GetComponentInParent<GroundSurface>();
+            if (s == null || !s.isActiveAndEnabled) continue;
+            float y = hits[i].point.y;
+            bool better = !found || y > bestY + 0.001f || (Mathf.Abs(y - bestY) <= 0.001f && s.priority > bestPriority);
+            if (!better) continue;
             found = true;
-            top = cell;
-            ground = tile.ground;
+            bestY = y;
+            bestPriority = s.priority;
+            ground = s.ground;
         }
-        return ground;
+        return found;
     }
 
     public GroundProps Props(GroundType type)
@@ -74,17 +78,10 @@ public class TerrainMap : MonoBehaviour
     }
 
     public GroundProps PropsAt(Vector2 world) => Props(At(world));
+    public GroundProps PropsAt(Vector3 worldPos) => PropsAt(worldPos.ToGround());
 
     public bool LeavesTrail(Vector2 world) => PropsAt(world).leavesTrail;
+    public bool LeavesTrail(Vector3 worldPos) => LeavesTrail(worldPos.ToGround());
 
-    // Whether the renderer draws cell a after cell b (so a is on top). The sort order
-    // names the corner rendering starts from; the opposite corner draws last.
-    bool DrawsAfter(Vector3Int a, Vector3Int b)
-    {
-        TilemapRenderer.SortOrder order = tilemapRenderer != null ? tilemapRenderer.sortOrder : TilemapRenderer.SortOrder.BottomLeft;
-        bool fromBottom = order is TilemapRenderer.SortOrder.BottomLeft or TilemapRenderer.SortOrder.BottomRight;
-        bool fromLeft = order is TilemapRenderer.SortOrder.BottomLeft or TilemapRenderer.SortOrder.TopLeft;
-        if (a.y != b.y) return fromBottom ? a.y > b.y : a.y < b.y;
-        return fromLeft ? a.x > b.x : a.x < b.x;
-    }
+
 }

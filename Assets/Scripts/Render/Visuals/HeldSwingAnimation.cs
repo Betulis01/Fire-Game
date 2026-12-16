@@ -2,47 +2,43 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-// Held-item swing animation: flips the item's own sprite through `frames` in a loop
-// while its wielder is swinging, then restores the resting sprite. This is the item
-// animating in the hand -- separate from the swing effect (Tool.SpawnSwingEffect),
-// which spawns its own world object. Started from WeaponUse.OnAttackSwing.
-//
-// Only swaps SpriteRenderer.sprite, so the west-facing flipX (Hands) and the
-// front/back sortingOrder (HeldItemSorter) on the same renderer are untouched.
-[RequireComponent(typeof(SpriteRenderer))]
+// Held-item swing animation, started from WeaponUse.OnAttackSwing: while its wielder
+// is swinging, the item's swing visuals run, then everything goes back to rest. In 3D
+// that is: every TrailRenderer under the item emits, and the item's own Animator (if
+// its model has one) plays its "swing" state, returning to its default state after.
 public class HeldSwingAnimation : MonoBehaviour
 {
-    [Tooltip("Frames played in order, looping, while the swing lasts.")]
-    [SerializeField] Sprite[] frames;
+    [Tooltip("Trails that emit while the swing lasts. Empty = every TrailRenderer under this item.")]
+    [SerializeField] TrailRenderer[] trails;
 
-    [Tooltip("Seconds each frame is shown (scaled time, so hit-stop freezes it too).")]
-    [SerializeField] float frameTime = 0.05f;
+    [Tooltip("Animator state on the item's model played while swinging (skipped if absent).")]
+    [SerializeField] string swingState = "swing";
 
-    SpriteRenderer sr;
-    Sprite rest;
+    Animator itemAnimator;
     Coroutine playing;
 
-    void Awake() => sr = GetComponent<SpriteRenderer>();
+    void Awake()
+    {
+        if (trails == null || trails.Length == 0) trails = GetComponentsInChildren<TrailRenderer>(true);
+        itemAnimator = GetComponentInChildren<Animator>(true);
+        SetTrails(false, clear: true);
+    }
 
-    // Loop the frames for as long as `keepPlaying` holds, then go back to rest.
-    // A new swing restarts from the first frame.
+    // Run the swing visuals for as long as `keepPlaying` holds, then go back to rest.
     public void Play(Func<bool> keepPlaying)
     {
-        if (frames == null || frames.Length == 0) return;
         Stop();
-        rest = sr.sprite;
+        if (keepPlaying == null || !isActiveAndEnabled) return;
+        SetTrails(true, clear: true);
+        if (RenderUtil.HasState(itemAnimator, swingState)) itemAnimator.Play(swingState, 0, 0f);
         playing = StartCoroutine(Loop(keepPlaying));
     }
 
     IEnumerator Loop(Func<bool> keepPlaying)
     {
-        for (int i = 0; keepPlaying(); i = (i + 1) % frames.Length)
-        {
-            sr.sprite = frames[i];
-            yield return new WaitForSeconds(frameTime);
-        }
+        while (keepPlaying()) yield return null;
         playing = null;
-        sr.sprite = rest;
+        Rest();
     }
 
     public void Stop()
@@ -50,9 +46,28 @@ public class HeldSwingAnimation : MonoBehaviour
         if (playing == null) return;
         StopCoroutine(playing);
         playing = null;
-        sr.sprite = rest;
+        Rest();
     }
 
-    // Dropped, stowed or swapped mid-swing: never leave the item on an effect frame.
+    void Rest()
+    {
+        SetTrails(false, clear: false);
+        if (itemAnimator != null && itemAnimator.isActiveAndEnabled && itemAnimator.runtimeAnimatorController != null
+            && RenderUtil.HasState(itemAnimator, swingState))
+            itemAnimator.Rebind();   // back to the default pose
+    }
+
+    void SetTrails(bool on, bool clear)
+    {
+        if (trails == null) return;
+        foreach (TrailRenderer t in trails)
+        {
+            if (t == null) continue;
+            if (clear) t.Clear();
+            t.emitting = on;
+        }
+    }
+
+    // Dropped, stowed or swapped mid-swing: never leave the trail running.
     void OnDisable() => Stop();
 }

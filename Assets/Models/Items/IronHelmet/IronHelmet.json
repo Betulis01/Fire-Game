@@ -1,0 +1,29 @@
+{
+ "asset": "IronHelmet",
+ "tris": 288,
+ "blend": "IronHelmet.blend",
+ "fbx": "IronHelmet.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "IronHelmet": 288
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_IronHelmet_Dark",
+   "M_IronHelmet_Horn",
+   "M_IronHelmet_Hornbase",
+   "M_IronHelmet_Iron",
+   "M_IronHelmet_Trim"
+  ],
+  "dims": {
+   "IronHelmet": [
+    0.52,
+    0.34,
+    0.337
+   ]
+  }
+ },
+ "notes": "Horned iron helmet for a 1.8 m character: dome 0.31 m wide (0.53 m incl. horns). Origin = head attach point = centre of the rim opening (brow level); helmet faces -Y. Parent to the head bone and offset up to brow height. Ref: Gear/Iron_Helmet_Icon.png (PNG only). | bbox min (-0.26, -0.171, -0.054) max (0.26, 0.166, 0.285)"
+}

@@ -1,0 +1,27 @@
+{
+ "asset": "Burlap",
+ "tris": 88,
+ "blend": "Burlap.blend",
+ "fbx": "Burlap.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "Burlap": 88
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_Burlap_Mid",
+   "M_Burlap_Side",
+   "M_Burlap_Top"
+  ],
+  "dims": {
+   "Burlap": [
+    0.327,
+    0.059,
+    0.24
+   ]
+  }
+ },
+ "notes": "Folded stack of burlap cloth. Ground pickup: lies flat, origin at centre bottom (z=0). | bbox min (-0.163, -0.12, 0.0) max (0.163, 0.12, 0.059)"
+}

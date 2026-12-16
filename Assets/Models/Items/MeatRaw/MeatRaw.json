@@ -1,0 +1,27 @@
+{
+ "asset": "MeatRaw",
+ "tris": 116,
+ "blend": "MeatRaw.blend",
+ "fbx": "MeatRaw.fbx",
+ "clips": [],
+ "fbx_verify": {
+  "meshes": {
+   "MeatRaw": 116
+  },
+  "armatures": {},
+  "actions": {},
+  "materials": [
+   "M_MeatRaw_Bone",
+   "M_MeatRaw_Side",
+   "M_MeatRaw_Top"
+  ],
+  "dims": {
+   "MeatRaw": [
+    0.339,
+    0.056,
+    0.184
+   ]
+  }
+ },
+ "notes": "Raw polar bear meat slab (red centre, dark border) with a bone stub. Ground pickup: lies flat, origin at centre bottom (z=0). | bbox min (-0.169, -0.092, 0.0) max (0.169, 0.092, 0.056)"
+}

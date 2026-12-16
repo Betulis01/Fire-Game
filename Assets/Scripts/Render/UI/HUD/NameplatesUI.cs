@@ -73,11 +73,12 @@ public class NameplatesUI : MonoBehaviour
         }
     }
 
-    // Puts the plate over `world`; false when that point is off screen.
+    // Puts the plate over the 3D point `world` (Nameplate.Anchor: root + offset, offset.y
+    // being the height above the ground); false when off screen or behind the camera.
     bool Place(RectTransform plate, Vector3 world)
     {
         Vector3 vp = cam.WorldToViewportPoint(world);
-        if (vp.x < 0f || vp.x > 1f || vp.y < 0f || vp.y > 1f) return false;
+        if (vp.z <= 0f || vp.x < 0f || vp.x > 1f || vp.y < 0f || vp.y > 1f) return false;
 
         Vector2 screen = cam.ViewportToScreenPoint(vp);
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, screen, null, out Vector2 local))

@@ -6,6 +6,8 @@ using UnityEngine;
 // key, via CancelActive -- GameStateManager / HudMenu own those keys). Once placed
 // it adds a BuildRequirement that waits for materials dropped on top of it and
 // calls back into Complete() to turn the ghost into the real, opaque structure.
+// 3D: the ghost is the structure's own model made translucent (GhostVisual), resting
+// on the ground (y 0) at the aim point; its colliders and physics are off until built.
 public class PlacementGhost : MonoBehaviour
 {
     public static bool AnyActive { get; private set; }
@@ -19,8 +21,10 @@ public class PlacementGhost : MonoBehaviour
     InteractPrompt buildPromptPrefab;
     bool placed;
 
-    SpriteRenderer[] renderers;
-    Collider2D[] colliders;
+    GhostVisual visual;
+    Collider[] colliders;
+    Rigidbody[] bodies;
+    bool[] bodyCollides;
     Behaviour[] behaviours;   // every other script on the structure, off until built
 
     // A build's moments, for the audio layer: the ghost appearing, placed, cancelled
@@ -48,16 +52,22 @@ public class PlacementGhost : MonoBehaviour
         AnyActive = true;
         active = this;
 
-        renderers = GetComponentsInChildren<SpriteRenderer>();
-        colliders = GetComponentsInChildren<Collider2D>();
+        colliders = GetComponentsInChildren<Collider>();
         behaviours = GetComponentsInChildren<Behaviour>();
+        bodies = GetComponentsInChildren<Rigidbody>();
+        bodyCollides = new bool[bodies.Length];
 
         foreach (Behaviour b in behaviours)
             if (b != null && b != this) b.enabled = false;
-        foreach (Collider2D c in colliders)
+        foreach (Collider c in colliders)
             if (c != null) c.enabled = false;
+        for (int i = 0; i < bodies.Length; i++)
+        {
+            bodyCollides[i] = bodies[i].detectCollisions;
+            bodies[i].detectCollisions = false;
+        }
 
-        SetOpacity(0.45f);
+        visual = new GhostVisual(gameObject, 0.45f);
         Began?.Invoke(this);
     }
 
@@ -65,7 +75,8 @@ public class PlacementGhost : MonoBehaviour
     {
         if (placed) return;
 
-        transform.position = UserInput.Instance.AimPoint(follow.position, cam, distance);
+        Vector3 aim = UserInput.Instance.AimPoint(follow.GroundPos(), cam, distance);
+        transform.position = new Vector3(aim.x, 0f, aim.z);   // world point; rests on the ground
 
         // claim the click so the left hand doesn't also swing at the build spot
         if (UserInput.Instance.UseLeft)
@@ -101,10 +112,13 @@ public class PlacementGhost : MonoBehaviour
 
         foreach (Behaviour b in behaviours)
             if (b != null && b != this) b.enabled = true;
-        foreach (Collider2D c in colliders)
+        foreach (Collider c in colliders)
             if (c != null) c.enabled = true;
+        for (int i = 0; i < bodies.Length; i++)
+            if (bodies[i] != null) bodies[i].detectCollisions = bodyCollides[i];
 
-        SetOpacity(1f);
+        visual?.Restore();
+        visual = null;
 
         WorldItem worldItem = GetComponent<WorldItem>();
         if (worldItem != null) worldItem.SetHeld(false);
@@ -121,13 +135,5 @@ public class PlacementGhost : MonoBehaviour
         Destroy(gameObject);
     }
 
-    void SetOpacity(float alpha)
-    {
-        foreach (SpriteRenderer r in renderers)
-        {
-            Color c = r.color;
-            c.a = alpha;
-            r.color = c;
-        }
-    }
+    void OnDestroy() => visual?.Dispose();
 }

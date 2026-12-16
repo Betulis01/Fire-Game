@@ -2,7 +2,7 @@ using UnityEngine;
 
 // Feels the ground under an entity's feet (TerrainMap) and hands its movers the result:
 // a speed multiplier, the traction (SlipTime) and how far a shove slides
-// (KnockbackSlide). It samples only once the feet have moved about a pixel, at most
+// (KnockbackSlide). It samples only once the feet have moved about 1/32 unit, at most
 // once a frame, and eases the speed so stepping across a ragged patch edge doesn't
 // stutter. Movers fetch it with On(gameObject), which adds one if missing, so no prefab
 // needs it set up. Without a TerrainMap in the scene the ground has no effect.
@@ -30,7 +30,7 @@ public class GroundSensor : MonoBehaviour
 
     void Update()
     {
-        Vector2 at = feet != null ? feet.position : transform.position;
+        Vector2 at = feet != null ? feet.GroundPos() : transform.GroundPos();   // ground coords (x, z)
         bool first = !sampled;
         if (first || (at - lastSample).sqrMagnitude >= SampleStep * SampleStep)
         {

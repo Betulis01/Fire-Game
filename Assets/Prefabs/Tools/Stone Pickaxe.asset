@@ -15,7 +15,7 @@ MonoBehaviour:
   id: Stone Pickaxe
   displayName: Stone Pickaxe
   prefab: {fileID: 3462038774614361535, guid: 773b87f4bda101b40a0e6353d5ccaf71, type: 3}
-  icon: {fileID: 0}
+  icon: {fileID: -317825125816557920, guid: d0a95c03502712742a1c1b84e1d830ed, type: 3}
   size: 0
   handedness: 2
   sounds: {fileID: 11400000, guid: a78195a6d6b373848a955e9aaaf55837, type: 2}

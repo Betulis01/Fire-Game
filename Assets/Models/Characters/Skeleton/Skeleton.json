@@ -1,0 +1,125 @@
+{
+ "asset": "Skeleton",
+ "tris": 1724,
+ "blend": "Skeleton.blend",
+ "fbx": "Skeleton.fbx",
+ "clips": [
+  {
+   "name": "attack",
+   "loop": false,
+   "source": "se_attack/ne_attack",
+   "frames": 16,
+   "contact_frame": 11,
+   "events": [
+    {
+     "function": "OnAttackSwing",
+     "time": 0.229
+    },
+    {
+     "function": "OnAttackHit",
+     "time": 0.6583
+    }
+   ]
+  },
+  {
+   "name": "die",
+   "loop": false,
+   "source": "se_die/ne_die",
+   "frames": 28,
+   "note": "ends collapsed: bones scattered in a pile on the ground (~0.6 m radius)"
+  },
+  {
+   "name": "hit",
+   "loop": false,
+   "source": "se_hit/ne_hit",
+   "frames": 4
+  },
+  {
+   "name": "idle",
+   "loop": true,
+   "source": "se_idle/ne_idle",
+   "frames": 37
+  },
+  {
+   "name": "run",
+   "loop": true,
+   "source": "se_run/ne_run",
+   "frames": 25,
+   "events": [
+    {
+     "function": "OnFootstep",
+     "time": 0.125
+    },
+    {
+     "function": "OnFootstep",
+     "time": 0.625
+    }
+   ]
+  },
+  {
+   "name": "spawn",
+   "loop": false,
+   "source": "se_spawn/ne_spawn",
+   "frames": 16,
+   "note": "hips start 1.66 m below ground; snow mound bone grows f1-3, sinks f13-16; ends in idle pose"
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "Skeleton_Body": 1452,
+   "Skeleton_Mound": 272
+  },
+  "armatures": {
+   "Skeleton_Rig": 25
+  },
+  "actions": {
+   "Skeleton_Rig|Skeleton_Rig|attack": [
+    1.0,
+    16.0
+   ],
+   "Skeleton_Rig|Skeleton_Rig|die": [
+    1.0,
+    28.0
+   ],
+   "Skeleton_Rig|Skeleton_Rig|hit": [
+    1.0,
+    4.0
+   ],
+   "Skeleton_Rig|Skeleton_Rig|idle": [
+    1.0,
+    37.0
+   ],
+   "Skeleton_Rig|Skeleton_Rig|run": [
+    1.0,
+    25.0
+   ],
+   "Skeleton_Rig|Skeleton_Rig|spawn": [
+    1.0,
+    16.0
+   ]
+  },
+  "materials": [
+   "M_Skeleton_Bone",
+   "M_Skeleton_EyeGlow",
+   "M_Skeleton_EyeRage",
+   "M_Skeleton_Hole",
+   "M_Skeleton_Limb",
+   "M_Skeleton_Snow",
+   "M_Skeleton_Socket"
+  ],
+  "dims": {
+   "Skeleton_Body": [
+    0.676,
+    1.682,
+    0.441
+   ],
+   "Skeleton_Mound": [
+    0.011,
+    0.002,
+    0.01
+   ]
+  }
+ },
+ "notes": "Stylised low-poly teal skeleton, big chibi skull with emissive eyes (white glow; red \"rage\" eyes slide out of the skull via bone eyes_rage during attack). Rigid-bound pieces, no stretching. Extra bones: jaw, eyes_rage, mound (snow-mound mesh Skeleton_Mound, scaled ~0 + sunk in every clip except spawn). Fists attack: grip.L/R at fist centres. spawn: hips start 1.66 m below ground and climb out of the mound. die: pieces burst, then drop into a pile of bones on the ground (no mound).",
+ "synced_from_blender": "2026-12-16 21:15:01"
+}

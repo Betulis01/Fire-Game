@@ -1,0 +1,42 @@
+{
+ "asset": "SwingArc_Fist",
+ "tris": 96,
+ "blend": "SwingArc_Fist.blend",
+ "fbx": "SwingArc_Fist.fbx",
+ "clips": [
+  {
+   "name": "play",
+   "loop": false,
+   "frames": 15,
+   "source": "Effects_Combat_Swing_FistSwingEffect (all 5 frames, 500 ms)",
+   "contact_frame": 6
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "SwingArc_Fist_Ribbon": 96
+  },
+  "armatures": {
+   "SwingArc_Fist_Rig": 12
+  },
+  "actions": {
+   "SwingArc_Fist_Rig|SwingArc_Fist_Rig|play": [
+    1.0,
+    16.0
+   ]
+  },
+  "materials": [
+   "M_SwingArc_Fist_Core",
+   "M_SwingArc_Fist_Edge",
+   "M_SwingArc_Fist_Puff"
+  ],
+  "dims": {
+   "SwingArc_Fist_Ribbon": [
+    0.736,
+    0.11,
+    0.284
+   ]
+  }
+ },
+ "notes": "Swing trail ribbon, 9 column bones (seg_00..), root at character origin (ground), arc radius 0.95 m at ~1.05 m height in front (-Y). Grow = hidden columns sit collapsed (scale 0) on the moving tip and open up in sweep order, fade = columns collapse to scale 0 (ribbon thins/shortens). Core material emissive white. Spawn at the character origin with the character rotation; play once, destroy after the clip."
+}

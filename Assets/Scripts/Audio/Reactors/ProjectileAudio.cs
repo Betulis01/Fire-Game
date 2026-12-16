@@ -34,7 +34,7 @@ public class ProjectileAudio : MonoBehaviour
 
     void OnLaunched()
     {
-        lastPos = transform.position;
+        lastPos = transform.GroundPos();
         if (flightLoop != null) flight = Sfx.PlayLoop(flightLoop, transform);
     }
 
@@ -42,7 +42,7 @@ public class ProjectileAudio : MonoBehaviour
     void FixedUpdate()
     {
         if (!flight.IsValid) return;
-        Vector2 pos = transform.position;
+        Vector2 pos = transform.GroundPos();
         float speed = (pos - lastPos).magnitude / Time.fixedDeltaTime;
         lastPos = pos;
         topSpeed = Mathf.Max(topSpeed, speed);

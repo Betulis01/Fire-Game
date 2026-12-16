@@ -1,0 +1,40 @@
+{
+ "asset": "HitSpark_Fist",
+ "tris": 96,
+ "blend": "HitSpark_Fist.blend",
+ "fbx": "HitSpark_Fist.fbx",
+ "clips": [
+  {
+   "name": "play",
+   "loop": false,
+   "frames": 12,
+   "source": "Effects_Combat_Attack-effect tag FistHitEffect (frames 9-12)"
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "HitSpark_Fist_Shards": 96
+  },
+  "armatures": {
+   "HitSpark_Fist_Rig": 9
+  },
+  "actions": {
+   "HitSpark_Fist_Rig|HitSpark_Fist_Rig|play": [
+    1.0,
+    13.0
+   ]
+  },
+  "materials": [
+   "M_HitSpark_Fist_Grey",
+   "M_HitSpark_Fist_White"
+  ],
+  "dims": {
+   "HitSpark_Fist_Shards": [
+    0.063,
+    0.07,
+    0.063
+   ]
+  }
+ },
+ "notes": "Impact burst: 7 shard bones + core star, origin = impact point (not the ground). Shards pop out from the centre, keep drifting outward and shrink to scale 0 by the last frame. Emissive materials; disable shadow casting in Unity. Play once and destroy."
+}

@@ -1,7 +1,11 @@
 using UnityEngine;
-using UnityEngine.Rendering.Universal;
+using UnityEngine.Rendering;
 
-[RequireComponent(typeof(Light2D))]
+// The world's ambient temperature and global light, per phase of DayNightCycle.
+// 3D: the old URP 2D global light becomes a directional sun/moon Light (on this
+// object, or `sunLight`) plus the flat ambient light (RenderSettings.ambientLight).
+// The per-phase intensity/colour values are unchanged; directionalScale/ambientScale
+// map them onto the 3D lights. DayNightCycle swings the light's direction over the day.
 public class Environment : MonoBehaviour
 {
     public static Environment Instance;
@@ -58,7 +62,18 @@ public class Environment : MonoBehaviour
     public float fallbackIntensity = 0.02f;
     public Color fallbackColor = Color.white;
 
-    Light2D light2D;
+    [Header("3D lighting")]
+    [Tooltip("The directional sun/moon light. Defaults to a Light on this object, else RenderSettings.sun.")]
+    public Light sunLight;
+    [Tooltip("Directional light intensity = phase light value x this.")]
+    public float directionalScale = 1.2f;
+    [Tooltip("Flat ambient light = phase colour x phase light value x this.")]
+    public float ambientScale = 0.9f;
+    [Tooltip("Ambient floor so silhouettes never go fully black at night.")]
+    public float ambientFloor = 0.02f;
+
+    // the light being driven (kept under the old name's role: the global light)
+    Light globalLight;
 
     // reusable buffers (order matches DayNightCycle's phase schedule) — no per-frame allocs
     readonly float[] temps = new float[6];
@@ -69,15 +84,32 @@ public class Environment : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        light2D = GetComponent<Light2D>();
+        globalLight = sunLight != null ? sunLight : GetComponent<Light>();
+        if (globalLight == null) globalLight = RenderSettings.sun;
+        if (globalLight != null)
+        {
+            globalLight.type = LightType.Directional;
+            if (RenderSettings.sun == null) RenderSettings.sun = globalLight;
+        }
+        RenderSettings.ambientMode = AmbientMode.Flat;
     }
+
+    // The driven sun/moon light (null when the scene has none), for DayNightCycle.
+    public Light GlobalLight => globalLight;
 
     void Update()
     {
-        if (light2D == null) return;
         DayNightCycle clock = DayNightCycle.Instance;
-        light2D.intensity = clock != null ? clock.SampleByPhase(Lights(), Curves()) : fallbackIntensity;
-        light2D.color = clock != null ? clock.SampleByPhase(Colors(), curves) : fallbackColor;
+        float intensity = clock != null ? clock.SampleByPhase(Lights(), Curves()) : fallbackIntensity;
+        Color color = clock != null ? clock.SampleByPhase(Colors(), curves) : fallbackColor;
+
+        if (globalLight != null)
+        {
+            globalLight.intensity = intensity * directionalScale;
+            globalLight.color = color;
+        }
+        float a = Mathf.Max(ambientFloor, intensity * ambientScale);
+        RenderSettings.ambientLight = new Color(color.r * a, color.g * a, color.b * a, 1f);
     }
 
     // a property, not a raw field — the clock drives it through the phase values,

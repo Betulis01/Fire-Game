@@ -1,0 +1,61 @@
+{
+ "asset": "LogPine",
+ "tris": 273,
+ "blend": "LogPine.blend",
+ "fbx": "LogPine.fbx",
+ "clips": [
+  {
+   "name": "hit",
+   "loop": false,
+   "frames": 12,
+   "source": "hit (frames 1-4, 4x100ms)",
+   "contact_frame": 1
+  },
+  {
+   "name": "collide",
+   "loop": false,
+   "frames": 3,
+   "source": "collide (frame 5, 1x100ms)",
+   "contact_frame": 1
+  }
+ ],
+ "fbx_verify": {
+  "meshes": {
+   "LogPine_Log": 209,
+   "LogPine_Snow": 64
+  },
+  "armatures": {
+   "LogPine_Rig": 2
+  },
+  "actions": {
+   "LogPine_Rig|LogPine_Rig|collide": [
+    1.0,
+    3.0
+   ],
+   "LogPine_Rig|LogPine_Rig|hit": [
+    1.0,
+    12.0
+   ]
+  },
+  "materials": [
+   "M_LogPine_Bark",
+   "M_LogPine_BarkDark",
+   "M_LogPine_EndWood",
+   "M_LogPine_Ring",
+   "M_LogPine_Snow"
+  ],
+  "dims": {
+   "LogPine_Log": [
+    0.82,
+    0.316,
+    0.314
+   ],
+   "LogPine_Snow": [
+    1.026,
+    0.057,
+    0.441
+   ]
+  }
+ },
+ "notes": "Log lies along X, origin centre bottom. Bones root/body; snow rim bound to root. collide is only 3 frames (sprite tag = one 100 ms frame): a quick nudge out and back."
+}

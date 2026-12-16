@@ -1,7 +1,8 @@
 using UnityEngine;
 
 // Decaying positional camera shake. CameraFollow adds Offset to the camera's final
-// position each frame (so position has a single writer); this just maintains the
+// position each frame (so position has a single writer; 3D: Offset x/y are in the
+// camera's screen plane, rotated by the rig); this just maintains the
 // offset from a trauma value. Call Shake() to add trauma — combat does so via
 // CameraShakeOnHit. Trauma is eased (squared) so light taps stay subtle.
 public class CameraShake : MonoBehaviour

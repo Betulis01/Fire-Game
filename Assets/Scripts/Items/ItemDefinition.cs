@@ -19,7 +19,7 @@ public class ItemDefinition : ScriptableObject
     public string id;            // stable key, e.g. "Wood"
     public string displayName;
     public GameObject prefab;
-    public Sprite icon;          // optional; falls back to prefab's SpriteRenderer sprite if unset
+    public Sprite icon;          // the HUD icon
     public ItemSize size;        // Small = bag, Big = carried in the hands
     [Tooltip("Loadout items only: which hand slot it goes in.")]
     public Handedness handedness;
@@ -33,12 +33,5 @@ public class ItemDefinition : ScriptableObject
     public bool Matches(ItemDefinition other) =>
         other != null && (other == this || (!string.IsNullOrEmpty(id) && other.id == id));
 
-    public Sprite ResolveIcon()
-    {
-        if (icon != null) return icon;
-        if (prefab == null) return null;
-        SpriteRenderer sr = PropArt.BodyOf(prefab);
-        if (sr == null) sr = prefab.GetComponent<SpriteRenderer>();
-        return sr != null ? sr.sprite : null;
-    }
+    public Sprite ResolveIcon() => icon;
 }
