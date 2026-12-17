@@ -21,9 +21,6 @@ public class SwingEffectOrienter : MonoBehaviour, ISwingEffectAnchor
              "Bow 1.4 -- times the model's import scale). 0 = never scale to the reach.")]
     public float arcRadius = 0f;
 
-    [Tooltip("Degrees added (clockwise seen from above) to the aim yaw, for arc art that doesn't sweep along +Z.")]
-    public float yawOffset = 0f;
-
     [Tooltip("Height of the effect root above the ground (the arc's own height is in the model).")]
     public float height = 0f;
 
@@ -47,7 +44,7 @@ public class SwingEffectOrienter : MonoBehaviour, ISwingEffectAnchor
         dir = aimDir.sqrMagnitude > 1e-6f ? aimDir.normalized : Vector2.up;
 
         bool mirror = mirrorSweep && mirrorForOffHand;
-        transform.rotation = Ground.FacingRotation(dir) * Quaternion.Euler(0f, mirror ? -yawOffset : yawOffset, 0f);
+        transform.rotation = Ground.FacingRotation(dir);   // arc models sweep along +Z (forward)
 
         float k = arcRadius > 0f && reach > 0f ? Mathf.Clamp(reach / arcRadius, scaleClamp.x, scaleClamp.y) : 1f;
         Vector3 s = baseScale * k;

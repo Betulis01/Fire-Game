@@ -14,13 +14,6 @@ using UnityEngine;
 [RequireComponent(typeof(Hands))]
 public class BackStow : MonoBehaviour
 {
-    [Tooltip("Source of facing. Falls back to a PlayerAnimator on this GameObject.")]
-    [SerializeField] PlayerAnimator playerAnimator;
-
-    [Header("Rotate")]
-    [Tooltip("Extra degrees the whole X turns about the body's forward axis.")]
-    [SerializeField] float rotateEast = 0f;
-
     [Header("3D")]
     [Tooltip("Rig bone the X hangs from.")]
     [SerializeField] string backBone = "chest";
@@ -41,7 +34,6 @@ public class BackStow : MonoBehaviour
         hands = GetComponent<Hands>();
         loadout = GetComponent<Loadout>();
         rig = GetComponent<ModelRig>();
-        if (playerAnimator == null) playerAnimator = GetComponent<PlayerAnimator>();
         socket = new BoneSocket(rig, backBone);
     }
 
@@ -52,10 +44,10 @@ public class BackStow : MonoBehaviour
         Sync(ref offCopy, ref offSource, carrying ? loadout.Drawn(HandSide.Right) : null, "Back_Off");
 
         if (!socket.Valid) return;
-        // same pose as before the models were exported facing +Z (turned 180 around up)
-        Quaternion stow = Quaternion.LookRotation(Vector3.up, Vector3.back);
-        Quaternion tiltMain = Quaternion.AngleAxis(-(crossAngle + rotateEast), Vector3.forward);
-        Quaternion tiltOff = Quaternion.AngleAxis(-(-crossAngle + rotateEast), Vector3.forward);
+        // tool models: grip at the origin, head along +Z. Hang them head-down, blade facing away from the back.
+        Quaternion stow = Quaternion.LookRotation(Vector3.down, Vector3.back);
+        Quaternion tiltMain = Quaternion.AngleAxis(-crossAngle, Vector3.forward);
+        Quaternion tiltOff = Quaternion.AngleAxis(crossAngle, Vector3.forward);
         if (mainCopy != null) socket.Place(mainCopy, backOffset, tiltMain * stow);
         if (offCopy != null) socket.Place(offCopy, backOffset + new Vector3(0f, 0f, 0.01f), tiltOff * stow);
     }

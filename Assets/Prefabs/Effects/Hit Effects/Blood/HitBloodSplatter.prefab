@@ -78,7 +78,6 @@ MonoBehaviour:
   gripL: {fileID: 0}
   lightAnchor: {fileID: 0}
   turnSpeed: 0
-  yawOffset: 180
 --- !u!1001 &8913273208600213030
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -101,7 +100,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fb1dadac4aa5a9644a5d679d6afe3e18, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fb1dadac4aa5a9644a5d679d6afe3e18, type: 3}
       propertyPath: m_LocalRotation.x
@@ -109,7 +108,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fb1dadac4aa5a9644a5d679d6afe3e18, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fb1dadac4aa5a9644a5d679d6afe3e18, type: 3}
       propertyPath: m_LocalRotation.z
@@ -121,7 +120,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fb1dadac4aa5a9644a5d679d6afe3e18, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: -180
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fb1dadac4aa5a9644a5d679d6afe3e18, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z

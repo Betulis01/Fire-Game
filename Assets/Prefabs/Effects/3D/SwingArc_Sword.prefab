@@ -53,7 +53,6 @@ MonoBehaviour:
   gripL: {fileID: 0}
   lightAnchor: {fileID: 0}
   turnSpeed: 0
-  yawOffset: 180
 --- !u!114 &3210124054574360012
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -68,7 +67,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SwingEffectOrienter
   mirrorForOffHand: 1
   arcRadius: 0.575
-  yawOffset: 0
   height: 0
   scaleClamp: {x: 0.4, y: 3}
 --- !u!114 &1653934527418991120
@@ -106,7 +104,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d32b54b0547ba9d42992df8bb0b0ee84, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d32b54b0547ba9d42992df8bb0b0ee84, type: 3}
       propertyPath: m_LocalRotation.x
@@ -114,7 +112,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d32b54b0547ba9d42992df8bb0b0ee84, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d32b54b0547ba9d42992df8bb0b0ee84, type: 3}
       propertyPath: m_LocalRotation.z
@@ -126,7 +124,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d32b54b0547ba9d42992df8bb0b0ee84, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: -180
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d32b54b0547ba9d42992df8bb0b0ee84, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z

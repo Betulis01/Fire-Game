@@ -638,7 +638,6 @@ MonoBehaviour:
   gripL: {fileID: 0}
   lightAnchor: {fileID: 0}
   turnSpeed: 900
-  yawOffset: 180
 --- !u!1 &6612907432158840101
 GameObject:
   m_ObjectHideFlags: 0

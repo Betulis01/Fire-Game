@@ -566,7 +566,6 @@ MonoBehaviour:
   gripL: {fileID: 0}
   lightAnchor: {fileID: 1198694170845146793}
   turnSpeed: 0
-  yawOffset: 180
 --- !u!1001 &7513625008994599420
 PrefabInstance:
   m_ObjectHideFlags: 0

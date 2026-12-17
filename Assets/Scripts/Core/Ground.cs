@@ -42,11 +42,8 @@ public static class Ground
     public static Quaternion GroundAngleToRotation(float angleDeg) => Quaternion.Euler(0f, -angleDeg, 0f);
 
     // ----- rigidbody ----------------------------------------------------------------------------
-    public static Vector2 GroundVelocity(this Rigidbody rb) { var v = rb.linearVelocity; return new Vector2(v.x, v.z); }
-    public static void SetGroundVelocity(this Rigidbody rb, Vector2 g) => rb.linearVelocity = new Vector3(g.x, 0f, g.y);
     public static void MoveGroundPosition(this Rigidbody rb, Vector2 g) => rb.MovePosition(new Vector3(g.x, rb.position.y, g.y));
     public static Vector2 GroundPosition(this Rigidbody rb) => new Vector2(rb.position.x, rb.position.z);
-    public static void AddGroundForce(this Rigidbody rb, Vector2 f, ForceMode mode = ForceMode.Force) => rb.AddForce(new Vector3(f.x, 0f, f.y), mode);
 
     // ----- physics queries (replacements for Physics2D) -------------------------------------------
     static readonly Collider[] _buf = new Collider[128];

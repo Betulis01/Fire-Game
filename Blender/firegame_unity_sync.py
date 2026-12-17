@@ -1,7 +1,7 @@
 bl_info = {
     "name": "Fire Game: Unity Sync",
     "author": "Fire Game 3D",
-    "version": (1, 3, 0),
+    "version": (1, 4, 0),
     "blender": (4, 2, 0),
     "location": "3D Viewport > Sidebar (N) > Fire Game",
     "description": "On every save, exports this .blend as a Unity-ready FBX (+ clip list) into the Unity project",
@@ -25,11 +25,7 @@ Unity project above the .blend (a folder with Assets/ and ProjectSettings/) and 
 the same name under Assets/Models (Wolf.blend -> .../Wolf.fbx). The path it finds is stored in the
 .blend. If nothing matches, saving shows a warning instead of silently not exporting.
 
-"Turn 180" (per .blend): models built facing Blender -Y (the front view) are exported turned 180 deg
-around Z, so their front faces Unity's +Z (transform.forward) with no rotation fix in game code.
-The turn is baked into the mesh / bone data under the top object (Unity reuses a single top object as
-the model root and prefabs override that root's rotation, so a turn stored there would be lost).
-It is undone right after the export: the .blend keeps its own orientation.
+Models face +Y in Blender (Unity's forward, +Z). Hand tools: grip at the origin, handle along +Z.
 
 Objects whose name starts with "_" are not exported (helpers, proxies).
 Loop flag for a NEW clip: Action > "Cyclic Animation" (or the custom property fg_loop).
@@ -39,11 +35,8 @@ import json
 import os
 import time
 
-import math
-
 import bpy
 from bpy.app.handlers import persistent
-from mathutils import Matrix
 from bpy.props import BoolProperty, StringProperty
 
 
@@ -157,52 +150,6 @@ def resolve_path(scene, blend=None):
     return None, note
 
 
-# exact 180 deg turn around Z (no float noise: it only flips the signs of x and y)
-SPIN = Matrix(((-1.0, 0.0, 0.0, 0.0), (0.0, -1.0, 0.0, 0.0), (0.0, 0.0, 1.0, 0.0), (0.0, 0.0, 0.0, 1.0)))
-
-
-def _turn(objs):
-    """Turn the export 180 deg around Z. Returns what _unturn needs to put everything back."""
-    roots = [o for o in objs if o.parent is None or o.parent not in objs]
-    undo = {'data': [], 'basis': []}
-    if len(roots) == 1:
-        # Single top object: Unity makes it the model root, so turn its DATA, not its transform.
-        # The data is swapped for a turned copy (the original is never modified, so no rounding drift).
-        root = roots[0]
-        if root.type in {'MESH', 'ARMATURE'}:
-            original = root.data
-            name = original.name
-            copy = original.copy()
-            original.name = name + "__fg_original"
-            copy.name = name
-            copy.transform(SPIN)
-            root.data = copy
-            undo['data'].append((root, original, copy, name))
-        rw = root.matrix_world
-        spin_w = rw @ SPIN @ rw.inverted()
-        for ch in root.children:
-            if ch not in objs or ch.parent_type == 'BONE':
-                continue                      # bone-parented objects follow the (turned) bones
-            undo['basis'].append((ch, ch.matrix_basis.copy()))
-            ch.matrix_world = spin_w @ ch.matrix_world
-    else:
-        # Several top objects: Unity adds its own root above them, so turning their transforms is kept.
-        for r in roots:
-            undo['basis'].append((r, r.matrix_basis.copy()))
-            r.matrix_world = SPIN @ r.matrix_world
-    return undo
-
-
-def _unturn(undo):
-    for obj, original, copy, name in undo['data']:
-        obj.data = original
-        coll = bpy.data.armatures if obj.type == 'ARMATURE' else bpy.data.meshes
-        coll.remove(copy)
-        original.name = name
-    for o, basis in undo['basis']:
-        o.matrix_basis = basis
-
-
 def export_to_unity(context):
     scene = context.scene
     path, note = resolve_path(scene)
@@ -220,7 +167,6 @@ def export_to_unity(context):
         return False, "Nothing to export"
 
     view_layer = context.view_layer
-    turned = None   # undo info for "Turn 180"
     prev_sel = [o for o in scene.objects if o.select_get()]
     prev_active = view_layer.objects.active
     prev_mode = context.mode
@@ -237,9 +183,6 @@ def export_to_unity(context):
                 o.hide_set(False)
                 unhidden.append(o)
                 o.select_set(True)
-        if scene.fg_unity_turn180:
-            turned = _turn(objs)
-            view_layer.update()
         actions = [a for a in bpy.data.actions if a.use_fake_user or a.users]
         has_anim = any(o.type == 'ARMATURE' for o in objs) and bool(actions)
         bpy.ops.export_scene.fbx(
@@ -270,9 +213,6 @@ def export_to_unity(context):
     except Exception as e:  # never break saving
         return False, "Export failed: %s" % e
     finally:
-        if turned:
-            _unturn(turned)
-            view_layer.update()
         for o in scene.objects:
             o.select_set(o in prev_sel)
         for o in unhidden:
@@ -377,7 +317,6 @@ class FG_PT_unity_sync(bpy.types.Panel):
             col.label(text="Unity folder not found", icon='ERROR')
         col.operator(FG_OT_find_fbx.bl_idname, icon='VIEWZOOM')
         col.prop(sc, "fg_unity_auto", text="Export on save (Ctrl+S)")
-        col.prop(sc, "fg_unity_turn180", text="Turn 180° (front faces Unity +Z)")
         col.operator(FG_OT_export_unity.bl_idname, icon='EXPORT')
         msg = _status.get(sc.name)
         if msg:
@@ -398,10 +337,6 @@ def register():
     bpy.types.Scene.fg_unity_auto = BoolProperty(
         name="Export on save", default=True,
         description="Export the FBX to Unity every time this .blend is saved")
-    bpy.types.Scene.fg_unity_turn180 = BoolProperty(
-        name="Turn 180", default=False,
-        description="Export turned 180 degrees around Z, for models whose front faces Blender -Y "
-                    "(the front view), so they face Unity's +Z / transform.forward")
     for c in classes:
         bpy.utils.register_class(c)
     if _on_save_pre not in bpy.app.handlers.save_pre:
@@ -418,7 +353,6 @@ def unregister():
         bpy.utils.unregister_class(c)
     del bpy.types.Scene.fg_unity_fbx
     del bpy.types.Scene.fg_unity_auto
-    del bpy.types.Scene.fg_unity_turn180
 
 
 if __name__ == "__main__":

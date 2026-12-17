@@ -816,8 +816,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c65271be48c143eb9a619ce7e1561cdd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BackStow
-  playerAnimator: {fileID: 0}
-  rotateEast: 0
   backBone: chest
   backOffset: {x: 0, y: 0, z: 0.09}
   crossAngle: 35
@@ -973,7 +971,6 @@ MonoBehaviour:
   gripL: {fileID: 1708008975376636558}
   lightAnchor: {fileID: 0}
   turnSpeed: 900
-  yawOffset: 180
 --- !u!1 &5500000000000000020
 GameObject:
   m_ObjectHideFlags: 0

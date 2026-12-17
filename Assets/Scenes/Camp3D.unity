@@ -73744,10 +73744,6 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7600000000000000013, guid: 3f6af4e64471e35448fce45ecdb192b4, type: 3}
-      propertyPath: rotateEast
-      value: -5
-      objectReference: {fileID: 0}
-    - target: {fileID: 7600000000000000013, guid: 3f6af4e64471e35448fce45ecdb192b4, type: 3}
       propertyPath: rotateWest
       value: 5
       objectReference: {fileID: 0}
