@@ -124,7 +124,7 @@ namespace FireGame3D.EditorTools
             var existing = new Dictionary<string, ModelImporterClipAnimation>(StringComparer.OrdinalIgnoreCase);
             if (!resetFromJson && mi.clipAnimations != null)
                 foreach (ModelImporterClipAnimation c in mi.clipAnimations)
-                    if (!string.IsNullOrEmpty(c.name) && !existing.ContainsKey(c.name)) existing[c.name] = c;
+                    if (!string.IsNullOrEmpty(c.name) && !existing.ContainsKey(CleanTakeName(c.name))) existing[CleanTakeName(c.name)] = c;   // "Rig|clip" counts as "clip"
 
             var clips = new List<ModelImporterClipAnimation>();
             var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
