@@ -31,7 +31,7 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: attack_hack_l
+      name: Player_Rig|attack_hack_l
       takeName: Player_Rig|attack_hack_l
       internalID: -3512076622073572900
       firstFrame: 0
@@ -55,21 +55,21 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events:
-      - time: 0.5
+      - time: 0.11412335
         functionName: OnAttackChargeReady
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.5294
+      - time: 0.18774857
         functionName: OnAttackSwing
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.7647
+      - time: 0.3833141
         functionName: OnAttackHit
         data: 
         objectReferenceParameter: {instanceID: 0}
@@ -105,21 +105,21 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events:
-      - time: 0.5
+      - time: 0.33115575
         functionName: OnAttackChargeReady
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.5294
+      - time: 0.36993605
         functionName: OnAttackSwing
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.7647
+      - time: 0.80892116
         functionName: OnAttackHit
         data: 
         objectReferenceParameter: {instanceID: 0}
@@ -155,21 +155,21 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events:
-      - time: 0.4706
+      - time: 0.32319626
         functionName: OnAttackChargeReady
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.5
+      - time: 0.36733666
         functionName: OnAttackSwing
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.7647
+      - time: 0.82634157
         functionName: OnAttackHit
         data: 
         objectReferenceParameter: {instanceID: 0}
@@ -205,21 +205,21 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events:
-      - time: 0.4706
+      - time: 0.31649616
         functionName: OnAttackChargeReady
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.5
+      - time: 0.36197653
         functionName: OnAttackSwing
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.7647
+      - time: 0.78212047
         functionName: OnAttackHit
         data: 
         objectReferenceParameter: {instanceID: 0}
