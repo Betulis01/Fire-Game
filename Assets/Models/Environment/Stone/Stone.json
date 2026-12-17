@@ -46,5 +46,6 @@
    ]
   }
  },
- "notes": "Bones root/body, body pivots at ground centre. Snow rim bound to root. Hit particles -> Unity VFX."
+ "notes": "Bones root/body, body pivots at ground centre. Snow rim bound to root. Hit particles -> Unity VFX.",
+ "synced_from_blender": "2026-12-17 22:53:42"
 }

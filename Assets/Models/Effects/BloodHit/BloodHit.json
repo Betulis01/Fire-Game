@@ -7,7 +7,7 @@
   {
    "name": "play",
    "loop": false,
-   "frames": 15,
+   "frames": 16,
    "source": "Effects_Combat_Hit_BloodHitEffect (5x100ms) + Effects_Blood_Hit_Blood_Splatter(_2,_3)"
   }
  ],
@@ -38,5 +38,6 @@
    ]
   }
  },
- "notes": "Blood burst at the impact point (origin = impact point, spawn ~1 m up on the victim). 13 dark droplet bones fly out on gravity arcs (+Y / up bias = away from a hitter standing at -Y; rotate the instance to face the hit direction) and shrink away by the last frame; 6 bright emissive flecks pop and vanish by f9. Pair with a BloodDecal_Ground_* on the ground under the victim. Play once and destroy."
+ "notes": "Blood burst at the impact point (origin = impact point, spawn ~1 m up on the victim). 13 dark droplet bones fly out on gravity arcs (+Y / up bias = away from a hitter standing at -Y; rotate the instance to face the hit direction) and shrink away by the last frame; 6 bright emissive flecks pop and vanish by f9. Pair with a BloodDecal_Ground_* on the ground under the victim. Play once and destroy.",
+ "synced_from_blender": "2026-12-17 22:53:41"
 }

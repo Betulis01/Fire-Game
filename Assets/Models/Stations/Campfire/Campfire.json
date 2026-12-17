@@ -12,13 +12,6 @@
    "duration_ms": 400
   },
   {
-   "name": "small",
-   "loop": true,
-   "source": "small",
-   "frames": 13,
-   "duration_ms": 400
-  },
-  {
    "name": "medium",
    "loop": true,
    "source": "medium",
@@ -29,6 +22,13 @@
    "name": "roaring",
    "loop": true,
    "source": "roaring",
+   "frames": 13,
+   "duration_ms": 400
+  },
+  {
+   "name": "small",
+   "loop": true,
+   "source": "small",
    "frames": 13,
    "duration_ms": 400
   }
@@ -87,5 +87,6 @@
    ]
   }
  },
- "notes": "Fire flicker loops (12 frames @30fps, keyed every frame 1..13, frame 13 == frame 1). Flame tongues are separate bones (flame_core, flame_1..4, flame_back) scaled/rotated per level; sparks spark_1..3 rise and shrink to scale 0.001 when unused. Bone light_anchor (non-deforming) at flame centre, 0.3 m above ground: parent the Unity point light to it. Fire materials are emissive (base colour == emission colour)."
+ "notes": "Fire flicker loops (12 frames @30fps, keyed every frame 1..13, frame 13 == frame 1). Flame tongues are separate bones (flame_core, flame_1..4, flame_back) scaled/rotated per level; sparks spark_1..3 rise and shrink to scale 0.001 when unused. Bone light_anchor (non-deforming) at flame centre, 0.3 m above ground: parent the Unity point light to it. Fire materials are emissive (base colour == emission colour).",
+ "synced_from_blender": "2026-12-17 22:53:42"
 }

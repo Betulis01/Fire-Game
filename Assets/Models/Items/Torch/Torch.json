@@ -46,5 +46,6 @@
    ]
   }
  },
- "notes": "Hand item. Origin = grip (on the lower olive bands); handle along +Z; flame on top. 0.6 m handle+head. Flame is emissive (no light baked): add a Unity point light as child of bone \"light_anchor\" (it jitters a few mm in burn for shadow flicker). Cloth-wrapped head. | bbox min (-0.054, -0.037, -0.12) max (0.054, 0.064, 0.73)"
+ "notes": "Hand item. Origin = grip (on the lower olive bands); handle along +Z; flame on top. 0.6 m handle+head. Flame is emissive (no light baked): add a Unity point light as child of bone \"light_anchor\" (it jitters a few mm in burn for shadow flicker). Cloth-wrapped head. | bbox min (-0.054, -0.037, -0.12) max (0.054, 0.064, 0.73)",
+ "synced_from_blender": "2026-12-17 22:53:42"
 }

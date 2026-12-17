@@ -24,8 +24,8 @@ public class BackStow : MonoBehaviour
     [Header("3D")]
     [Tooltip("Rig bone the X hangs from.")]
     [SerializeField] string backBone = "chest";
-    [Tooltip("Crossing point relative to the bone, model space in world units (z forward: negative = behind).")]
-    [SerializeField] Vector3 backOffset = new(0f, 0f, -0.09f);
+    [Tooltip("Crossing point relative to the bone, model space in world units (z forward).")]
+    [SerializeField] Vector3 backOffset = new(0f, 0f, 0.09f);
     [Tooltip("Degrees each diagonal leans from vertical.")]
     [SerializeField] float crossAngle = 35f;
 
@@ -52,12 +52,12 @@ public class BackStow : MonoBehaviour
         Sync(ref offCopy, ref offSource, carrying ? loadout.Drawn(HandSide.Right) : null, "Back_Off");
 
         if (!socket.Valid) return;
-        // item +Z (its head) points down, its edge (-Y) faces away from the back
-        Quaternion headDown = Quaternion.LookRotation(Vector3.down, Vector3.forward);
-        Quaternion tiltMain = Quaternion.AngleAxis(crossAngle + rotateEast, Vector3.forward);
-        Quaternion tiltOff = Quaternion.AngleAxis(-crossAngle + rotateEast, Vector3.forward);
-        if (mainCopy != null) socket.Place(mainCopy, backOffset, tiltMain * headDown);
-        if (offCopy != null) socket.Place(offCopy, backOffset + new Vector3(0f, 0f, -0.01f), tiltOff * headDown);
+        // same pose as before the models were exported facing +Z (turned 180 around up)
+        Quaternion stow = Quaternion.LookRotation(Vector3.up, Vector3.back);
+        Quaternion tiltMain = Quaternion.AngleAxis(-(crossAngle + rotateEast), Vector3.forward);
+        Quaternion tiltOff = Quaternion.AngleAxis(-(-crossAngle + rotateEast), Vector3.forward);
+        if (mainCopy != null) socket.Place(mainCopy, backOffset, tiltMain * stow);
+        if (offCopy != null) socket.Place(offCopy, backOffset + new Vector3(0f, 0f, 0.01f), tiltOff * stow);
     }
 
     // Keep `copy` a visual clone of `item`; null hides it.

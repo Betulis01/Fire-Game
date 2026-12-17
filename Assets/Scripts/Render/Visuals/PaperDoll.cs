@@ -25,8 +25,8 @@ public class PaperDoll : MonoBehaviour
         Vector3.zero,
         Vector3.zero,
         Vector3.zero,
-        new(0f, 0.02f, 0.06f),
-        new(0.08f, 0.02f, -0.07f), // bag: on the belt, back right
+        new(0f, 0.02f, -0.06f),
+        new(-0.08f, 0.02f, 0.07f), // bag: on the belt
     };
 
     [Tooltip("Model-space rotation (euler) of each slot's model. Item models face -Y in " +

@@ -121,5 +121,5 @@
   }
  },
  "notes": "Stylised low-poly teal skeleton, big chibi skull with emissive eyes (white glow; red \"rage\" eyes slide out of the skull via bone eyes_rage during attack). Rigid-bound pieces, no stretching. Extra bones: jaw, eyes_rage, mound (snow-mound mesh Skeleton_Mound, scaled ~0 + sunk in every clip except spawn). Fists attack: grip.L/R at fist centres. spawn: hips start 1.66 m below ground and climb out of the mound. die: pieces burst, then drop into a pile of bones on the ground (no mound).",
- "synced_from_blender": "2026-12-16 21:15:01"
+ "synced_from_blender": "2026-12-17 22:53:40"
 }

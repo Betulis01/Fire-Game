@@ -612,8 +612,8 @@ MonoBehaviour:
   - {x: 0, y: 0, z: 0}
   - {x: 0, y: 0, z: 0}
   - {x: 0, y: 0, z: 0}
-  - {x: 0, y: 0.02, z: 0.06}
-  - {x: 0.08, y: 0.02, z: -0.07}
+  - {x: 0, y: 0.02, z: -0.06}
+  - {x: -0.08, y: 0.02, z: 0.07}
   slotRotations:
   - {x: 0, y: 0, z: 0}
   - {x: 0, y: 0, z: 0}
@@ -819,7 +819,7 @@ MonoBehaviour:
   playerAnimator: {fileID: 0}
   rotateEast: 0
   backBone: chest
-  backOffset: {x: 0, y: 0, z: -0.09}
+  backOffset: {x: 0, y: 0, z: 0.09}
   crossAngle: 35
 --- !u!114 &1996565598004143774
 MonoBehaviour:
@@ -1170,7 +1170,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f9bee8a852bc0204883b249bb7c0287a, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.00000004371139
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f9bee8a852bc0204883b249bb7c0287a, type: 3}
       propertyPath: m_LocalRotation.x
@@ -1178,7 +1178,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f9bee8a852bc0204883b249bb7c0287a, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f9bee8a852bc0204883b249bb7c0287a, type: 3}
       propertyPath: m_LocalRotation.z

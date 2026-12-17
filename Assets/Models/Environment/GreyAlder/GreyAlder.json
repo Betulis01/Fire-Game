@@ -5,17 +5,17 @@
  "fbx": "GreyAlder.fbx",
  "clips": [
   {
-   "name": "sway",
-   "loop": true,
-   "frames": 90,
-   "source": "none (added for consistency with ScotsPine)"
-  },
-  {
    "name": "hit",
    "loop": false,
    "frames": 18,
    "source": "hit (frames 1-6, 6x100ms)",
    "contact_frame": 1
+  },
+  {
+   "name": "sway",
+   "loop": true,
+   "frames": 90,
+   "source": "none (added for consistency with ScotsPine)"
   }
  ],
  "fbx_verify": {
@@ -58,5 +58,6 @@
    ]
   }
  },
- "notes": "Pivot at trunk base. Bones root/trunk/crown weighted by height. Base snow bound to root."
+ "notes": "Pivot at trunk base. Bones root/trunk/crown weighted by height. Base snow bound to root.",
+ "synced_from_blender": "2026-12-17 22:53:41"
 }

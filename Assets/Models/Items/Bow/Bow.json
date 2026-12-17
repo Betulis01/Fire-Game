@@ -53,5 +53,6 @@
    ]
   }
  },
- "notes": "Hand item, held in the LEFT hand normally: origin = grip (centre of the blue wrap); limbs along +/-Z; shooting direction -Y, string on the +Y (archer) side. Bone \"string\" = nocking point: parent the Arrow (nock end) to it while drawing. 1.2 m tall. | bbox min (-0.022, -0.023, -0.614) max (0.022, 0.138, 0.614)"
+ "notes": "Hand item, held in the LEFT hand normally: origin = grip (centre of the blue wrap); limbs along +/-Z; shooting direction -Y, string on the +Y (archer) side. Bone \"string\" = nocking point: parent the Arrow (nock end) to it while drawing. 1.2 m tall. | bbox min (-0.022, -0.023, -0.614) max (0.022, 0.138, 0.614)",
+ "synced_from_blender": "2026-12-17 22:53:42"
 }

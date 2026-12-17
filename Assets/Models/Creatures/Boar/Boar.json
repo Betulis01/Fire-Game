@@ -5,6 +5,14 @@
  "fbx": "Boar.fbx",
  "clips": [
   {
+   "name": "death",
+   "loop": false,
+   "source": "se_death/ne_death",
+   "frames": 10,
+   "contact_frame": 8,
+   "note": "staggers f4, topples f7, lies on its right side from f8 (held to f10)"
+  },
+  {
    "name": "idle",
    "loop": true,
    "source": "se_idle/ne_idle",
@@ -28,14 +36,6 @@
      "time": 0.5
     }
    ]
-  },
-  {
-   "name": "death",
-   "loop": false,
-   "source": "se_death/ne_death",
-   "frames": 10,
-   "contact_frame": 8,
-   "note": "staggers f4, topples f7, lies on its right side from f8 (held to f10)"
   }
  ],
  "fbx_verify": {
@@ -77,5 +77,6 @@
    ]
   }
  },
- "notes": "Single skinned mesh (smooth procedural weights on body/neck/legs/ridge, rigid snout/tusks/hooves). Bones: STYLE quadruped set + ear.L/R, tail_1-2. Legs solved with 2-bone IK to planted hooves for idle/run (in place, root static)."
+ "notes": "Single skinned mesh (smooth procedural weights on body/neck/legs/ridge, rigid snout/tusks/hooves). Bones: STYLE quadruped set + ear.L/R, tail_1-2. Legs solved with 2-bone IK to planted hooves for idle/run (in place, root static).",
+ "synced_from_blender": "2026-12-17 22:53:40"
 }

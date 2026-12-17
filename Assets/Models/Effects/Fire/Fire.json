@@ -7,26 +7,26 @@
   {
    "name": "ember",
    "loop": true,
-   "frames": 12,
+   "frames": 13,
    "source": "Effects_Fire_Fires tag ember (frames 0-3)"
+  },
+  {
+   "name": "fire",
+   "loop": true,
+   "frames": 13,
+   "source": "Effects_Fire_Fire tag fire (frames 0-3)"
   },
   {
    "name": "medium",
    "loop": true,
-   "frames": 12,
+   "frames": 13,
    "source": "Effects_Fire_Fires tag medium (frames 4-7)"
   },
   {
    "name": "roaring",
    "loop": true,
-   "frames": 12,
+   "frames": 13,
    "source": "Effects_Fire_Fires tag roaring (frames 8-11)"
-  },
-  {
-   "name": "fire",
-   "loop": true,
-   "frames": 12,
-   "source": "Effects_Fire_Fire tag fire (frames 0-3)"
   }
  ],
  "fbx_verify": {
@@ -69,5 +69,6 @@
    ]
   }
  },
- "notes": "Free-standing fire: 5 emissive flame tongues (bones flame_main/l/r/f/b, pivots at their bases) + 3 rising spark bones. Clips: ember = tiny single flame (~0.2 m), medium (~0.45 m), roaring (full, ~0.65 m, all tongues), fire = Effects_Fire_Fire (~0.6 m). All 12-frame seamless loops (frame 13 = frame 1). Origin = flame base on the ground. Emissive; add a flickering orange point light in Unity and disable shadow casting on the mesh. Blend between clips to grow / die down."
+ "notes": "Free-standing fire: 5 emissive flame tongues (bones flame_main/l/r/f/b, pivots at their bases) + 3 rising spark bones. Clips: ember = tiny single flame (~0.2 m), medium (~0.45 m), roaring (full, ~0.65 m, all tongues), fire = Effects_Fire_Fire (~0.6 m). All 12-frame seamless loops (frame 13 = frame 1). Origin = flame base on the ground. Emissive; add a flickering orange point light in Unity and disable shadow casting on the mesh. Blend between clips to grow / die down.",
+ "synced_from_blender": "2026-12-17 22:53:41"
 }

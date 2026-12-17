@@ -7,7 +7,7 @@
   {
    "name": "play",
    "loop": false,
-   "frames": 15,
+   "frames": 16,
    "source": "Effects_Combat_Swing_BowSwingEffect (all 5 frames, 500 ms)",
    "contact_frame": 4
   }
@@ -37,5 +37,6 @@
    ]
   }
  },
- "notes": "Swing trail ribbon, 11 column bones (seg_00..), root at character origin (ground), arc radius 1.4 m at ~1.15 m height in front (-Y). Grow = hidden columns sit collapsed (scale 0) on the moving tip and open up in sweep order, fade = columns collapse to scale 0 (ribbon thins/shortens). Core material emissive white. Spawn at the character origin with the character rotation; play once, destroy after the clip."
+ "notes": "Swing trail ribbon, 11 column bones (seg_00..), root at character origin (ground), arc radius 1.4 m at ~1.15 m height in front (-Y). Grow = hidden columns sit collapsed (scale 0) on the moving tip and open up in sweep order, fade = columns collapse to scale 0 (ribbon thins/shortens). Core material emissive white. Spawn at the character origin with the character rotation; play once, destroy after the clip.",
+ "synced_from_blender": "2026-12-17 22:53:41"
 }

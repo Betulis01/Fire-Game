@@ -5,28 +5,19 @@
  "fbx": "Deer.fbx",
  "clips": [
   {
+   "name": "death",
+   "loop": false,
+   "source": "se_death/ne_death",
+   "frames": 13,
+   "contact_frame": 10,
+   "note": "buckles at f4, kneels f7, lies on its right side from f10 (held to f13)"
+  },
+  {
    "name": "idle",
    "loop": true,
    "source": "se_idle/ne_idle",
    "frames": 73,
    "beats": "f1-7 stand, f10-28 turn head to camera + ear flick (f19), f31-37 raise head & sniff, f46-52 ear + tail flick, f64-70 graze (nose to ground, chew f67) then rise"
-  },
-  {
-   "name": "walk",
-   "loop": true,
-   "source": "se_walk/ne_walk",
-   "frames": 34,
-   "contact_frame": 1,
-   "events": [
-    {
-     "function": "OnFootstep",
-     "time": 0.0909
-    },
-    {
-     "function": "OnFootstep",
-     "time": 0.5455
-    }
-   ]
   },
   {
    "name": "run",
@@ -47,12 +38,21 @@
    ]
   },
   {
-   "name": "death",
-   "loop": false,
-   "source": "se_death/ne_death",
-   "frames": 13,
-   "contact_frame": 10,
-   "note": "buckles at f4, kneels f7, lies on its right side from f10 (held to f13)"
+   "name": "walk",
+   "loop": true,
+   "source": "se_walk/ne_walk",
+   "frames": 34,
+   "contact_frame": 1,
+   "events": [
+    {
+     "function": "OnFootstep",
+     "time": 0.0909
+    },
+    {
+     "function": "OnFootstep",
+     "time": 0.5455
+    }
+   ]
   }
  ],
  "fbx_verify": {
@@ -97,5 +97,6 @@
    ]
   }
  },
- "notes": "Single skinned mesh (smooth procedural weights on body/neck/legs, rigid head/antlers/hooves). Bones: STYLE quadruped set + ear.L/R, tail_1-2. Legs solved with 2-bone IK to planted hooves for idle/walk/run (in place, root static)."
+ "notes": "Single skinned mesh (smooth procedural weights on body/neck/legs, rigid head/antlers/hooves). Bones: STYLE quadruped set + ear.L/R, tail_1-2. Legs solved with 2-bone IK to planted hooves for idle/walk/run (in place, root static).",
+ "synced_from_blender": "2026-12-17 22:53:41"
 }

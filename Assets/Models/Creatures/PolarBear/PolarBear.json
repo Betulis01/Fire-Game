@@ -5,20 +5,6 @@
  "fbx": "PolarBear.fbx",
  "clips": [
   {
-   "name": "idle",
-   "loop": true,
-   "source": "e_idle/s_idle/n_idle",
-   "frames": 25,
-   "note": "sprite idle is 2 frames (0.2 s); 3D loop = 4 sprite cycles (0.8 s) of one slow breath"
-  },
-  {
-   "name": "walk",
-   "loop": true,
-   "source": "e_walk/s_walk/n_walk",
-   "contact_frame": 1,
-   "frames": 16
-  },
-  {
    "name": "attack",
    "loop": false,
    "source": "new (no sprite)",
@@ -43,6 +29,20 @@
    "contact_frame": 25,
    "frames": 36,
    "note": "recoil f5, front legs buckle f15, hits the ground on its right side f25, settled f29-36"
+  },
+  {
+   "name": "idle",
+   "loop": true,
+   "source": "e_idle/s_idle/n_idle",
+   "frames": 25,
+   "note": "sprite idle is 2 frames (0.2 s); 3D loop = 4 sprite cycles (0.8 s) of one slow breath"
+  },
+  {
+   "name": "walk",
+   "loop": true,
+   "source": "e_walk/s_walk/n_walk",
+   "contact_frame": 1,
+   "frames": 16
   }
  ],
  "fbx_verify": {
@@ -87,5 +87,6 @@
    ]
   }
  },
- "notes": "PolarBear faces -Y; 1.5 m at the shoulder hump, 2.6 m nose to tail. One skinned mesh: torso/neck/tail blended along the spine, legs/head/jaw rigid segments with joint balls. Built on predator_quadruped.py (same toolkit as Wolf); legs 2-bone IK baked to FK, every frame keyed. Sprite has only idle/walk (4-way); attack and death are new. attack: both fore paws slam down on frame 17. death ends lying on its right side (legs toward +X)."
+ "notes": "PolarBear faces -Y; 1.5 m at the shoulder hump, 2.6 m nose to tail. One skinned mesh: torso/neck/tail blended along the spine, legs/head/jaw rigid segments with joint balls. Built on predator_quadruped.py (same toolkit as Wolf); legs 2-bone IK baked to FK, every frame keyed. Sprite has only idle/walk (4-way); attack and death are new. attack: both fore paws slam down on frame 17. death ends lying on its right side (legs toward +X).",
+ "synced_from_blender": "2026-12-17 22:53:41"
 }

@@ -1,0 +1,6 @@
+﻿<Solution>
+  <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="FireGame3D.Convert3D.Editor.csproj" />
+  <Project Path="Unity.InputSystem.RebindingUI.csproj" />
+</Solution>

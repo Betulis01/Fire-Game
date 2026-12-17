@@ -5,17 +5,17 @@
  "fbx": "LogPine.fbx",
  "clips": [
   {
-   "name": "hit",
-   "loop": false,
-   "frames": 12,
-   "source": "hit (frames 1-4, 4x100ms)",
-   "contact_frame": 1
-  },
-  {
    "name": "collide",
    "loop": false,
    "frames": 3,
    "source": "collide (frame 5, 1x100ms)",
+   "contact_frame": 1
+  },
+  {
+   "name": "hit",
+   "loop": false,
+   "frames": 12,
+   "source": "hit (frames 1-4, 4x100ms)",
    "contact_frame": 1
   }
  ],
@@ -57,5 +57,6 @@
    ]
   }
  },
- "notes": "Log lies along X, origin centre bottom. Bones root/body; snow rim bound to root. collide is only 3 frames (sprite tag = one 100 ms frame): a quick nudge out and back."
+ "notes": "Log lies along X, origin centre bottom. Bones root/body; snow rim bound to root. collide is only 3 frames (sprite tag = one 100 ms frame): a quick nudge out and back.",
+ "synced_from_blender": "2026-12-17 22:53:41"
 }

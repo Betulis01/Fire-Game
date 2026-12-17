@@ -5,28 +5,6 @@
  "fbx": "Wolf.fbx",
  "clips": [
   {
-   "name": "idle",
-   "loop": true,
-   "source": "se_idle/ne_idle",
-   "frames": 13
-  },
-  {
-   "name": "run",
-   "loop": true,
-   "source": "se_run/ne_run",
-   "frames": 25,
-   "events": [
-    {
-     "function": "OnFootstep",
-     "time": 0.25
-    },
-    {
-     "function": "OnFootstep",
-     "time": 0.75
-    }
-   ]
-  },
-  {
    "name": "bite",
    "loop": false,
    "source": "se_bite/ne_bite",
@@ -48,6 +26,28 @@
    "loop": false,
    "source": "se_death/ne_death",
    "frames": 28
+  },
+  {
+   "name": "idle",
+   "loop": true,
+   "source": "se_idle/ne_idle",
+   "frames": 13
+  },
+  {
+   "name": "run",
+   "loop": true,
+   "source": "se_run/ne_run",
+   "frames": 25,
+   "events": [
+    {
+     "function": "OnFootstep",
+     "time": 0.25
+    },
+    {
+     "function": "OnFootstep",
+     "time": 0.75
+    }
+   ]
   }
  ],
  "fbx_verify": {
@@ -91,5 +91,6 @@
    ]
   }
  },
- "notes": "Wolf faces -Y; 0.86 m at withers, 1.6 m nose to tail tip (1.33 m nose to rump). One skinned mesh: torso/neck/tail smooth-blended along the spine, legs/head/jaw rigid segments with joint balls. Legs animated with a 2-bone IK solver (baked to FK, every frame keyed). run = rotary gallop (BL,BR,FR,FL) with gathered + extended suspension. bite contact (jaws snap shut) on frame 12. death ends lying on its right side (legs toward +X)."
+ "notes": "Wolf faces -Y; 0.86 m at withers, 1.6 m nose to tail tip (1.33 m nose to rump). One skinned mesh: torso/neck/tail smooth-blended along the spine, legs/head/jaw rigid segments with joint balls. Legs animated with a 2-bone IK solver (baked to FK, every frame keyed). run = rotary gallop (BL,BR,FR,FL) with gathered + extended suspension. bite contact (jaws snap shut) on frame 12. death ends lying on its right side (legs toward +X).",
+ "synced_from_blender": "2026-12-17 22:53:41"
 }

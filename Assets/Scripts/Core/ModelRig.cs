@@ -19,8 +19,6 @@ public class ModelRig : MonoBehaviour
     public Transform lightAnchor;
     [Tooltip("Degrees per second the model turns toward the facing direction (0 = snap).")]
     public float turnSpeed = 900f;
-    [Tooltip("Yaw added on top of the facing direction. The imported models look along -Z, so 180 makes them face where they move.")]
-    public float yawOffset = 180f;
 
     public Renderer[] Renderers { get; private set; }
     public Vector2 Facing { get; private set; } = Vector2.down; // ground dir; 2D "south" = toward camera = -Z
@@ -47,7 +45,7 @@ public class ModelRig : MonoBehaviour
     {
         if (dir.sqrMagnitude < 1e-6f) return;
         Facing = dir.normalized;
-        _target = Ground.FacingRotation(Facing) * Quaternion.Euler(0f, yawOffset, 0f);
+        _target = Ground.FacingRotation(Facing);   // models are exported facing +Z (forward)
         if ((instant || turnSpeed <= 0f) && model != null) model.rotation = _target;
     }
 

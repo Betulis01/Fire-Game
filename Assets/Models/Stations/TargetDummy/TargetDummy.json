@@ -45,5 +45,6 @@
    ]
   }
  },
- "notes": "Training dummy, faces -Y, origin at ground centre, ~1.57 m tall. Stand (bone root) stays planted; bone post springs from the collar, body and head lag. Colours from the green placeholder sprite."
+ "notes": "Training dummy, faces -Y, origin at ground centre, ~1.57 m tall. Stand (bone root) stays planted; bone post springs from the collar, body and head lag. Colours from the green placeholder sprite.",
+ "synced_from_blender": "2026-12-17 22:53:42"
 }
