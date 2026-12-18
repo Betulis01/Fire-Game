@@ -1,14 +1,19 @@
 using UnityEngine;
 using UnityEngine.Serialization;
 
-// A fire's 3D point light, driven by its Fuel: intensity and range follow the fuel
-// level (never below minLevel while lit, dark only when out), flicker on Perlin noise,
-// and pop briefly whenever fuel is added. The light sits at the model's light anchor
-// (ModelRig.lightAnchor, bone "light_anchor"); with no Light assigned or found under
-// this object, one is created there (point, soft shadows, warm orange).
+// A fire's 3D point light, driven by its Fuel: the radius of its pool of light follows
+// the fuel level (never below minLevel while lit, dark only when out), flickers on
+// Perlin noise, and pops briefly whenever fuel is added. The light sits at the model's
+// light anchor (ModelRig.lightAnchor, bone "light_anchor"); with no Light assigned or
+// found under this object, one is created there (point, soft shadows, warm orange).
 //
-// maxOuterRadius is the light's range, maxLightIntensity its intensity (times
-// intensityMultiplier).
+// Like the old 2D lights, the fire reads as a circle of light of a given radius:
+// maxOuterRadius is that radius in metres at full fuel. A real point light fades with
+// the square of distance, so the intensity is scaled with the radius (radius
+// compensation): the ground at half the radius always gets the same brightness
+// (maxLightIntensity x intensityMultiplier x halfRadiusBrightness), however big the
+// fire. The light is also lifted above its anchor by a share of the radius, which
+// flattens the pool so its centre doesn't burn out.
 public class FireLight : MonoBehaviour
 {
     [Tooltip("Light to drive (3D point light). Empty: one under this object, else one is created at the light anchor.")]
@@ -16,7 +21,7 @@ public class FireLight : MonoBehaviour
     Fuel fuel;
 
     public float maxLightIntensity = 1f;   // brightness at full fuel
-    public float maxOuterRadius = 5f;       // range at full fuel
+    public float maxOuterRadius = 5f;       // radius (metres) of the pool of light at full fuel
     public float flickerAmount = 0.09f;
     public float flickerSpeed = 8f;
     [Range(0f, 1f)]
@@ -41,6 +46,12 @@ public class FireLight : MonoBehaviour
     public LightShadows shadows = LightShadows.Soft;
     [Tooltip("Small position jitter (world units) of the light, on the same noise as the flicker.")]
     public float positionJitter = 0.02f;
+
+    [Header("Radius")]
+    [Tooltip("Brightness of the ground at half the radius, per unit of intensity (maxLightIntensity x intensityMultiplier). Raise it for brighter pools.")]
+    public float halfRadiusBrightness = 0.3f;
+    [Tooltip("How high above its anchor the light sits, as a share of the current radius (straight up in the world). 0 = on the anchor (hot centre); ~0.2 = an even pool.")]
+    [Range(0f, 0.5f)] public float liftByRadius = 0.2f;
 
     float boostTimer;
     Vector3 restLocalPos;
@@ -99,16 +110,36 @@ public class FireLight : MonoBehaviour
         // remap fuel so a lit fire never dips below the floor; 0 only when it's out
         float level = fuel.fuelLevel > 0f ? Mathf.Lerp(minLevel, 1f, fuel.fuelLevel) : 0f;
 
-        float intensity = (level * maxLightIntensity * flicker + boost * boostIntensity) * intensityMultiplier;
         float range = level * maxOuterRadius * flicker + boost * boostRange;
+        float lift = range * liftByRadius;
+        float brightness = (level * maxLightIntensity * flicker + boost * boostIntensity) * intensityMultiplier;
+        float intensity = brightness * halfRadiusBrightness * RadiusGain(range, lift);
         Apply(fireLight, intensity, range);
         if (secondaryLight != null) Apply(secondaryLight, intensity, range);
 
+        // rest point (+ jitter on the same noise as the flicker), lifted straight up in the world
+        Vector3 local = restLocalPos;
         if (positionJitter > 0f && level > 0f)
         {
             float n2 = Mathf.PerlinNoise(0f, Time.time * flickerSpeed) - 0.5f;
-            fireLight.transform.localPosition = restLocalPos + new Vector3(noise - 0.5f, 0f, n2) * (2f * positionJitter);
+            local += new Vector3(noise - 0.5f, 0f, n2) * (2f * positionJitter);
         }
+        Transform lightT = fireLight.transform;
+        Vector3 rest = lightT.parent != null ? lightT.parent.TransformPoint(local) : local;
+        lightT.position = rest + Vector3.up * lift;
+    }
+
+    // Intensity that gives brightness 1 on the ground at half the radius, for a URP point
+    // light of this range sitting `lift` above the ground: URP fades a point light by
+    // 1/d^2 times a smooth window (1 - (d^2/range^2)^2)^2 that reaches 0 at the range.
+    static float RadiusGain(float range, float lift)
+    {
+        if (range <= 0.01f) return 0f;
+        float h = range * 0.5f;
+        float d2 = h * h + lift * lift;
+        float x = d2 / (range * range);
+        float window = (1f - x * x) * (1f - x * x);
+        return d2 / Mathf.Max(window, 0.05f);
     }
 
     static void Apply(Light l, float intensity, float range)

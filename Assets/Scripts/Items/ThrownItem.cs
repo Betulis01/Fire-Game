@@ -14,7 +14,7 @@ using UnityEngine;
 //
 // 3D: `from` and `to` are world positions; only their ground point (x, z) counts --
 // the flight runs over the ground plane with the arc as real height (Y), and the item
-// lands resting on the ground (y 0). A `from` above the ground (the item still at hand
+// lands resting on the ground (WorldItem.RestOnGround). A `from` above the ground (the item still at hand
 // height) adds that height to the start, easing down like startHeight.
 [RequireComponent(typeof(WorldItem))]
 public class ThrownItem : MonoBehaviour
@@ -28,6 +28,7 @@ public class ThrownItem : MonoBehaviour
     bool deposit;
     Quaternion startRot;
     Quaternion endRot;
+    float endYaw;
 
     public static void Launch(GameObject item, Vector3 from, Vector3 to, float duration, float arcHeight,
                               float startHeight = 0f, bool deposit = true)
@@ -40,7 +41,8 @@ public class ThrownItem : MonoBehaviour
         t.startHeight = startHeight + Mathf.Max(0f, from.y);
         t.deposit = deposit;
         t.startRot = item.transform.rotation;
-        t.endRot = Quaternion.Euler(0f, item.transform.eulerAngles.y, 0f);   // lands upright
+        t.endYaw = item.transform.eulerAngles.y;
+        t.endRot = WorldItem.RestRotation(item, t.endYaw);
         item.transform.position = t.from + Vector3.up * t.startHeight;
         if (deposit) ItemEvents.RaiseThrown(item);   // a fumble isn't a throw
     }
@@ -58,7 +60,7 @@ public class ThrownItem : MonoBehaviour
 
     void Land()
     {
-        transform.SetPositionAndRotation(to, endRot);
+        WorldItem.RestOnGround(gameObject, to, endYaw);
         WorldItem wi = GetComponent<WorldItem>();
 
         ItemReceiver receiver = deposit ? ItemReceiver.FindInZone(to, wi) : null;

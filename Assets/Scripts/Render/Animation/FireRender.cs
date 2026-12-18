@@ -51,9 +51,15 @@ public class FireRender : MonoBehaviour
         CollectFlameParts();
     }
 
-    // The fire model's Animator (its ModelRig / Model child), else the serialized one.
+    // The serialized Animator when one is set (a torch's separate flame model), else the fire
+    // model's Animator (its ModelRig / Model child).
     void ResolveAnimator()
     {
+        if (animator != null)
+        {
+            hasStageParam = RenderUtil.HasParameter(animator, "FuelStage", AnimatorControllerParameterType.Int);
+            return;
+        }
         Animator a = RenderUtil.AnimatorOf(RenderUtil.OwnRig(this));
         if (a == null)
         {

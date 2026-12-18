@@ -22,6 +22,7 @@ public class WorldItem : MonoBehaviour
     Collider pickupCollider;
     Rigidbody body;
     bool bodyKinematic;
+    RigidbodyInterpolation bodyInterpolation;
     bool held;
 
     public bool IsHeld => held;
@@ -31,7 +32,7 @@ public class WorldItem : MonoBehaviour
     {
         pickupCollider = GetComponentInChildren<Collider>();
         body = GetComponent<Rigidbody>();
-        if (body != null) bodyKinematic = body.isKinematic;
+        if (body != null) { bodyKinematic = body.isKinematic; bodyInterpolation = body.interpolation; }
     }
 
     void OnDestroy() => ClearDropped();
@@ -41,7 +42,12 @@ public class WorldItem : MonoBehaviour
         held = value;
         if (pickupCollider != null) pickupCollider.enabled = !value;   // off while held, on while in the world
         // 3D: a body riding a hand bone (or a throw arc) must not simulate
-        if (body != null) body.isKinematic = value || bodyKinematic;
+        if (body != null)
+        {
+            body.isKinematic = value || bodyKinematic;
+            // an interpolated body writes its own transform each frame and would pull a held item off its hand bone
+            body.interpolation = value ? RigidbodyInterpolation.None : bodyInterpolation;
+        }
 
         if (value) ClearDropped();
         else if (!IsDropped)
@@ -56,5 +62,32 @@ public class WorldItem : MonoBehaviour
         if (!IsDropped) return;
         IsDropped = false;
         Dropped.Remove(this);
+    }
+    // ----- resting on the ground (3D) ----------------------------------------------------------
+    // How an item lies when it's put down: tools (built standing on their grip, handle +Z in
+    // Blender, blade -Y) lie flat on their side with the handle along the heading; anything
+    // else keeps its modelled orientation. Only the heading (yaw) varies.
+    public static Quaternion RestRotation(GameObject item, float yaw)
+    {
+        Quaternion heading = Quaternion.Euler(0f, yaw, 0f);
+        return item.GetComponent<Tool>() != null
+            ? heading * Quaternion.Euler(90f, 0f, 0f) * Quaternion.Euler(0f, 90f, 0f)
+            : heading;
+    }
+
+    // Put the item at a ground point in its rest pose, lifted so its lowest visible point
+    // touches the ground (y 0) -- the pivot is the grip, not the bottom.
+    public static void RestOnGround(GameObject item, Vector3 groundPoint, float yaw)
+    {
+        item.transform.SetPositionAndRotation(new Vector3(groundPoint.x, 0f, groundPoint.z), RestRotation(item, yaw));
+        item.transform.position += Vector3.up * (0f - LowestPoint(item));
+    }
+
+    static float LowestPoint(GameObject item)
+    {
+        float min = float.PositiveInfinity;
+        foreach (Renderer r in item.GetComponentsInChildren<Renderer>(false))
+            if (r is MeshRenderer || r is SkinnedMeshRenderer) min = Mathf.Min(min, r.bounds.min.y);
+        return float.IsInfinity(min) ? item.transform.position.y : min;
     }
 }

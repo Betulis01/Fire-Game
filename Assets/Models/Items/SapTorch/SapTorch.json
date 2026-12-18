@@ -3,15 +3,7 @@
  "tris": 350,
  "blend": "SapTorch.blend",
  "fbx": "SapTorch.fbx",
- "clips": [
-  {
-   "name": "burn",
-   "loop": true,
-   "frames": 13,
-   "source": "Effects_Fire_Fire tag fire (4 x 100 ms)",
-   "notes": "12-frame flicker loop + closing key (f13 == f1)"
-  }
- ],
+ "clips": [],
  "fbx_verify": {
   "meshes": {
    "SapTorch": 350
@@ -47,5 +39,6 @@
   }
  },
  "notes": "Hand item. Origin = grip (on the lower olive bands); handle along +Z; flame on top. 0.6 m handle+head. Flame is emissive (no light baked): add a Unity point light as child of bone \"light_anchor\" (it jitters a few mm in burn for shadow flicker). Sap variant: amber sap-soaked head, flame 1.2x bigger. | bbox min (-0.065, -0.043, -0.12) max (0.065, 0.076, 0.788)",
- "synced_from_blender": "2026-12-18 00:14:18"
+ "synced_from_blender": "2026-12-18 00:14:18",
+ "hasArmature": true
 }

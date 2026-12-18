@@ -90,11 +90,14 @@ public class ActionBarUI : MonoBehaviour
 
         if (loadout != null)
         {
-            float alpha = carrying ? stowedAlpha : 1f;
+            // only the hand that carries a load has its item stowed (dimmed)
+            int active = loadout.ActiveSet;
+            float mainAlpha = hands != null && hands.IsStowed(active, HandSide.Left) ? stowedAlpha : 1f;
+            float offAlpha = hands != null && hands.IsStowed(active, HandSide.Right) ? stowedAlpha : 1f;
             GameObject main = loadout.Drawn(HandSide.Left);
-            bool twoHanded = loadout.MainIsTwoHanded(loadout.ActiveSet);
-            mainHand.SetItem(main, alpha);
-            offHand.SetItem(twoHanded ? main : loadout.Drawn(HandSide.Right), twoHanded ? stowedAlpha : alpha);
+            bool twoHanded = loadout.MainIsTwoHanded(active);
+            mainHand.SetItem(main, mainAlpha);
+            offHand.SetItem(twoHanded ? main : loadout.Drawn(HandSide.Right), twoHanded ? stowedAlpha : offAlpha);
 
             for (int set = 0; set < Loadout.Sets && set < setRows.Length; set++)
             {

@@ -433,12 +433,12 @@ public class Inventory : MonoBehaviour
         slots[slot] = new Stack { item = item, count = count };
     }
 
-    // 3D: items rest on the ground (y = 0) at pos's ground point.
+    // Items rest on the ground at pos's ground point (WorldItem.RestOnGround).
     static void Place(GameObject item, Vector3 pos)
     {
         item.transform.SetParent(null);
-        item.transform.SetPositionAndRotation(pos.Flat(), Quaternion.identity);
         item.SetActive(true);
+        WorldItem.RestOnGround(item, pos, 0f);
         item.GetComponent<WorldItem>().SetHeld(false);
         ItemEvents.RaiseLanded(item);
     }

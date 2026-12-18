@@ -127,6 +127,7 @@ namespace FireGame3D.EditorTools
                     if (!string.IsNullOrEmpty(c.name) && !existing.ContainsKey(CleanTakeName(c.name))) existing[CleanTakeName(c.name)] = c;   // "Rig|clip" counts as "clip"
 
             var clips = new List<ModelImporterClipAnimation>();
+            var fresh = new HashSet<ModelImporterClipAnimation>();   // clips Unity hasn't seen yet
             var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (ModelImporterClipAnimation d in defaults)
             {
@@ -155,7 +156,8 @@ namespace FireGame3D.EditorTools
                 d.loopTime = loop;
                 d.loopPose = false;
                 d.wrapMode = loop ? WrapMode.Loop : WrapMode.Default;
-                d.events = null;   // seeded from the .json below
+                d.events = new AnimationEvent[0];   // seeded from the .json below
+                fresh.Add(d);
                 clips.Add(d);
             }
 
@@ -164,7 +166,7 @@ namespace FireGame3D.EditorTools
                 // New clips: seed events from the model's .json manifest (clips[].events: function + normalized time).
                 foreach (ModelImporterClipAnimation c in clips)
                 {
-                    if (c.events != null) continue;
+                    if (!fresh.Contains(c)) continue;
                     ManifestClip mc = e.manifest?.clips?.FirstOrDefault(x => string.Equals(x.name, c.name, StringComparison.OrdinalIgnoreCase));
                     if (mc?.events == null || mc.events.Length == 0) { c.events = new AnimationEvent[0]; continue; }
                     c.events = mc.events.Where(x => !string.IsNullOrEmpty(x.function)).OrderBy(x => x.time).Select(x => new AnimationEvent
@@ -174,7 +176,6 @@ namespace FireGame3D.EditorTools
                     }).ToArray();
                 }
             }
-            foreach (ModelImporterClipAnimation c in clips) if (c.events == null) c.events = new AnimationEvent[0];
             mi.clipAnimations = clips.ToArray();
             return true;
         }

@@ -10,9 +10,11 @@ public enum HandSide { Left, Right }
 // While both hands are empty the player is armed: the Loadout's active set is drawn
 // on the hand anchors (Main Hand on the left, Off Hand on the right) and that's what
 // each hand swings, or its default fists when that loadout slot is empty (a
-// two-handed tool in the Main Hand leaves the Off Hand with nothing). Carrying
-// anything stows the whole loadout -- inactive, so a torch goes dark -- and the hands
-// can't attack (ItemUser turns a left click into putting the load down).
+// two-handed tool in the Main Hand leaves the Off Hand with nothing). A hand that
+// picks up a load stows only its own loadout item (inactive, shown on the back by
+// BackStow); the other hand keeps its item drawn and active, so a torch there stays
+// lit. A two-handed tool stows as soon as either hand carries. While carrying the
+// hands can't attack (ItemUser turns a left click into putting the load down).
 [RequireComponent(typeof(Loadout))]
 public class Hands : MonoBehaviour
 {
@@ -87,11 +89,23 @@ public class Hands : MonoBehaviour
         return IsHolding(side);
     }
 
-    // What hangs on a hand right now: the carried item, else the drawn loadout item.
+    // What hangs on a hand right now: the carried item, else the drawn loadout item
+    // (none when that item is stowed for the load).
     public GameObject Shown(HandSide side)
     {
-        if (IsCarrying) return Held(side);
-        return loadout.Drawn(side);
+        GameObject held = Held(side);
+        if (held != null) return held;
+        return IsStowed(loadout.ActiveSet, side) ? null : loadout.Drawn(side);
+    }
+
+    // A loadout item put away (inactive, on the back) for the load: its own hand
+    // carries, or it's a two-handed Main Hand tool and either hand carries. The
+    // inactive set is always stowed.
+    public bool IsStowed(int set, HandSide side)
+    {
+        if (set != loadout.ActiveSet) return true;
+        if (IsHolding(side)) return true;
+        return IsCarrying && side == HandSide.Left && loadout.MainIsTwoHanded(set);
     }
 
     // The thing a hand swings: its drawn loadout item, or its default fists when that
@@ -152,10 +166,9 @@ public class Hands : MonoBehaviour
     {
         if (worldItem == null || IsHolding(side)) return false;
 
-        bool wasCarrying = IsCarrying;
         Set(side, worldItem);
         lastFilled = side;
-        if (!wasCarrying) Refresh();   // stow the loadout off the anchors first
+        Refresh();   // stow this hand's loadout item off the anchor first
 
         Attach(worldItem, Anchor(side));
         worldItem.GetComponent<WorldItem>().SetHeld(true);
@@ -163,9 +176,20 @@ public class Hands : MonoBehaviour
         return true;
     }
 
-    // Into whichever hand is free (left first); false when both are full.
-    public bool TryHoldFree(GameObject worldItem) =>
-        TryHold(worldItem, HandSide.Left) || TryHold(worldItem, HandSide.Right);
+    // Pick a hand for a load: first a truly free hand (no load and no loadout tool drawn
+    // on it, so nothing has to be stowed), Main Hand first; else the Main Hand, else the
+    // Off Hand. False when both already carry.
+    public bool TryHoldFree(GameObject worldItem)
+    {
+        foreach (HandSide side in new[] { HandSide.Left, HandSide.Right })
+            if (IsFree(side) && TryHold(worldItem, side)) return true;
+        return TryHold(worldItem, HandSide.Left) || TryHold(worldItem, HandSide.Right);
+    }
+
+    // Nothing in this hand: no load, and no drawn loadout tool (an Off Hand beside a
+    // two-handed tool isn't free -- the tool would have to be stowed).
+    bool IsFree(HandSide side) =>
+        !IsHolding(side) && HasFreeOffHand(side) && Shown(side) == null;
 
     // Drop a hand's item at the player's feet, a little toward the aim.
     public void Drop(HandSide side)
@@ -220,9 +244,7 @@ public class Hands : MonoBehaviour
     void Place(GameObject item, Vector3 pos)
     {
         item.transform.SetParent(null);
-        // items rest on the ground (y 0), upright, keeping only their heading
-        item.transform.SetPositionAndRotation(new Vector3(pos.x, 0f, pos.z),
-                                              Quaternion.Euler(0f, item.transform.eulerAngles.y, 0f));
+        WorldItem.RestOnGround(item, pos, item.transform.eulerAngles.y);
         item.GetComponent<WorldItem>().SetHeld(false);
         ItemEvents.RaiseLanded(item);
     }
@@ -261,9 +283,9 @@ public class Hands : MonoBehaviour
         return f;
     }
 
-    // Draw or stow the loadout. Armed: the active set's items hang on the anchors and
-    // fists fill an empty slot. Carrying: every loadout item is stowed (an inactive
-    // child of the player) and no fists show. The inactive set is always stowed.
+    // Draw or stow the loadout. The active set's items hang on the anchors, except one
+    // whose hand carries a load (IsStowed): that one becomes an inactive child of the
+    // player. Fists fill an empty slot, and none show while carrying.
     void Refresh()
     {
         bool carrying = IsCarrying;
@@ -278,7 +300,7 @@ public class Hands : MonoBehaviour
                 GameObject item = loadout.Item(set, side);
                 if (item == null) continue;
 
-                if (!carrying && set == loadout.ActiveSet)
+                if (!IsStowed(set, side))
                 {
                     item.SetActive(true);
                     Attach(item, Anchor(side), worldPositionStays: false);
