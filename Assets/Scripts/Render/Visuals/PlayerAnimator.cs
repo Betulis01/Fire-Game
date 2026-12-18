@@ -11,6 +11,11 @@ using UnityEngine;
 //   idle  run  [run_backwards]  hit  roll  whirlwind
 //   attack_hack_l attack_hack_r   (axes, pickaxes, fists, anything without a style)
 //   attack_slash_l attack_slash_r (swords: Tool.AttackStyle "slash")
+//   attack_punch_l attack_punch_r (empty hands, ToolKind.Fist: Tool.AttackStyle "punch")
+//   attack_bow_l attack_bow_r     (bows, ToolKind.Bow: Tool.AttackStyle "bow"; OnAttackChargeReady = full draw)
+//   block                         (shield in the off/right hand while the block button is held and the player stands
+//                                  still; moving keeps the run clip, with ShieldBlock lifting the grip as before)
+//   block_hit                     (a hit landing on that raised shield: recoil, then back to the held block pose)
 // The old 2D names ("se_attack_r", "ne_idle", ...) never reach the Animator: callers
 // pass a hand side + style, or a plain state name, and this maps them.
 //
@@ -34,6 +39,9 @@ public class PlayerAnimator : MonoBehaviour, IHitReactor
     [Tooltip("How long the hit clip holds before locomotion resumes.")]
     [SerializeField] float hitDuration = 0.2f;
 
+    [Tooltip("How long the block_hit clip plays when a hit lands on the raised shield (the clip is ~0.4 s).")]
+    [SerializeField] float blockHitDuration = 0.4f;
+
     [Tooltip("Cross-fade (seconds) between locomotion states.")]
     [SerializeField] float locomotionFade = 0.1f;
 
@@ -41,6 +49,7 @@ public class PlayerAnimator : MonoBehaviour, IHitReactor
     [SerializeField] float attackFade = 0.04f;
 
     ModelRig rig;
+    ShieldBlock shieldBlock;
     Camera cam;
     WeaponUse weaponUse;
     Vector2 facing = Vector2.down;   // start facing the camera (-Z)
@@ -57,6 +66,7 @@ public class PlayerAnimator : MonoBehaviour, IHitReactor
     float holdUntil = -1f;
 
     float hitUntil;
+    float blockHitUntil;
 
     static readonly HashSet<string> warnedMissingStates = new();
 
@@ -65,11 +75,14 @@ public class PlayerAnimator : MonoBehaviour, IHitReactor
     public bool FlipX => false;
     public bool IsAttacking => attacking;
     public bool IsCasting => attacking && casting;
+    // True while the full-body "block" clip is the active state (ShieldBlock then skips its grip lift).
+    public bool IsPlayingBlock => currentState == "block";
 
     void Awake()
     {
         rig = GetComponent<ModelRig>();
         weaponUse = GetComponent<WeaponUse>();
+        shieldBlock = GetComponent<ShieldBlock>();
         ResolveAnimator();
         WireHandsToGrips();
     }
@@ -101,7 +114,17 @@ public class PlayerAnimator : MonoBehaviour, IHitReactor
 
     // A landed hit (Hurtbox fans it out to every IHitReactor on this entity) starts the
     // hit reaction, whether or not it ends up doing damage.
-    public void OnHit(in HitInfo hit) => hitUntil = Time.time + hitDuration;
+    // A hit that lands on a raised off-hand shield plays block_hit instead of the damage recoil.
+    public void OnHit(in HitInfo hit)
+    {
+        if (shieldBlock != null && shieldBlock.IsBlocking && shieldBlock.BlockSide == HandSide.Right && HasState("block_hit"))
+        {
+            blockHitUntil = Time.time + blockHitDuration;
+            if (currentState == "block_hit") currentState = null;   // a second hit mid-recoil restarts it
+        }
+        else
+            hitUntil = Time.time + hitDuration;
+    }
 
     void Update()
     {
@@ -125,9 +148,10 @@ public class PlayerAnimator : MonoBehaviour, IHitReactor
             if (clipDone || Time.time >= attackFailsafe) attacking = false;
         }
 
-        // Facing follows the aim; mid-attack it stays latched to the aim the swing
-        // picked (PlayAttack / RetargetAttack).
-        if (!attacking && UserInput.Instance != null)
+        // Facing follows the aim, also while an attack is held charging; once the swing
+        // goes it stays latched to the aim it picked (RetargetAttack).
+        bool aimFree = !attacking || (!casting && weaponUse != null && weaponUse.IsAiming);
+        if (aimFree && UserInput.Instance != null)
         {
             if (cam == null) cam = Camera.main;
             Vector2 origin = weaponUse != null ? weaponUse.Origin : transform.GroundPos();
@@ -140,6 +164,7 @@ public class PlayerAnimator : MonoBehaviour, IHitReactor
 
         if (attacking) Play(attackState, attackFade);
         else if (Time.time < hitUntil && HasState("hit")) Play("hit", 0.03f);
+        else if (!moving && shieldBlock != null && shieldBlock.IsBlocking && shieldBlock.BlockSide == HandSide.Right && HasState("block")) Play(Time.time < blockHitUntil && HasState("block_hit") ? "block_hit" : "block", Time.time < blockHitUntil ? 0.03f : locomotionFade);
         else if (!moving) Play("idle", locomotionFade);
         else Play(backwards && HasState("run_backwards") ? "run_backwards" : "run", locomotionFade);
     }
@@ -157,6 +182,14 @@ public class PlayerAnimator : MonoBehaviour, IHitReactor
             float t = animator.GetCurrentAnimatorStateInfo(0).normalizedTime;
             currentState = state;
             animator.Play(state, 0, t - Mathf.Floor(t));
+            return;
+        }
+
+        // block_hit ends on the held block pose: go back to the END of the block clip, not its raise.
+        if (state == "block" && currentState == "block_hit")
+        {
+            currentState = state;
+            animator.CrossFadeInFixedTime(state, fade, 0, 10f);
             return;
         }
 

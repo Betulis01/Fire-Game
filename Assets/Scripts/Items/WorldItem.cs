@@ -12,6 +12,9 @@ using UnityEngine;
 // marks it Dropped. The bag's auto-pickup (Inventory) leaves a dropped item alone
 // until the player has stepped clear of it once, so it isn't snatched straight back.
 // Fresh spawns (tree and ore drops, smelted output, loot) are never marked.
+//
+// 3D: an item lying out in the world can carry a snow layer (a child mesh named "Snow"
+// or ending in "_Snow", e.g. LogPine_Snow). The first pickup brushes it off for good.
 public class WorldItem : MonoBehaviour
 {
     public ItemDefinition item;
@@ -24,6 +27,7 @@ public class WorldItem : MonoBehaviour
     bool bodyKinematic;
     RigidbodyInterpolation bodyInterpolation;
     bool held;
+    bool snowShed;
 
     public bool IsHeld => held;
     public bool IsDropped { get; private set; }
@@ -49,11 +53,25 @@ public class WorldItem : MonoBehaviour
             body.interpolation = value ? RigidbodyInterpolation.None : bodyInterpolation;
         }
 
-        if (value) ClearDropped();
+        if (value) { ClearDropped(); ShedSnow(); }
         else if (!IsDropped)
         {
             IsDropped = true;
             Dropped.Add(this);
+        }
+    }
+
+    // Hide the snow layer's renderers; it never comes back (Harvestable is what regrows).
+    public void ShedSnow()
+    {
+        if (snowShed) return;
+        snowShed = true;
+        foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
+        {
+            string n = r.gameObject.name;
+            if (n.Equals("Snow", System.StringComparison.OrdinalIgnoreCase)
+                || n.EndsWith("_Snow", System.StringComparison.OrdinalIgnoreCase))
+                r.enabled = false;
         }
     }
 
@@ -87,7 +105,7 @@ public class WorldItem : MonoBehaviour
     {
         float min = float.PositiveInfinity;
         foreach (Renderer r in item.GetComponentsInChildren<Renderer>(false))
-            if (r is MeshRenderer || r is SkinnedMeshRenderer) min = Mathf.Min(min, r.bounds.min.y);
+            if (r.enabled && (r is MeshRenderer || r is SkinnedMeshRenderer)) min = Mathf.Min(min, r.bounds.min.y);
         return float.IsInfinity(min) ? item.transform.position.y : min;
     }
 }

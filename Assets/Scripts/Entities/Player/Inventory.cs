@@ -404,7 +404,11 @@ public class Inventory : MonoBehaviour
         Place(s.item, pos);
         GameObject prefab = s.item.GetComponent<WorldItem>().item.prefab;
         for (int i = 1; i < s.count; i++)
-            Place(Instantiate(prefab), pos + (UnityEngine.Random.insideUnitCircle * spillScatter).ToWorldDir());
+        {
+            GameObject copy = Instantiate(prefab);
+            copy.GetComponent<WorldItem>().ShedSnow();   // the stack was picked up: no snow on any of it
+            Place(copy, pos + (UnityEngine.Random.insideUnitCircle * spillScatter).ToWorldDir());
+        }
         Changed?.Invoke();
     }
 

@@ -2,7 +2,7 @@ using UnityEngine;
 
 // A transparent preview of a Placeable recipe's output. CraftingController spawns
 // one when the player picks a Placeable recipe on the HUD menu's Crafting tab; it
-// follows the player's aim until placed (left click) or cancelled (Esc or the menu
+// follows the player's aim, turned by the scroll wheel, until placed (left click) or cancelled (Esc or the menu
 // key, via CancelActive -- GameStateManager / HudMenu own those keys). Once placed
 // it adds a BuildRequirement that waits for materials dropped on top of it and
 // calls back into Complete() to turn the ghost into the real, opaque structure.
@@ -13,6 +13,11 @@ public class PlacementGhost : MonoBehaviour
     public static bool AnyActive { get; private set; }
 
     static PlacementGhost active;   // the ghost still following the cursor, if any
+
+    // Whether a ghost is following the cursor, and so owns the scroll wheel.
+    public static bool Following => active != null;
+
+    const int RotationSteps = 16;   // headings the scroll wheel turns a ghost through
 
     Recipe recipe;
     Transform follow;
@@ -77,6 +82,10 @@ public class PlacementGhost : MonoBehaviour
 
         Vector3 aim = UserInput.Instance.AimPoint(follow.GroundPos(), cam, distance);
         transform.position = new Vector3(aim.x, 0f, aim.z);   // world point; rests on the ground
+
+        // scroll up turns it right (clockwise seen from above), down turns it left
+        int scroll = UserInput.Instance.HandScrollStep;
+        if (scroll != 0) transform.Rotate(0f, scroll * 360f / RotationSteps, 0f, Space.World);
 
         // claim the click so the left hand doesn't also swing at the build spot
         if (UserInput.Instance.UseLeft)

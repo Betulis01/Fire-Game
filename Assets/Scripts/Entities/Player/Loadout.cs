@@ -45,8 +45,9 @@ public class Loadout : MonoBehaviour
     void Update()
     {
         // the wheel picks a set rather than toggling, so a smooth-scrolling touchpad
-        // sending many events can't flicker between them
-        int scroll = UserInput.Instance.HandScrollStep;
+        // sending many events can't flicker between them. A placement ghost takes
+        // the wheel for rotating itself (PlacementGhost).
+        int scroll = PlacementGhost.Following ? 0 : UserInput.Instance.HandScrollStep;
         if (scroll != 0) SetActiveSet(scroll > 0 ? 0 : 1);
         if (UserInput.Instance.SwitchHand) SetActiveSet(1 - ActiveSet);
     }

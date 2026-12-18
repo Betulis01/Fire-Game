@@ -2,23 +2,23 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Fades a tall prop (tree, ore, furnace) while the player is hidden behind it.
-// Lives on the prop's "Occluder" child: trigger collider(s) on the Occluder layer
-// covering the ground area behind the prop where it can hide the player (from the
-// camera's view, i.e. toward +Z), which collides only with the player's
-// OcclusionProbe. Overlap alone isn't enough -- the prop fades only while the
-// camera's line of sight to the probe actually passes through the prop's model
-// (its renderers' bounds), so walking in front of a trunk never fades it.
+// Fades a tall prop (tree, ore, furnace) while it hides the player from the camera.
+// Lives on the prop itself. On Awake it builds an invisible copy of the prop's own shape:
+// a MeshCollider per model mesh, on the Occluder layer, which collides with nothing (so it
+// never touches movement or combat) but can be hit by rays. The player's OcclusionProbe
+// casts the camera's line of sight to the player's body every frame; whatever prop's shape
+// it passes through gets Hide() and fades, so a prop fades exactly when its mesh covers the
+// player -- not merely because the player is near it or beside its branches.
 //
-// 3D fade: with a fadeMaterial (a transparent URP Lit material), the prop's
-// renderers swap to it while faded, each slot keeping its colour and texture through
-// a MaterialPropertyBlock and taking the current alpha; the originals come back
-// once fully visible again. Without one, a faded prop switches to shadows-only
-// (the tree vanishes but its shadow stays). The component sleeps (disabled) once
-// the fade settles with no probe inside; trigger callbacks still wake it.
-[RequireComponent(typeof(Collider))]
+// 3D fade: with a fadeMaterial (a transparent URP Lit material), the prop's renderers swap
+// to it while faded, each slot keeping its colour, texture and shine through a
+// MaterialPropertyBlock and taking the current alpha; the originals come back once fully
+// visible again. Without one, a faded prop switches to shadows-only (the tree vanishes but
+// its shadow stays). The component sleeps (disabled) once the fade settles.
 public class OccluderFade : MonoBehaviour
 {
+    public const string LayerName = "Occluder";
+
     [Tooltip("Alpha while the player is behind the prop.")]
     [Range(0f, 1f)]
     [SerializeField] float fadedAlpha = 0.45f;
@@ -30,34 +30,47 @@ public class OccluderFade : MonoBehaviour
     [Tooltip("Transparent material used while faded. Empty = shadows-only instead of a fade.")]
     [SerializeField] Material fadeMaterial;
 
-    [Tooltip("Renderers to fade. Empty = every mesh renderer of the parent prop.")]
+    [Tooltip("Renderers to fade (their meshes are also the prop's shape). Empty = every mesh renderer of this prop.")]
     [SerializeField] Renderer[] targets;
 
     static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
     static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
     static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+    static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness");
+    static readonly int MetallicId = Shader.PropertyToID("_Metallic");
 
-    readonly List<OcclusionProbe> probes = new();
+    // shape collider -> its prop, for the probe's ray hits
+    static readonly Dictionary<Collider, OccluderFade> byShape = new();
+
     float alpha = 1f;
+    int hiddenFrame = -10;
     bool swapped;
     Material[][] originals;
     ShadowCastingMode[] originalShadows;
-    Bounds propBounds;
+    readonly List<Collider> shapes = new();
     MaterialPropertyBlock mpb;
-    Camera cam;
+
+    // The prop whose shape this collider belongs to, if any.
+    public static OccluderFade Of(Collider c) => c != null && byShape.TryGetValue(c, out OccluderFade f) ? f : null;
+
+    // The player is hidden behind this prop this frame (called by OcclusionProbe).
+    public void Hide()
+    {
+        hiddenFrame = Time.frameCount;
+        enabled = true;
+    }
 
     void Awake()
     {
-        Transform prop = transform.parent != null ? transform.parent : transform;
         if (targets == null || targets.Length == 0)
         {
             var list = new List<Renderer>();
-            WorldItem own = prop.GetComponent<WorldItem>();
-            foreach (Renderer r in prop.GetComponentsInChildren<Renderer>(true))
+            WorldItem own = GetComponent<WorldItem>();
+            foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
             {
                 if (!(r is MeshRenderer || r is SkinnedMeshRenderer)) continue;
                 WorldItem owner = r.GetComponentInParent<WorldItem>(true);
-                if (owner != null && owner != own) continue;
+                if (owner != null && owner != own) continue;   // an item lying in/under the prop
                 list.Add(r);
             }
             targets = list.ToArray();
@@ -70,71 +83,53 @@ public class OccluderFade : MonoBehaviour
             originals[i] = targets[i].sharedMaterials;
             originalShadows[i] = targets[i].shadowCastingMode;
         }
+        BuildShape();
         enabled = false;
     }
 
-    void OnTriggerEnter(Collider other)
+    void OnDestroy()
     {
-        if (!other.TryGetComponent(out OcclusionProbe probe)) return;
-        probes.Add(probe);
-        enabled = true;
+        foreach (Collider c in shapes) if (c != null) byShape.Remove(c);
+        if (swapped) Swap(false);
     }
 
-    void OnTriggerExit(Collider other)
+    // An invisible MeshCollider copy of each target mesh, on the Occluder layer.
+    void BuildShape()
     {
-        if (!other.TryGetComponent(out OcclusionProbe probe)) return;
-        probes.Remove(probe);
-        enabled = true;   // fade back in
+        int layer = LayerMask.NameToLayer(LayerName);
+        if (layer < 0)
+        {
+            Debug.LogWarning($"[OccluderFade] No '{LayerName}' layer; {name} can't fade.", this);
+            return;
+        }
+        foreach (Renderer r in targets)
+        {
+            Mesh mesh = null;
+            if (r is SkinnedMeshRenderer smr && smr.sharedMesh != null)
+            {
+                mesh = new Mesh { name = smr.sharedMesh.name + " (occluder)" };
+                smr.BakeMesh(mesh, true);   // its current (rest) pose, in the renderer's space
+            }
+            else if (r.TryGetComponent(out MeshFilter mf)) mesh = mf.sharedMesh;
+            if (mesh == null) continue;
+
+            var go = new GameObject("Occluder Shape") { layer = layer };
+            go.transform.SetParent(r.transform, false);
+            var mc = go.AddComponent<MeshCollider>();
+            mc.sharedMesh = mesh;
+            shapes.Add(mc);
+            byShape[mc] = this;
+        }
     }
 
     void Update()
     {
-        probes.RemoveAll(p => p == null);
-
-        bool behind = false;
-        if (probes.Count > 0)
-        {
-            RecomputeBounds();
-            foreach (OcclusionProbe p in probes)
-                if (p.isActiveAndEnabled && IsHidden(p)) { behind = true; break; }
-        }
-
+        bool behind = Time.frameCount - hiddenFrame <= 1;   // hidden this frame or the last
         float target = behind ? fadedAlpha : 1f;
         alpha = Mathf.MoveTowards(alpha, target, fadeSpeed * Time.deltaTime);
         Apply();
 
-        if (probes.Count == 0 && alpha == target) enabled = false;
-    }
-
-    void RecomputeBounds()
-    {
-        bool any = false;
-        foreach (Renderer r in targets)
-        {
-            if (r == null || !r.enabled) continue;
-            if (!any) { propBounds = r.bounds; any = true; }
-            else propBounds.Encapsulate(r.bounds);
-        }
-        if (!any) propBounds = new Bounds(transform.position, Vector3.zero);
-    }
-
-    // Whether the prop's model sits between the camera and the probe.
-    bool IsHidden(OcclusionProbe p)
-    {
-        if (cam == null) cam = Camera.main;
-        if (cam == null) return false;
-        Vector3 eye = cam.transform.position;
-        return Blocks(eye, p.Point) || Blocks(eye, p.Top);
-    }
-
-    bool Blocks(Vector3 eye, Vector3 point)
-    {
-        Vector3 d = point - eye;
-        float dist = d.magnitude;
-        if (dist < 1e-4f) return false;
-        // the player must be farther from the camera than the prop's front
-        if (!propBounds.IntersectRay(new Ray(eye, d / dist), out float hit)) return false;
-        return hit < dist - 0.05f;
+        if (!behind && alpha == target) enabled = false;
     }
 
     void Apply()
@@ -177,6 +172,9 @@ public class OccluderFade : MonoBehaviour
                 if (tex != null) mpb.SetTexture(BaseMapId, tex);
                 if (m.HasProperty(EmissionColorId) && !mpb.HasColor(EmissionColorId))
                     mpb.SetColor(EmissionColorId, m.GetColor(EmissionColorId));
+                // same shine as the original, so only the opacity changes
+                if (m.HasProperty(SmoothnessId)) mpb.SetFloat(SmoothnessId, m.GetFloat(SmoothnessId));
+                if (m.HasProperty(MetallicId)) mpb.SetFloat(MetallicId, m.GetFloat(MetallicId));
                 r.SetPropertyBlock(mpb, s);
             }
         }
@@ -220,8 +218,4 @@ public class OccluderFade : MonoBehaviour
         }
     }
 
-    void OnDestroy()
-    {
-        if (swapped) Swap(false);
-    }
 }

@@ -16,6 +16,8 @@ public class ShieldBlock : MonoBehaviour
     Hands hands;
     Loadout loadout;
     ModelRig rig;
+    PlayerAnimator playerAnimator;
+    float poseWeight;   // 0..1 eased: the "block" clip already raises the shield, so the grip lift fades out
     Shield activeShield;
     HandSide activeSide;
 
@@ -25,6 +27,7 @@ public class ShieldBlock : MonoBehaviour
     float raise;   // 0..1 eased
 
     public bool IsBlocking { get; private set; }
+    public HandSide BlockSide => activeSide;   // the hand whose shield is up (valid while IsBlocking)
     public float DamageReduction => activeShield != null ? activeShield.blockReduction : 0f;
 
     // The shield going up / down, and a hit it took (Health.OnHit reports it), for the
@@ -39,6 +42,7 @@ public class ShieldBlock : MonoBehaviour
         hands = GetComponent<Hands>();
         loadout = GetComponent<Loadout>();
         rig = GetComponent<ModelRig>();
+        playerAnimator = GetComponent<PlayerAnimator>();
     }
 
     void Update()
@@ -64,7 +68,9 @@ public class ShieldBlock : MonoBehaviour
         Vector2 o = activeShield != null ? activeShield.raiseOffset : lastOffset;
         if (activeShield != null) lastOffset = o;
         Vector3 forward = rig != null ? Ground.FacingRotation(rig.Facing) * Vector3.forward : transform.forward;
-        Vector3 worldLift = (forward * o.x + Vector3.up * o.y) * raise;
+        float poseTarget = playerAnimator != null && playerAnimator.IsPlayingBlock ? 1f : 0f;
+        poseWeight = Mathf.MoveTowards(poseWeight, poseTarget, Time.deltaTime / Mathf.Max(raiseTime, 0.01f));
+        Vector3 worldLift = (forward * o.x + Vector3.up * o.y) * raise * (1f - poseWeight);
         gripWritten = gripBase + liftedGrip.parent.InverseTransformVector(worldLift);
         liftedGrip.localPosition = gripWritten;
         if (raise <= 0f && !IsBlocking) { RestoreGrip(); liftedGrip = null; }

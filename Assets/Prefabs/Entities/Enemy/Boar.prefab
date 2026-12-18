@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4260815190726728752}
   - component: {fileID: 5627749649642200201}
-  m_Layer: 9
+  m_Layer: 3
   m_Name: ColliderArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -616,7 +616,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6612907432158840102}
   - component: {fileID: 2878922981568231668}
-  m_Layer: 9
+  m_Layer: 3
   m_Name: SeparationArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -702,7 +702,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3190360113070723915}
   - component: {fileID: 568276187366663870}
-  m_Layer: 9
+  m_Layer: 7
   m_Name: InteractArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}

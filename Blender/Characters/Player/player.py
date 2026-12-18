@@ -693,24 +693,51 @@ for nm, kf, fr, mir, src, contact in [
     CLIPS.append(dict(name=nm, loop=False, source=src, frames=fr[-1], contact_frame=contact))
 
 
-# ---------------------------------------------------------------- hit (1 sprite frame, 100 ms; extended to 10 f)
-def hit_pose(k):
-    base = idle_base(0)
-    return merge(base,
-                 {'hips': dict(r=(-6 * k, 0, 4 * k), t=(0, 0.05 * k, 0)), 'spine': dict(r=(-10 * k, 3 * k, 0)),
-                  'chest': dict(r=(-12 * k, 4 * k, 6 * k)), 'neck': dict(r=(-8 * k, 0, 0)),
-                  'head': dict(r=(-5 - 16 * k, -8 * k, -6 * k)),
-                  'thigh.L': dict(r=(-14 * k, -4, 0)), 'shin.L': dict(r=(22 * k, 4, 0)),
-                  'thigh.R': dict(r=(6 * k, 4, 0)), 'shin.R': dict(r=(26 * k, -4, 0)),
-                  'foot.R': dict(abs=(0, 0, -8))},
-                 armR((-0.22 - 0.55 * k, 0.02 + 0.45 * k, -1 + 0.6 * k), (-0.12 - 0.3 * k, -0.3 + 0.2 * k, -1 + 1.1 * k),
-                      handle=(-0.05, -1, 0.45 + 0.5 * k), blade=(0, -0.45, -1)) if k else {},
-                 armL((0.22 + 0.35 * k, 0.02 - 0.2 * k, -1 + 0.3 * k), (0.12 + 0.2 * k, -0.3 - 0.3 * k, -1 + 0.6 * k),
-                      handle=(0.05, -1, 0.45), blade=(0, -0.45, -1)) if k else {})
+# ---------------------------------------------------------------- hit = boxer's straight right punch (back -> front)
+def punch_keys():
+    """Boxing cross with the right hand, bare fists: guard -> right elbow/fist drawn back (hips+shoulders wind
+    to the right) -> fist drives straight forward at chest height while hips/shoulders rotate into it -> snap back."""
+    legs_box = {'thigh.L': dict(r=(-22, -6, 0)), 'shin.L': dict(r=(30, 6, 0)), 'foot.L': dict(abs=(0, 0, 10)),
+                'thigh.R': dict(r=(4, 8, 0)), 'shin.R': dict(r=(26, -8, 0)), 'foot.R': dict(abs=(0, 0, -14))}
+    legs_drive = {'thigh.L': dict(r=(-28, -6, 0)), 'shin.L': dict(r=(38, 6, 0)), 'foot.L': dict(abs=(0, 0, 10)),
+                  'thigh.R': dict(r=(-4, 8, 0)), 'shin.R': dict(r=(22, -8, 0)), 'foot.R': dict(abs=(0, 0, -20))}
+    # left fist stays up by the chin as the guard hand (empty hand: aim only)
+    guardL = armW((0.30, -0.50, -0.80), (0.05, -0.70, 0.70))
+    guardR = armRW((-0.30, -0.45, -0.85), (-0.05, -0.60, 0.80))
+    torso0 = {'hips': dict(r=(2, 0, 0)), 'spine': dict(r=(4, 0, -2)), 'chest': dict(r=(4, 0, -6)),
+              'neck': dict(r=(0, 0, 3)), 'head': dict(r=(-8, 0, 3))}
+    guard = merge(legs_box, torso0, guardL, guardR)
+    # wind-up: right elbow behind the body, fist pulled back beside the shoulder, torso coiled to the right
+    wind = merge(legs_box,
+                 {'hips': dict(r=(2, 0, -10)), 'spine': dict(r=(4, 0, -8)), 'chest': dict(r=(4, 0, -16)),
+                  'neck': dict(r=(0, 0, 8)), 'head': dict(r=(-8, 0, 12))},
+                 armW((0.30, -0.45, -0.85), (0.05, -0.75, 0.65)),
+                 armRW((-0.30, 0.55, -0.78), (-0.08, -0.30, 0.95)))
+    # drive: fist half-way out, hips already turning into the punch
+    mid = merge(legs_drive,
+                {'hips': dict(r=(4, 0, 4)), 'spine': dict(r=(6, 0, 2)), 'chest': dict(r=(8, 0, 6)),
+                 'neck': dict(r=(0, 0, -2)), 'head': dict(r=(-10, 0, -4)), },
+                armW((0.30, -0.35, -0.88), (0.05, -0.75, 0.65)),
+                armRW((-0.22, -0.55, -0.55), (-0.06, -0.92, 0.35)))
+    # contact: right arm fully extended straight forward at chest/chin height, right shoulder forward
+    hit = merge(legs_drive,
+                {'hips': dict(r=(6, 0, 14), t=(0, -0.05, 0)), 'spine': dict(r=(8, 0, 10)),
+                 'chest': dict(r=(10, 0, 20)), 'neck': dict(r=(0, 0, -8)), 'head': dict(r=(-10, 0, -16))},
+                armW((0.30, -0.25, -0.92), (0.05, -0.80, 0.60)),
+                armRW((-0.10, -0.98, 0.12), (-0.02, -1.0, 0.08)))
+    # follow-through: tiny overshoot, arm still out
+    follow = merge(legs_drive,
+                   {'hips': dict(r=(6, 0, 16), t=(0, -0.06, 0)), 'spine': dict(r=(8, 0, 12)),
+                    'chest': dict(r=(10, 0, 22)), 'neck': dict(r=(0, 0, -9)), 'head': dict(r=(-10, 0, -18))},
+                   armW((0.30, -0.25, -0.92), (0.05, -0.80, 0.60)),
+                   armRW((-0.08, -0.99, 0.05), (-0.02, -1.0, 0.0)))
+    return guard, wind, mid, hit, follow
 
 
-make_clip('hit', 10, False, [(1, hit_pose(0)), (3, hit_pose(1)), (6, hit_pose(0.6)), (10, hit_pose(0))])
-CLIPS.append(dict(name='hit', loop=False, source='se_hit/ne_hit', frames=10))
+_g, _w, _m, _h, _f = punch_keys()
+# 1 guard, 5 wound back, 8 half-way, 10 contact, 12 extended, 19 snapped back to guard
+make_clip('hit', 19, False, [(1, _g), (5, _w), (8, _m), (10, _h), (12, _f), (19, _g)])
+CLIPS.append(dict(name='hit', loop=False, source='se_hit/ne_hit (boxer straight punch, back to front)', frames=19, contact_frame=10))
 
 
 # ---------------------------------------------------------------- roll (23 frames = 69 f; in place)
@@ -909,7 +936,7 @@ fg3d.finish(OUT, NAME, anim_arm=arm, clips=CLIPS, strips=False, notes=(
     'Hero character. Rest pose = T-pose (Unity Humanoid). Naked base mesh Player_Body on Player_Rig. '
     'grip.L/grip.R: non-deforming, head at palm centre, tail +Z: parent hand items there with zero offset '
     '(handle +Z, blade -Y); clips pose the hands so a held tool points correctly (handle perpendicular to forearm). '
-    'hit: sprite tag is a single 100 ms frame; extended to 10 frames (recoil at f3) so it reads in 3D. '
+    'hit: boxer straight right punch, 19 frames (wind-up f5, contact f10, back to guard f19). '
     'roll is in place (2 forward somersaults, f10-55). whirlwind spins the root bone 360 deg per loop (linear keys). '
     'attack_*_l clips are mirrors of the _r clips with the se_attack_l timing (18 f). slash = horizontal sweep '
     'variant derived from the attack frames. Anim strips were rendered with a temporary proxy axe in grip.R/grip.L. '

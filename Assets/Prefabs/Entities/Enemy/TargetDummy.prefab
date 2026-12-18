@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5121764833039721849}
   - component: {fileID: 4932164637874284526}
-  m_Layer: 9
+  m_Layer: 3
   m_Name: ColliderArea
   m_TagString: Untagged
   m_Icon: {fileID: 0}

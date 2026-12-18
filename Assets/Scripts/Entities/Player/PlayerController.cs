@@ -115,9 +115,13 @@ public class PlayerController : MonoBehaviour
         if (driveFacing && moveVelocity.sqrMagnitude > 0.01f) rig.SetFacing(moveVelocity);
     }
 
-    // The body's solid (non-trigger) collider on this object, else any collider.
+    // The body's collider: the "ColliderArea" child by convention, else the solid
+    // (non-trigger) collider on this object, else any collider on it.
     internal static Collider FindBodyCollider(GameObject go)
     {
+        Transform area = go.transform.Find("ColliderArea");
+        if (area != null && area.TryGetComponent(out Collider body)) return body;
+
         Collider fallback = null;
         foreach (Collider c in go.GetComponents<Collider>())
         {

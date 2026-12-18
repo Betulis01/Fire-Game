@@ -90,6 +90,8 @@ public class Tool : MonoBehaviour
     {
         ToolKind.Sword => "slash",
         ToolKind.Axe => "hack",
+        ToolKind.Fist => "punch",
+        ToolKind.Bow => "bow",
         _ => null,
     };
 

@@ -53,104 +53,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.1377101, y: 2.2326398, z: 0.123438835}
   m_Center: {x: -0.017864466, y: 1.1163199, z: 0.10094023}
---- !u!1 &3435427800967950015
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 489692894024602620}
-  - component: {fileID: 5178477370845020902}
-  - component: {fileID: 4922020379565920908}
-  - component: {fileID: 8717191207757775548}
-  m_Layer: 11
-  m_Name: Occluder
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &489692894024602620
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3435427800967950015}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 8477599328861590345}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5178477370845020902
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3435427800967950015}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 86823f9459264ae7aece5249228a57db, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::OccluderFade
-  fadedAlpha: 0.45
-  fadeSpeed: 4
-  fadeMaterial: {fileID: 0}
-  targets: []
---- !u!65 &4922020379565920908
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3435427800967950015}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.8970197, y: 2.2326398, z: 2.9226017}
-  m_Center: {x: 0.02426815, y: 1.1163199, z: 1.5017875}
---- !u!54 &8717191207757775548
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3435427800967950015}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 0
-  m_IsKinematic: 1
-  m_Interpolate: 0
-  m_Constraints: 126
-  m_CollisionDetection: 0
 --- !u!1 &4749449456151482961
 GameObject:
   m_ObjectHideFlags: 0
@@ -173,6 +75,7 @@ GameObject:
   - component: {fileID: 8981362872442376133}
   - component: {fileID: 8337692366861234109}
   - component: {fileID: 3918609745082735513}
+  - component: {fileID: 8606078462368723022}
   m_Layer: 6
   m_Name: Grey Alder
   m_TagString: Untagged
@@ -195,7 +98,6 @@ Transform:
   m_Children:
   - {fileID: 1370702763101118401}
   - {fileID: 8321555764355061064}
-  - {fileID: 489692894024602620}
   - {fileID: 1281878949508986853}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -399,6 +301,22 @@ MonoBehaviour:
   gripL: {fileID: 0}
   lightAnchor: {fileID: 0}
   turnSpeed: 0
+--- !u!114 &8606078462368723022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4749449456151482961}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86823f9459264ae7aece5249228a57db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OccluderFade
+  fadedAlpha: 0.45
+  fadeSpeed: 4
+  fadeMaterial: {fileID: 2100000, guid: 9dbc6cf1d34e42a4887f8ce652c25d21, type: 2}
+  targets: []
 --- !u!1 &8939883893667941428
 GameObject:
   m_ObjectHideFlags: 0

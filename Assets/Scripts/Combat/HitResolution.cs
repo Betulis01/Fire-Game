@@ -14,8 +14,8 @@ public static class HitResolution
     {
         hit = default;
 
-        Hurtbox hb = col.GetComponentInParent<Hurtbox>();
-        if (hb == null || hb.Health == null || hb.Owner == owner || !hb.CanBeHit) return false;
+        // only the registered hurt collider counts, not the entity's body / interact areas
+        if (!Hurtbox.TryGet(col, out Hurtbox hb) || hb.Health == null || hb.Owner == owner || !hb.CanBeHit) return false;
 
         hit = Deliver(hb, owner, attack, hb.HurtCollider.ClosestGroundPoint(center));
         return true;

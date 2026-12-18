@@ -265,6 +265,12 @@ The old setup was clunky in five ways, all fixed by Phases 1–7:
 - **Hold Q:** the ghost shows where it will land (up to 3 units away). Release or left click throws it in an arc (`ThrownItem`), Y-sorted by the ground under it. It lands in a receiver if it falls in one, so a log thrown into the fire becomes fuel.
 - **Q acts on the hand filled last.** Bag items keep their drag route.
 
+### Rotating a placement ghost (built; needs a play test)
+
+- While a build ghost follows the cursor, the scroll wheel turns it in 16 steps of 22.5°: up turns right (clockwise), down turns left. The built structure keeps that heading.
+- The wheel doesn't swap loadout sets during this; Tab still does.
+- Mouse only (no gamepad binding), and only for build ghosts, not the throw ghost.
+
 ### Skill targeting: arm, then click (built; needs a play test)
 
 **One rule: the gold highlight is always what your next left click hits.** Normally that's the swing; with a skill armed, it's the skill.

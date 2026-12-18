@@ -105,6 +105,7 @@ GameObject:
   - component: {fileID: 4518767087932181366}
   - component: {fileID: 3477192601798806532}
   - component: {fileID: 8972836275485335631}
+  - component: {fileID: 6547059752006521674}
   m_Layer: 6
   m_Name: Iron Ore
   m_TagString: Untagged
@@ -127,7 +128,6 @@ Transform:
   m_Children:
   - {fileID: 6445713059805398691}
   - {fileID: 8614062144113722432}
-  - {fileID: 7481847158813774866}
   - {fileID: 6023397889561311692}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -328,47 +328,13 @@ MonoBehaviour:
   gripL: {fileID: 0}
   lightAnchor: {fileID: 0}
   turnSpeed: 0
---- !u!1 &7390303684534494413
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7481847158813774866}
-  - component: {fileID: 4162446155757634227}
-  - component: {fileID: 2651087804608191090}
-  - component: {fileID: 615057928793721235}
-  m_Layer: 11
-  m_Name: Occluder
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7481847158813774866
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7390303684534494413}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2061018066649538231}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4162446155757634227
+--- !u!114 &6547059752006521674
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7390303684534494413}
+  m_GameObject: {fileID: 4807327900664854772}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 86823f9459264ae7aece5249228a57db, type: 3}
@@ -376,56 +342,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::OccluderFade
   fadedAlpha: 0.45
   fadeSpeed: 4
-  fadeMaterial: {fileID: 0}
+  fadeMaterial: {fileID: 2100000, guid: 9dbc6cf1d34e42a4887f8ce652c25d21, type: 2}
   targets: []
---- !u!65 &2651087804608191090
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7390303684534494413}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.68294144, y: 0.69560313, z: 0.9379939}
-  m_Center: {x: -0.0015158653, y: 0.34780157, z: 0.462825}
---- !u!54 &615057928793721235
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7390303684534494413}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 0
-  m_IsKinematic: 1
-  m_Interpolate: 0
-  m_Constraints: 126
-  m_CollisionDetection: 0
 --- !u!1 &8871351829821241250
 GameObject:
   m_ObjectHideFlags: 0

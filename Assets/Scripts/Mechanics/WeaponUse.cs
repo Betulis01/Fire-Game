@@ -11,7 +11,7 @@ using UnityEngine;
 // whatever is "in" it -- a held weapon, or its default fists when empty
 // (Hands.ActiveItem hides that distinction). Each is a GameObject with a Tool
 // (stats) plus either a MeleeWeapon (aimed strike cone) or a RangedWeapon (fires a
-// projectile); a hand holding neither (e.g. wood) can't swing. The swing plays
+// projectile, and never strikes even with a MeleeWeapon beside it); a hand holding neither (e.g. wood) can't swing. The swing plays
 // an attack animation; the hit/shot lands when that clip's Animation Event
 // calls OnAttackHit. Swing rate is gated by the attack clip itself finishing
 // (animator.IsAttacking), not a weapon stat.
@@ -82,6 +82,9 @@ public class WeaponUse : MonoBehaviour
     bool chargeReadyRaised;
     float chargeStart;
     public bool IsCharging => charging;
+    // Charging with the swing direction not yet latched (OnAttackSwing): the player
+    // keeps turning with the aim.
+    public bool IsAiming => charging && !pending.aimed;
 
     // The swing's moments, for the audio layer (WeaponAudio): armed on the press, the
     // charge reaching a guaranteed heavy, the release deciding light or heavy, the
@@ -187,7 +190,8 @@ public class WeaponUse : MonoBehaviour
         dir = Vector2.zero;
 
         GameObject item = IsLocked(side) ? null : hands.ActiveItem(side);
-        if (item == null || !item.TryGetComponent(out tool) || !item.TryGetComponent(out melee))
+        if (item == null || item.TryGetComponent(out RangedWeapon _)
+            || !item.TryGetComponent(out tool) || !item.TryGetComponent(out melee))
         {
             melee = null;
             tool = null;
@@ -264,6 +268,8 @@ public class WeaponUse : MonoBehaviour
         if (weapon == null || !weapon.TryGetComponent(out Tool tool)) return false;
         weapon.TryGetComponent(out MeleeWeapon melee);
         weapon.TryGetComponent(out RangedWeapon ranged);
+        // a ranged weapon never strikes: only its projectile deals damage
+        if (ranged != null) melee = null;
         if (melee == null && ranged == null) return false;
 
         hitLanded = false;

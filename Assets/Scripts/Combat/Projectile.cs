@@ -33,6 +33,7 @@ public class Projectile : MonoBehaviour
     float baseSpeed;
     Vector2 spawnPos;
     float maxRange;
+    bool spent;   // hit something: Destroy is deferred, so more triggers can still arrive
 
     // For the audio layer (on this projectile's prefab): fired, struck a hurtbox (the
     // victim's point), and spent its range without hitting anything (where it fell).
@@ -74,9 +75,10 @@ public class Projectile : MonoBehaviour
 
     void OnTriggerEnter(Collider col)
     {
-        if (((1 << col.gameObject.layer) & hurtboxLayers) == 0) return;
+        if (spent || ((1 << col.gameObject.layer) & hurtboxLayers) == 0) return;
         if (!HitResolution.TryHit(col, owner, attack, transform.GroundPos(), out HitInfo hit)) return;
 
+        spent = true;
         HitResolution.NotifyAttacker(owner, attack, hit.point);
         HitSomething?.Invoke(hit.point);
         Destroy(gameObject);
