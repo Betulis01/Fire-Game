@@ -12,7 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 24201f24c8313df4cba2dde16279c865, type: 3}
   m_Name: sfx_bow_release
   m_EditorClassIdentifier: Assembly-CSharp::SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: acc405e9949521b469954444b2fc4a18, type: 3}
+  - {fileID: 8300000, guid: 2c65227433fb6eb45b04ca7d9df1bc5e, type: 3}
   selection: 0
   tier: 2
   duckOthers: 0

@@ -262959,7 +262959,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DayNightCycle
   dayLengthSeconds: 300
-  startHour: 18.4
+  startHour: 6.3
   dawnHour: 5
   morningHour: 8
   noonHour: 12

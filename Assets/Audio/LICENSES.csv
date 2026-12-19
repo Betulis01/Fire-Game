@@ -225,3 +225,8 @@ sfx_item_wood_heavy_pickup_02.wav,D,,CC0,,from WoodLogHandling2.wav; high-passed
 sfx_item_wood_heavy_pickup_03.wav,D,,CC0,,from WoodLogHandling3.wav; high-passed 150 Hz
 sfx_player_throw_01.wav,?,,CC0,,from Swoosh.MP3; high-passed 150 Hz
 sfx_wolf_bite_01.wav,?,,CC0,,from mixkit-wolf-attack-1773.mp3
+sfx_bow_draw_01.wav,k,,CC0,,from WEAPBow_Bow Handling 01_KRST.wav; high-passed 150 Hz
+sfx_bow_draw_02.wav,k,,CC0,,from WEAPBow_Bow Handling 02_KRST.wav; high-passed 150 Hz
+sfx_bow_draw_03.wav,k,,CC0,,from WEAPBow_Bow Handling 03_KRST.wav; high-passed 150 Hz
+sfx_bow_release_01.wav,k,,CC0,,from WEAPArro_Impact Arrow 03_KRST.wav
+sfx_bow_release_02.wav,k,,CC0,,from WEAPArro_Impact Arrow 02_KRST.wav

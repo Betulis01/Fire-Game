@@ -12,7 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 24201f24c8313df4cba2dde16279c865, type: 3}
   m_Name: sfx_bow_draw
   m_EditorClassIdentifier: Assembly-CSharp::SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 7929fbeb0ebb593468889e6104a1c0fd, type: 3}
+  - {fileID: 8300000, guid: 21b8153d21d02a84fb0c3b549a0ac29e, type: 3}
+  - {fileID: 8300000, guid: 9d1cd6785a941d645a09573eee751195, type: 3}
   selection: 0
   tier: 6
   duckOthers: 0
@@ -23,7 +26,7 @@ MonoBehaviour:
   output: {fileID: -4088470806291835119, guid: cd951bceb6e00d2449ad079e38eb4084, type: 2}
   space: 0
   rangeScale: 1
-  loop: 1
+  loop: 0
   ignorePause: 0
   cooldown: 0
   maxVoices: 8

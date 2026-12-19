@@ -5,7 +5,8 @@ using UnityEngine;
 // the back while carrying, drawing again) and the skill slots, and plays the swinging
 // item's own sounds (its ToolAudio), else the shared defaults below. The impact of a hit
 // isn't here: that's the victim's (SurfaceAudio).
-//   charge   a rising loop while the attack is held past a beat (a bow's draw), the
+//   charge   while the attack is held past a beat: a rising loop, or a sound that
+//            plays once (a bow's draw; its event isn't a loop), cut on release; the
 //            ready ting once a heavy is guaranteed (the camera zooms in then too)
 //   swing    the light or heavy whoosh on the swing frame
 //   glance   a swing that only met things it can't damage
@@ -32,8 +33,9 @@ public class WeaponAudio : MonoBehaviour
     Loadout loadout;
     Hands hands;
     ActiveSkillSlots skills;
-    Tool charging;          // the armed swing's tool while its charge loop may play
-    SoundHandle chargeLoop;
+    Tool charging;          // the armed swing's tool while its charge sound may play
+    SoundHandle chargeSound;
+    bool chargePlayed;      // a non-looping charge sound has had its one play
 
     void Awake()
     {
@@ -75,8 +77,9 @@ public class WeaponAudio : MonoBehaviour
         StopCharge();
     }
 
-    // The charge loop follows the hold: it starts after a beat and rises to full as the
-    // charge reaches a heavy; any end of the charge stops it.
+    // The charge sound follows the hold: it starts after a beat, and any end of the
+    // charge stops it. A loop rises to full as the charge reaches a heavy; anything
+    // else plays through once.
     void Update()
     {
         if (charging == null) return;
@@ -85,17 +88,29 @@ public class WeaponAudio : MonoBehaviour
 
         ToolSounds s = ToolAudio.Of(charging);
         if (s == null || s.chargeLoop == null) return;
-        if (!chargeLoop.IsValid) chargeLoop = Sfx.PlayLoop(s.chargeLoop, transform, 0f);
-        chargeLoop.SetVolume(Mathf.Lerp(0.3f, 1f, weaponUse.ChargeProgress), 0.05f);
+        if (!s.chargeLoop.loop)
+        {
+            if (chargePlayed) return;
+            chargePlayed = true;
+            chargeSound = Sfx.Play(s.chargeLoop, transform);
+            return;
+        }
+        if (!chargeSound.IsValid) chargeSound = Sfx.PlayLoop(s.chargeLoop, transform, 0f);
+        chargeSound.SetVolume(Mathf.Lerp(0.3f, 1f, weaponUse.ChargeProgress), 0.05f);
     }
 
     void StopCharge()
     {
         charging = null;
-        chargeLoop.Stop(0.08f);
+        chargeSound.Stop(0.08f);
     }
 
-    void OnArmed(HandSide side, Tool tool) => charging = tool;
+    void OnArmed(HandSide side, Tool tool)
+    {
+        StopCharge();
+        charging = tool;
+        chargePlayed = false;
+    }
 
     void OnChargeReady(Tool tool) => Sfx.Play(Pick(ToolAudio.Of(tool)?.chargeReady, chargeReady), transform);
 

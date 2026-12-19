@@ -291,5 +291,5 @@
   }
  },
  "notes": "Hero character. Rest pose = T-pose (Unity Humanoid). Naked base mesh Player_Body on Player_Rig. grip.L/grip.R: non-deforming, head at palm centre, tail +Z: parent hand items there with zero offset (handle +Z, blade -Y); clips pose the hands so a held tool points correctly (handle perpendicular to forearm). hit: sprite tag is a single 100 ms frame; extended to 10 frames (recoil at f3) so it reads in 3D. roll is in place (2 forward somersaults, f10-55). whirlwind spins the root bone 360 deg per loop (linear keys). attack_*_l clips are mirrors of the _r clips with the se_attack_l timing (18 f). slash = horizontal sweep variant derived from the attack frames. Anim strips were rendered with a temporary proxy axe in grip.R/grip.L. Gear meshes Player_Pants / Player_Bag / Player_Helmet are skinned to the same rig and exported in the FBX; Unity PaperDoll hides them until the matching EquipSlot (Legs / Bag / Head) is worn. Grip aim: idle/run hold tools 45 deg forward-down; attack clips keep the tool pointing upward.",
- "synced_from_blender": "2026-12-18 23:04:18"
+ "synced_from_blender": "2026-12-18 23:51:19"
 }

@@ -172,7 +172,7 @@ The **impact** is the victim's sound (§13). The weapon only owns the whoosh, th
 | `sfx_sword_swing_heavy` | Iron Sword | Heavy | Long, singing sweep. | 2 | 1× | P3 |
 | `sfx_torch_swing` | Torch, Sap Torch | Swing | Whoosh **plus a flame "fwoom"** as the fire is dragged through the air. | 3 | 1× | P1 |
 | `sfx_dualwield_combo` | Two melee weapons, L-R-L combo (`ItemUser`) | Each swing | Uses each weapon's swing. Raise the pitch slightly per combo step for rhythm. | — | — | P2 |
-| `sfx_bow_draw` | Bow (two-handed) | Press / charging | Wood creak plus string stretch, lengthening with the charge. | 2 | layer | P3 |
+| `sfx_bow_draw` | Bow (two-handed) | Press / charging | Wood creak plus string stretch, lengthening with the charge. | 2 | 1× | P3 |
 | `sfx_bow_ready` | Bow | Full charge (the longest range) | Taut creak peak (the `sfx_swing_charge_ready` cue for the bow). | 1 | 1× | P3 |
 | `sfx_bow_release` | Bow | `OnAttackHit` fires the arrow | String twang plus a thump. Louder when more charged. | 3 | 1× | P3 |
 | `sfx_arrow_flight` | Arrow (`Projectile`) | While flying | Short whizz that fades as it slows over the last third of its range. | 2 | loop | P3 |

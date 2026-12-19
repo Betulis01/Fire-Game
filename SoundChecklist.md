@@ -89,7 +89,7 @@ Every sound event in the game, by `sound.md` section. Tick a box once the event 
 - [ ] `sfx_pickaxe_swing_heavy` **P2** ×2 — Stone Pickaxe — When: Heavy — Deeper overhead whoosh plus a grunt.
 - [ ] `sfx_arrow_drop` **P3** ×2 — Arrow — When: Speed below the floor, despawns — Soft "fff-tk" into the snow.
 - [ ] `sfx_arrow_flight` **P3** ×2 🔁 — Arrow (Projectile) — When: While flying — Short whizz that fades as it slows over the last third of its range.
-- [ ] `sfx_bow_draw` **P3** ×2 🔁 — Bow (two-handed) — When: Press / charging — Wood creak plus string stretch, lengthening with the charge.
+- [ ] `sfx_bow_draw` **P3** ×2 — Bow (two-handed) — When: Press / charging — Wood creak plus string stretch, lengthening with the charge.
 - [ ] `sfx_bow_ready` **P3** ×1 — Bow — When: Full charge (the longest range) — Taut creak peak (the sfx_swing_charge_ready cue for the bow).
 - [ ] `sfx_bow_release` **P3** ×3 — Bow — When: OnAttackHit fires the arrow — String twang plus a thump. Louder when more charged.
 - [ ] `sfx_shield_block` **P3** ×3 — Shield — When: A hit arrives while blocking (Health.OnHit with DamageReduction) — Big wooden THUNK plus a grunt. It replaces the flesh impact.
