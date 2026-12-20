@@ -4,9 +4,10 @@ using UnityEngine;
 // What the player is wearing, one item per EquipSlot. Gear is worn out of the bag
 // (Inventory.UseSlot / EquipToBody) or straight off the ground with a Hold E
 // (Inventory.TryEquipFromWorld), and taking it off puts it back into the bag -- never
-// onto the ground; with no room in the bag it stays on. A bag is never taken off,
-// only swapped by wearing another one (the contents carry over). The player starts
-// wearing startingGear (the Pouch).
+// onto the ground; with no room in the bag it stays on. The bag itself can't go into
+// itself: taking it off sets it down at the player's feet, its contents spilling out
+// with it (wearing another instead carries them over). The player starts wearing
+// startingGear (the Pouch).
 // A worn item is kept as an inactive child of the player, so it's the same object
 // the whole way -- world, bag, worn, and back. PaperDoll draws what's worn. As an
 // IStatSource the worn items' stats count toward the wearer's CharacterStats.
@@ -58,17 +59,19 @@ public class Equipment : MonoBehaviour, IStatSource
         return previous;
     }
 
-    // Take the item off into the bag. False with no room there, and always for the
-    // bag itself (swap it for another instead).
+    // Take the item off into the bag (the bag itself: onto the ground). False with no
+    // room in the bag.
     public bool Unequip(EquipSlot slot)
     {
         GameObject item = worn[(int)slot];
-        if (item == null || slot == EquipSlot.Bag || inventory == null) return false;
-        if (!inventory.HasEmptySlot) return false;
+        if (item == null || inventory == null) return false;
+        bool isBag = slot == EquipSlot.Bag;
+        if (!isBag && !inventory.HasEmptySlot) return false;
 
         worn[(int)slot] = null;
-        inventory.TryAdd(item.GetComponent<WorldItem>());
-        RaiseChanged();
+        if (!isBag) inventory.TryAdd(item.GetComponent<WorldItem>());
+        RaiseChanged();   // without a bag the slots are gone and their contents spill
+        if (isBag) inventory.PutDown(item);
         ItemEvents.RaiseRemoved(item);
         return true;
     }

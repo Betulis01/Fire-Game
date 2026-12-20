@@ -129,7 +129,7 @@ public class NameplateUI : MonoBehaviour
         SetWidth(flash, shown);
         if (layer == null) return;
 
-        foreach (Image edge in frame) edge.color = layer.frameColor;
+        foreach (Image edge in frame) edge.color = Color.black;
         background.color = layer.backgroundColor;
         background.enabled = layer.backgroundColor.a > 0f;
         chipImage.color = layer.chipColor;

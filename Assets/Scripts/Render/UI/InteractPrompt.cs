@@ -39,6 +39,9 @@ public class InteractPrompt : MonoBehaviour
         iconImage = Part<Image>("Icon", rect);
         iconImage.sprite = icon;
         iconImage.enabled = icon != null;
+        var iconOutline = iconImage.gameObject.AddComponent<UnityEngine.UI.Outline>();
+        iconOutline.effectColor = Color.black;
+        iconOutline.effectDistance = new Vector2(1.5f, -1.5f);
 
         // hold bar: a plain quad (no sprite), left-anchored inside its track
         holder = Part<RectTransform>("Hold Bar", rect);

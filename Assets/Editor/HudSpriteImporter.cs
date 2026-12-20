@@ -14,7 +14,7 @@ class HudSpriteImporter : AssetPostprocessor
     const int FrameBorder = 2;
 
     // bump to reimport everything in Folder after changing the rules below
-    public override uint GetVersion() => 4;
+    public override uint GetVersion() => 5;
 
     void OnPreprocessTexture()
     {
@@ -36,6 +36,13 @@ class HudSpriteImporter : AssetPostprocessor
         string name = System.IO.Path.GetFileNameWithoutExtension(assetPath);
         settings.spriteBorder = System.Array.IndexOf(SlicedFrames, name) >= 0 ? Vector4.one * FrameBorder : Vector4.zero;
         ti.SetTextureSettings(settings);
+
+        // the slot silhouettes are smooth art drawn large and shown small
+        if (name.StartsWith("slot_icon_"))
+        {
+            ti.filterMode = FilterMode.Bilinear;
+            ti.mipmapEnabled = true;
+        }
     }
 
     // --- Long Dark recolour: the PNGs keep the old mockup palette; it is remapped here at

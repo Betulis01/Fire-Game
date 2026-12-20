@@ -271,6 +271,20 @@ The old setup was clunky in five ways, all fixed by Phases 1–7:
 - The wheel doesn't swap loadout sets during this; Tab still does.
 - Mouse only (no gamepad binding), and only for build ghosts, not the throw ghost.
 
+### Menu panel, stats and icons (built; needs a play test)
+
+- **One panel** with Character / Crafting / Skills tabs at its top centre. F opens it on Character, the workbench on Crafting.
+- **Character stats** are always all shown (no Details button).
+- **Character model:** a live 3D copy of the player with worn gear and drawn items.
+- **Item icons** are rendered from the item models (Tools/HUD/Render Item Icons; re-run when a model changes).
+- **Workbench menu** (E) lists only workbench recipes, with no Hands / Workbench sub-tabs.
+- **Equipment and loadout boxes** have their own background art (`equip_slot_64`, `equip_slot_64x46`).
+- **Slot markers** are smooth silhouettes (`slot_icon_*`); the loadout shows a sword and a shield.
+- **The bag can be taken off** (click it): it's set down at your feet and its contents spill. With no bag there are no bag slots.
+- **Bag slot** sits under the loadout row, over the bag's contents. A bag's tooltip shows its slot count.
+- **Black outlines** on all UI and text (`UiOutlines`, applied at runtime).
+- **Corner readouts:** a thicker warmth ring with a taller health bar under it. No state word or outside temperature.
+
 ### Skill targeting: arm, then click (built; needs a play test)
 
 **One rule: the gold highlight is always what your next left click hits.** Normally that's the swing; with a skill armed, it's the skill.

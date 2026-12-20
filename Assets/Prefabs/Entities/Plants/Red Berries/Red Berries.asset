@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Red Berries
   displayName: Red Berries
   prefab: {fileID: 538836685, guid: 2feed62ff7b4b1956dbc282c7cff0229, type: 3}
-  icon: {fileID: 5099347588087313536, guid: 5b37d7a6007d65d42b3c112647538892, type: 3}
+  icon: {fileID: 21300000, guid: c479c6d09d8a0784ba163c465ea6b710, type: 3}
   size: 0
+  handedness: 0
   sounds: {fileID: 11400000, guid: bcb069aa0c07eca45b117a4d845bae03, type: 2}

@@ -3,6 +3,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+// Opened at a station (ShowStation) it lists only that station's recipes, without the
+// sub-tabs.
 // Crafting tab: sub-tabs "Hands" (recipes that need no workbench) and "Workbench",
 // over a grid of blueprint boxes built from the player's RecipeBook. Hovering a box
 // shows the recipe's name and ingredients to the right of the grid; clicking it
@@ -29,6 +31,7 @@ public class CraftingTabUI : MonoBehaviour
     readonly List<BlueprintCellUI> cells = new();
     readonly List<IngredientRowUI> rows = new();
     bool workbench;
+    bool atStation;
     float nextRefresh;
 
     void Awake()
@@ -49,6 +52,29 @@ public class CraftingTabUI : MonoBehaviour
         if (Time.unscaledTime < nextRefresh) return;
         nextRefresh = Time.unscaledTime + refreshInterval;
         RefreshAvailability();
+    }
+
+    // The workbench's own menu: its recipes only, no Hands tab to switch to.
+    public void ShowStation()
+    {
+        atStation = true;
+        SetTabsShown(false);
+        SelectLocation(true);
+    }
+
+    // Back to the ordinary menu (the panel closed).
+    public void LeaveStation()
+    {
+        if (!atStation) return;
+        atStation = false;
+        workbench = false;
+        SetTabsShown(true);
+    }
+
+    void SetTabsShown(bool on)
+    {
+        handsTab.gameObject.SetActive(on);
+        workbenchTab.gameObject.SetActive(on);
     }
 
     public void SelectLocation(bool atWorkbench)

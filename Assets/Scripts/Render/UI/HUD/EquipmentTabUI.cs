@@ -3,9 +3,9 @@ using UnityEngine;
 // Player tab's gear boxes: one EquipSlotUI per worn slot and one LoadoutSlotUI per
 // loadout slot (sets A and B, Main Hand and Off Hand). Gear goes on from the bag
 // below (click or drag a bag slot); clicking a filled box (left or right) takes the
-// item off into the bag, or does nothing when the bag has no room. Loadout items also drag between the
-// loadout boxes and back into the bag (LoadoutSlotUI). The worn bag can't be taken off,
-// only swapped by wearing another bag.
+// item off into the bag, or does nothing when the bag has no room; the bag itself is set
+// down on the ground (Equipment.Unequip). Loadout items also drag between the loadout
+// boxes and back into the bag (LoadoutSlotUI).
 public class EquipmentTabUI : MonoBehaviour
 {
     [SerializeField] HudRoot root;

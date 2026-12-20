@@ -437,6 +437,9 @@ public class Inventory : MonoBehaviour
         slots[slot] = new Stack { item = item, count = count };
     }
 
+    // An item the player has let go of (a bag taken off), set down at their feet.
+    public void PutDown(GameObject item) => Place(item, transform.position);
+
     // Items rest on the ground at pos's ground point (WorldItem.RestOnGround).
     static void Place(GameObject item, Vector3 pos)
     {

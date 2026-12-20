@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Sap Torch
   displayName: Sap Torch
   prefab: {fileID: 4906144326694474802, guid: b7eada7f50eb8c145bbe4b1874b869c7, type: 3}
-  icon: {fileID: -317825125816557920, guid: 08b5e86fdefada24a9fb3c117504deed, type: 3}
+  icon: {fileID: 21300000, guid: 1f36d92f3875c4245adbbfbea4a16200, type: 3}
   size: 0
+  handedness: 0
   sounds: {fileID: 11400000, guid: a78195a6d6b373848a955e9aaaf55837, type: 2}

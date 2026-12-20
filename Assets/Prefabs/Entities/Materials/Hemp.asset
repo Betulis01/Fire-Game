@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Hemp
   displayName: Hemp
   prefab: {fileID: 449804582166282785, guid: efd97ca2fabe92a4799abb55101d6729, type: 3}
-  icon: {fileID: -317825125816557920, guid: 4d40e9ca29f6ffa4e8944cf725297251, type: 3}
+  icon: {fileID: 21300000, guid: 62f3bc17f5afbff4eaf33de585ef8752, type: 3}
   size: 0
+  handedness: 0
   sounds: {fileID: 11400000, guid: b907af647278a9d418540a913cd1cff3, type: 2}

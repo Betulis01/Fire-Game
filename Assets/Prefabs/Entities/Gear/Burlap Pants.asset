@@ -15,6 +15,7 @@ MonoBehaviour:
   id: BurlapPants
   displayName: Burlap Pants
   prefab: {fileID: 449804582166282785, guid: 16a9bf991f424c3b87180020acf50a77, type: 3}
-  icon: {fileID: -2685855860178070752, guid: 332edefdd70e4fe4a9454bfb41b591e2, type: 3}
+  icon: {fileID: 21300000, guid: 24b3972903176174bbb44b36b3f6f904, type: 3}
   size: 0
+  handedness: 0
   sounds: {fileID: 11400000, guid: 928014faa47ec8a459be73ae77d31c41, type: 2}

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: Bow
   displayName: Bow
   prefab: {fileID: 3462038774614361535, guid: f368b5d0f12f633449ddd146034d0a12, type: 3}
-  icon: {fileID: -317825125816557920, guid: c10b27553974aa944ad4f1d012935198, type: 3}
+  icon: {fileID: 21300000, guid: c68539de904b32943b6231402bea791d, type: 3}
   size: 0
   handedness: 2
   sounds: {fileID: 11400000, guid: a78195a6d6b373848a955e9aaaf55837, type: 2}

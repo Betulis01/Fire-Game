@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// E at the workbench opens the F menu on Crafting -> Workbench (or closes it again).
+// E at the workbench opens the menu on Crafting with its recipes only (or closes it again).
 // Being near it is what unlocks the workbench recipes (Station, CraftingController).
 public class WorkbenchInteractable : Interactable
 {
@@ -19,7 +19,7 @@ public class WorkbenchInteractable : Interactable
         }
         else
         {
-            menu.OpenCrafting(atWorkbench: true);
+            menu.OpenWorkbench();
             Opened?.Invoke();
         }
         return true;

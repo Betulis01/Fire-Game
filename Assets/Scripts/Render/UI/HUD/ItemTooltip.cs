@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 
 // Hover tooltip for an item (bag, loadout and equipment boxes -- see ItemHoverTooltip):
-// its name, the stats it gives while worn and, for a weapon, its damage. Drawn in
+// its name, the stats it gives while worn, a bag's slot count and, for a weapon, its damage. Drawn in
 // the 9-sliced tooltip_frame sized to its lines, following the pointer and kept on
 // screen. Lines are pooled clones of a template placed on whole pixels, so the
 // bitmap font stays crisp. Never blocks raycasts (it would steal the hover).
@@ -114,6 +114,9 @@ public class ItemTooltip : MonoBehaviour
             if (tool.heavy != null && tool.heavy.damageCoefficient > 0f)
                 lines.Add($"Heavy {tool.heavy.damageCoefficient * 100f:0}%");
         }
+
+        if (item.TryGetComponent(out Bag bag))
+            lines.Add(bag.capacity == 1 ? "1 slot" : $"{bag.capacity} slots");
 
         if (item.TryGetComponent(out Equippable gear))
         {

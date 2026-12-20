@@ -15,6 +15,7 @@ using Object = UnityEngine.Object;
 //   Tools/HUD/Build HUD Font    -> Fonts/BarlowCondensed/Barlow Condensed SDF.asset (dynamic TMP font)
 //   Tools/HUD/Build HUD         -> Prefabs/UI/HUD.prefab, the Axe skill tree, the
 //                                  player's XP components, and Camp.unity's canvas
+//   Tools/HUD/Render Item Icons -> Sprites/Icons/Items (ItemIconRenderer)
 //
 // Build HUD is safe to re-run and is the source of truth for the layout: it
 // overwrites HUD.prefab, so tweak the numbers here rather than the prefab.
@@ -27,7 +28,6 @@ static class HudBuilder
     const string PrefabPath = "Assets/Prefabs/UI/HUD.prefab";
     const string PlayerPrefabPath = "Assets/Prefabs/Entities/Player/Player.prefab";
     const string AxeTreePath = "Assets/Prefabs/Skills/Axe Skill Tree.asset";
-    const string BagIconPath = "Assets/Sprites/Gear/Small_bag_icon.aseprite";
 
     // Barlow Condensed is a smooth font, so sizes are free (the old pixel font needed
     // multiples of 8). Cap height is 0.7 em and the ascender 1.0 em, so with TopLeft
@@ -341,16 +341,18 @@ static class HudBuilder
     // (top right). Small, low-contrast and out of the way, like the game they come from. ---
 
     const int RingSize = 96;
-    const int RingX = 48, RingY = 936;   // top-left of the ring, mockup pixels
+    const int RingThickness = 10;
+    const int RingX = 48, RingY = 892;   // top-left of the ring, mockup pixels
+    const int HealthWidth = 180, HealthHeight = 10;
 
     static void BuildStats(Transform parent, HudRoot hud)
     {
         RectTransform stats = Child("Stats", parent);
         Stretch(stats);
 
-        // warmth ring + state word + outside temperature
-        Image ringBack = Img("Warmth Ring Back", stats, Ring("ring_back", RingSize, 5, new Color(0.75f, 0.83f, 0.87f, 0.30f)), RingX, RingY);
-        Image ringFill = Img("Warmth Ring Fill", stats, Ring("ring_fill", RingSize, 5, Ember), RingX, RingY);
+        // warmth ring
+        Image ringBack = Img("Warmth Ring Back", stats, Ring("ring_back", RingSize, RingThickness, new Color(0.75f, 0.83f, 0.87f, 0.30f)), RingX, RingY);
+        Image ringFill = Img("Warmth Ring Fill", stats, Ring("ring_fill", RingSize, RingThickness, Ember), RingX, RingY);
         ringBack.rectTransform.sizeDelta = ringFill.rectTransform.sizeDelta = new Vector2(RingSize, RingSize);
         ringFill.type = Image.Type.Filled;
         ringFill.fillMethod = Image.FillMethod.Radial360;
@@ -358,24 +360,21 @@ static class HudBuilder
         ringFill.fillClockwise = true;
         ringFill.fillAmount = 1f;
 
-        TMP_Text state = Text("Warmth State", stats, "Warm", RingX + RingSize + 16, RingY + 6, 200, Big, Ember, outline: true);
-        TMP_Text temp = Text("Outside Temperature", stats, "", RingX + RingSize + 16, RingY + 40, 240, Small, Light, outline: true);
-
-        // health: a thin line with the numbers beside it
-        int lineX = RingX + RingSize + 16, lineY = RingY + 76;
+        // health: a bar under the ring with the numbers beside it
+        int lineX = RingX, lineY = RingY + RingSize + 16;
         Image lineBack = Img("Health Back", stats, S("ui_pixel"), lineX, lineY);
-        lineBack.rectTransform.sizeDelta = new Vector2(180, 4);
+        lineBack.rectTransform.sizeDelta = new Vector2(HealthWidth, HealthHeight);
         lineBack.color = new Color(0.75f, 0.83f, 0.87f, 0.30f);
         Image healthFill = Img("Health Fill", stats, S("ui_pixel"), lineX, lineY);
-        healthFill.rectTransform.sizeDelta = new Vector2(180, 4);
+        healthFill.rectTransform.sizeDelta = new Vector2(HealthWidth, HealthHeight);
         healthFill.color = HealthRed;
         healthFill.type = Image.Type.Filled;
         healthFill.fillMethod = Image.FillMethod.Horizontal;
-        TMP_Text health = Text("Health Text", stats, "100/100", lineX + 192, lineY + 2 - CapTop(Small) - Cap(Small) / 2, 120, Small, Light, outline: true);
+        TMP_Text health = Text("Health Text", stats, "100/100", lineX + HealthWidth + 12,
+                               lineY + HealthHeight / 2 - CapTop(Small) - Cap(Small) / 2, 120, Small, Light, outline: true);
 
         Wire(stats.gameObject.AddComponent<PlayerStatsUI>(), ("root", hud), ("healthFill", healthFill), ("healthText", health));
-        Wire(stats.gameObject.AddComponent<WarmthRingUI>(), ("root", hud), ("ringFill", ringFill),
-             ("stateText", state), ("temperatureText", temp));
+        Wire(stats.gameObject.AddComponent<WarmthRingUI>(), ("root", hud), ("ringFill", ringFill));
 
         // the day clock, top right
         const int clockRight = 1872;
@@ -432,56 +431,56 @@ static class HudBuilder
         return sprite;
     }
 
-    // --- floating windows: Character (F), Crafting and Skills. Each is a small framed panel
-    // over the world -- never full screen. Character sits left, Crafting beside it, Skills at
-    // the right; the Character header's buttons open the other two. ---
+    // --- the menu: one small framed panel over the world (never full screen), with
+    // Character, Crafting and Skills pages switched by the tabs at its top centre ---
 
-    const int WindowTop = 110;
-    const int WindowPad = 20;
-    const int TitleHeight = 52;
-
-    // A framed window at (x, y): a dark translucent panel with a thin pale border, a title,
-    // and a hairline under it. Returns the content origin (WindowPad, TitleHeight + WindowPad).
-    static RectTransform Window(string name, Transform parent, int x, int y, int w, int h, string title,
-                                out RectTransform content)
-    {
-        Image frame = Img(name, parent, S("tooltip_frame"), x, y);
-        frame.type = Image.Type.Sliced;
-        frame.rectTransform.sizeDelta = new Vector2(w, h);
-        frame.raycastTarget = true;   // clicks on the panel must not fall through to the world
-
-        Text("Title", frame.transform, title, WindowPad, 12, w - 2 * WindowPad, Big, White, outline: true);
-        Image rule = Img("Rule", frame.transform, S("ui_pixel"), WindowPad, TitleHeight - 4);
-        rule.rectTransform.sizeDelta = new Vector2(w - 2 * WindowPad, 1);
-        rule.color = new Color(0.75f, 0.83f, 0.87f, 0.30f);
-
-        content = Box("Content", frame.transform, WindowPad, TitleHeight + WindowPad, 0, 0);
-        return frame.rectTransform;
-    }
+    const int PanelX = 60, PanelY = 110;
+    const int PanelWidth = 640, PanelHeight = 660;
+    const int PanelPad = 20;
+    const int HeaderHeight = 52;
 
     static void BuildMenu(Transform parent, HudRoot hud, ItemTooltip tooltip)
     {
         RectTransform menu = Child("Menu", parent);
         Stretch(menu);
 
-        const int charW = 600, charH = 590;
-        RectTransform charWin = Window("Character Window", menu, 60, WindowTop, charW, charH, "Character", out RectTransform charPage);
-        RectTransform craftWin = Window("Crafting Window", menu, 690, WindowTop, 640, 470, "Crafting", out RectTransform craftPage);
-        RectTransform skillsWin = Window("Skills Window", menu, 1340, WindowTop, 540, 640, "Skills", out RectTransform skillsPage);
+        Image frame = Img("Panel", menu, S("tooltip_frame"), PanelX, PanelY);
+        frame.type = Image.Type.Sliced;
+        frame.rectTransform.sizeDelta = new Vector2(PanelWidth, PanelHeight);
+        frame.raycastTarget = true;   // clicks on the panel must not fall through to the world
 
-        // header buttons that open the other two windows, right-aligned in the Character title
-        TabButtonUI skillsToggle = TextTab("Skills Button", charWin, WindowPad, 12, "Skills", out int skillsW);
-        TabButtonUI craftToggle = TextTab("Crafting Button", charWin, WindowPad, 12, "Crafting", out int craftW);
-        ((RectTransform)skillsToggle.transform).anchoredPosition = new Vector2(charW - WindowPad - skillsW, -12);
-        ((RectTransform)craftToggle.transform).anchoredPosition = new Vector2(charW - WindowPad - skillsW - 6 - craftW, -12);
+        string[] names = { "Character", "Crafting", "Skills" };
+        var tabs = new TabButtonUI[names.Length];
+        var widths = new int[names.Length];
+        int total = 6 * (names.Length - 1);
+        for (int i = 0; i < names.Length; i++)
+        {
+            tabs[i] = TextTab(names[i] + " Button", frame.transform, 0, 0, names[i], out widths[i]);
+            total += widths[i];
+        }
+        for (int i = 0, x = (PanelWidth - total) / 2; i < names.Length; x += widths[i] + 6, i++)
+            ((RectTransform)tabs[i].transform).anchoredPosition = new Vector2(x, -12);
+
+        Image rule = Img("Rule", frame.transform, S("ui_pixel"), PanelPad, HeaderHeight - 4);
+        rule.rectTransform.sizeDelta = new Vector2(PanelWidth - 2 * PanelPad, 1);
+        rule.color = new Color(0.75f, 0.83f, 0.87f, 0.30f);
+
+        // each page's content is centred in the panel by its own width
+        RectTransform Page(string name, int width) =>
+            Box(name, frame.transform, (PanelWidth - width) / 2, HeaderHeight + PanelPad, width, 0);
+
+        RectTransform charPage = Page("Character Page", 560);
+        RectTransform craftPage = Page("Crafting Page", 600);
+        RectTransform skillsPage = Page("Skills Page", 440);
 
         BuildPlayerPage(charPage, hud, tooltip);
         CraftingTabUI crafting = BuildCraftingPage(craftPage, hud, tooltip);
         BuildSkillsPage(skillsPage, hud);
 
         HudMenu ui = menu.gameObject.AddComponent<HudMenu>();
-        Wire(ui, ("windows", new Object[] { charWin.gameObject, craftWin.gameObject, skillsWin.gameObject }),
-             ("craftingToggle", craftToggle), ("skillsToggle", skillsToggle), ("crafting", crafting));
+        Wire(ui, ("panel", frame.gameObject),
+             ("pages", new Object[] { charPage.gameObject, craftPage.gameObject, skillsPage.gameObject }),
+             ("tabs", new Object[] { tabs[0], tabs[1], tabs[2] }), ("crafting", crafting));
     }
 
     // The bag (not in the mockup): the worn bag's slots at the bottom of the Player
@@ -518,9 +517,10 @@ static class HudBuilder
         return ui;
     }
 
-    // Character window: XP line on top; the armour column, the player model, and the
-    // ring / amulet / bag column below it; the two loadout sets under those; then the bag.
-    // Stats stand right of the model, condensed with a Details toggle.
+    // Character window: XP line on top; the armour column, the player model and the
+    // ring / amulet column below it; the two loadout sets under those; then the bag slot
+    // and what the bag holds.
+    // Stats stand right of the model.
     const int CharTop = 40;   // under the XP line
 
     static void BuildPlayerPage(RectTransform page, HudRoot hud, ItemTooltip tooltip)
@@ -538,9 +538,9 @@ static class HudBuilder
         Wire(page.gameObject.AddComponent<PlayerStatsUI>(), ("root", hud), ("xpFill", xpFill), ("levelText", level));
 
         int E = CharTop;
-        EquipSlotUI head = EquipBox("Head", page, EquipSlot.Head, "slot_64", 0, E, S("equip_ph_head"), 13, 12, tooltip);
-        EquipSlotUI chest = EquipBox("Chest", page, EquipSlot.Chest, "slot_64", 0, E + 67, S("equip_ph_chest"), 10, 12, tooltip);
-        EquipSlotUI legs = EquipBox("Legs", page, EquipSlot.Legs, "slot_64", 0, E + 133, S("equip_ph_legs"), 22, 14, tooltip);
+        EquipSlotUI head = EquipBox("Head", page, EquipSlot.Head, "equip_slot_64", 0, E, "slot_icon_head", tooltip);
+        EquipSlotUI chest = EquipBox("Chest", page, EquipSlot.Chest, "equip_slot_64", 0, E + 67, "slot_icon_chest", tooltip);
+        EquipSlotUI legs = EquipBox("Legs", page, EquipSlot.Legs, "equip_slot_64", 0, E + 133, "slot_icon_legs", tooltip);
 
         // the player model between the columns
         Image modelBack = Img("Model Frame", page, S("tooltip_frame"), 72, E);
@@ -548,13 +548,16 @@ static class HudBuilder
         modelBack.rectTransform.sizeDelta = new Vector2(164, 197);
         modelBack.color = new Color(1f, 1f, 1f, 0.6f);
         RectTransform model = Box("Player Model", modelBack.transform, 0, 0, 164, 197);
-        Wire(model.gameObject.AddComponent<PlayerModelUI>(), ("root", hud));
+        PlayerModelUI preview = model.gameObject.AddComponent<PlayerModelUI>();   // brings its RawImage
+        RawImage portrait = model.GetComponent<RawImage>();
+        portrait.raycastTarget = false;
+        portrait.enabled = false;   // until the preview has a picture
+        Wire(preview, ("root", hud));
 
-        // accessories (no feet slot): bag, ring, amulet
-        EquipSlotUI bag = EquipBox("Bag", page, EquipSlot.Bag, "slot_64x46", 244, E + 5, BagIcon(), 21, 5, tooltip, phScale: 3);
-        bag.transform.Find("Placeholder").GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.25f);
-        EquipSlotUI ring = EquipBox("Ring", page, EquipSlot.Ring, "slot_64x46", 244, E + 53, S("equip_ph_ring"), 16, 5, tooltip);
-        EquipSlotUI amulet = EquipBox("Amulet", page, EquipSlot.Amulet, "slot_64x46", 244, E + 101, S("equip_ph_amulet"), 20, 6, tooltip);
+        // accessories (no feet slot): ring, amulet; the bag sits over its contents, below
+        EquipSlotUI bag = EquipBox("Bag", page, EquipSlot.Bag, "equip_slot_64x46", 0, E + BagSlotY, "slot_icon_bag", tooltip);
+        EquipSlotUI ring = EquipBox("Ring", page, EquipSlot.Ring, "equip_slot_64x46", 244, E + 48, "slot_icon_ring", tooltip);
+        EquipSlotUI amulet = EquipBox("Amulet", page, EquipSlot.Amulet, "equip_slot_64x46", 244, E + 102, "slot_icon_amulet", tooltip);
 
         // loadout sets A and B: Main Hand and Off Hand each, with the mouse button that
         // uses them as the faded placeholder
@@ -563,9 +566,9 @@ static class HudBuilder
         {
             int x = set * LoadoutSetX;
             loadout[set * 2] = LoadoutBox($"Set {(char)('A' + set)} Main Hand", page, set, HandSide.Left, x, E + LoadoutY,
-                                          "hint_mouse_lmb", tooltip);
+                                          "slot_icon_mainhand", tooltip);
             loadout[set * 2 + 1] = LoadoutBox($"Set {(char)('A' + set)} Off Hand", page, set, HandSide.Right, x + 67,
-                                              E + LoadoutY, "hint_mouse_rmb", tooltip);
+                                              E + LoadoutY, "slot_icon_offhand", tooltip);
         }
 
         EquipmentTabUI ui = page.gameObject.AddComponent<EquipmentTabUI>();
@@ -573,26 +576,24 @@ static class HudBuilder
              ("loadoutSlots", loadout));
 
         BuildStatsList(page, hud);
-        BuildBag(page, hud, tooltip, E + 296);
+        BuildBag(page, hud, tooltip, E + BagSlotY + 46 + 10);
     }
 
     // the loadout row sits under the armour column (legs end at 197) and the stats
     // (which end at 210); set B starts where the stats column does
     const int LoadoutY = 216;
+    const int BagSlotY = LoadoutY + 64 + 8;   // under the loadout row, over the bag's slots
     const int LoadoutSetX = 146;
 
     static LoadoutSlotUI LoadoutBox(string name, Transform parent, int set, HandSide side, int x, int y, string hint,
                                     ItemTooltip tooltip)
     {
-        Image box = Img(name, parent, S("slot_64"), x, y);
+        Image box = Img(name, parent, S("equip_slot_64"), x, y);
         box.raycastTarget = true;
         NoNavigation(box.gameObject.AddComponent<Button>());
         box.gameObject.AddComponent<CanvasGroup>();   // dims the inactive set
 
-        Sprite hintSprite = S(hint);
-        Vector2 size = hintSprite.rect.size;
-        Image ph = Img("Placeholder", box.transform, hintSprite, (64 - (int)size.x) / 2, (64 - (int)size.y) / 2);
-        ph.color = new Color(1f, 1f, 1f, 0.25f);
+        Image ph = SlotIcon(box, hint);
         Image icon = CenteredIcon(box.transform);
         ItemMeterUI meter = ItemMeter(box);
 
@@ -602,10 +603,10 @@ static class HudBuilder
         return ui;
     }
 
-    // Character stats right of the model: Health, Warmth and Armour always, then a Details
-    // toggle that reveals the other eight rows (attributes first, then what they turn
-    // into). Rows are CharacterStatsUI.Row-indexed; the three summary rows reuse the
-    // MaxHealth, ColdResistance and Armor values under their own labels.
+    // Character stats right of the model, always all of them: Health, Warmth and Armour
+    // first, then the attributes and what they turn into. Rows are CharacterStatsUI.Row-
+    // indexed; the three summary rows reuse the MaxHealth, ColdResistance and Armor
+    // values under their own labels.
     const int StatsX = 336;
     const int StatsWidth = 224;
     const int StatRowStep = 22;
@@ -615,49 +616,42 @@ static class HudBuilder
     {
         string[] labels = CharacterStatsUI.Labels;
         var values = new Object[labels.Length];
-        int top = CharTop + 4;
+        int y = CharTop + 4;
 
-        void Row(Transform parent, int row, string label, int y)
+        void Row(int row, string label)
         {
-            Text(label + " Label", parent, label, StatsX, y - CapTop(Small), StatsWidth, Small, Light, outline: true);
-            values[row] = Text(label + " Value", parent, "0", StatsX, y - CapTop(Small), StatsWidth, Small, White,
+            Text(label + " Label", page, label, StatsX, y - CapTop(Small), StatsWidth, Small, Light, outline: true);
+            values[row] = Text(label + " Value", page, "0", StatsX, y - CapTop(Small), StatsWidth, Small, White,
                                outline: true, align: TextAlignmentOptions.TopRight);
+            y += StatRowStep;
         }
 
-        int y = top;
-        Row(page, (int)CharacterStatsUI.Row.MaxHealth, "Health", y); y += StatRowStep;
-        Row(page, (int)CharacterStatsUI.Row.ColdResistance, "Warmth", y); y += StatRowStep;
-        Row(page, (int)CharacterStatsUI.Row.Armor, "Armour", y); y += StatRowStep + 8;
+        Row((int)CharacterStatsUI.Row.MaxHealth, "Health");
+        Row((int)CharacterStatsUI.Row.ColdResistance, "Warmth");
+        Row((int)CharacterStatsUI.Row.Armor, "Armour");
+        y += StatGroupGap;
 
-        TabButtonUI toggle = TextTab("Details Button", page, StatsX, y - 2, "Details", out _);
-        y += 34;
-
-        RectTransform details = Box("Details", page, 0, 0, 0, 0);
-        int dy = y;
         for (int i = 0; i < labels.Length; i++)
         {
             var row = (CharacterStatsUI.Row)i;
             if (row == CharacterStatsUI.Row.MaxHealth || row == CharacterStatsUI.Row.ColdResistance ||
                 row == CharacterStatsUI.Row.Armor) continue;
-            if (row == CharacterStatsUI.Row.AttackPower) dy += StatGroupGap;
-            Row(details, i, labels[i], dy);
-            dy += StatRowStep;
+            if (row == CharacterStatsUI.Row.AttackPower) y += StatGroupGap;
+            Row(i, labels[i]);
         }
 
-        CharacterStatsUI ui = page.gameObject.AddComponent<CharacterStatsUI>();
-        Wire(ui, ("root", hud), ("values", values), ("details", details.gameObject), ("detailsToggle", toggle));
+        Wire(page.gameObject.AddComponent<CharacterStatsUI>(), ("root", hud), ("values", values));
     }
 
     static EquipSlotUI EquipBox(string name, Transform parent, EquipSlot slot, string frame, int x, int y,
-                                Sprite placeholder, int phX, int phY, ItemTooltip tooltip, int phScale = 1)
+                                string placeholder, ItemTooltip tooltip)
     {
         Image box = Img(name, parent, S(frame), x, y);
         box.raycastTarget = true;
         Button button = box.gameObject.AddComponent<Button>();
         NoNavigation(button);
 
-        Image ph = Img("Placeholder", box.transform, placeholder, phX, phY);
-        ph.rectTransform.sizeDelta *= phScale;
+        Image ph = SlotIcon(box, placeholder);
         Image icon = CenteredIcon(box.transform);
         ItemMeterUI meter = ItemMeter(box);
 
@@ -901,12 +895,14 @@ static class HudBuilder
         return sprite;
     }
 
-    // The Small Bag item's icon (the first sprite of its Aseprite file).
-    static Sprite BagIcon()
+    // The silhouette saying what an empty box takes, centred in it.
+    static Image SlotIcon(Image box, string name)
     {
-        Sprite sprite = AssetDatabase.LoadAllAssetsAtPath(BagIconPath).OfType<Sprite>().FirstOrDefault();
-        if (sprite == null) Debug.LogError($"[HudBuilder] Missing sprite in {BagIconPath} (let Unity import it)");
-        return sprite;
+        Vector2 frame = box.rectTransform.sizeDelta;
+        int size = Mathf.Min((int)frame.x, (int)frame.y) - (frame.y < 64 ? 10 : 20);
+        Image ph = Img("Placeholder", box.transform, S(name), ((int)frame.x - size) / 2, ((int)frame.y - size) / 2);
+        ph.rectTransform.sizeDelta = new Vector2(size, size);
+        return ph;
     }
 
     static RectTransform Child(string name, Transform parent)

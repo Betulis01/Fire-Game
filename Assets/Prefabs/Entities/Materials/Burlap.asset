@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Burlap
   displayName: Burlap
   prefab: {fileID: 449804582166282785, guid: 6777f3406c280194eb096055f3c54bf6, type: 3}
-  icon: {fileID: -317825125816557920, guid: bd3227ef2f0cdd34482bdb24be6d80ea, type: 3}
+  icon: {fileID: 21300000, guid: da16bf55524c6914b8c1b77105d438e0, type: 3}
   size: 0
+  handedness: 0
   sounds: {fileID: 11400000, guid: b907af647278a9d418540a913cd1cff3, type: 2}

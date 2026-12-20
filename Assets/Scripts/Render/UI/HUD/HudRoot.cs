@@ -54,6 +54,13 @@ public class HudRoot : MonoBehaviour
         Preview = Player.GetComponent<TargetPreview>();
     }
 
+    // after every widget's Awake / OnEnable; the whole canvas, menus included
+    void Start()
+    {
+        Canvas canvas = GetComponentInParent<Canvas>();
+        UiOutlines.Apply(canvas != null ? canvas.rootCanvas.transform : transform);
+    }
+
     void Update()
     {
         GameStateManager gsm = GameStateManager.Instance;

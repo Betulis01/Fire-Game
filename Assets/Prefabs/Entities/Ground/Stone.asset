@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Stone
   displayName: Stone
   prefab: {fileID: 449804582166282785, guid: 8727597e14924e74591132fff310bd59, type: 3}
-  icon: {fileID: -317825125816557920, guid: c566f799ae1d4224aa7c3cfdca54bac5, type: 3}
+  icon: {fileID: 21300000, guid: 0ad2f7c0fa3ed204d93bb848054ea877, type: 3}
   size: 1
+  handedness: 0
   sounds: {fileID: 11400000, guid: 441719c16c0a2794db57e8d302fa61fa, type: 2}

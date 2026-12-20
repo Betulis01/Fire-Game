@@ -15,6 +15,7 @@ MonoBehaviour:
   id: Torch
   displayName: Torch
   prefab: {fileID: 4906144326694474802, guid: f2c1536e3143e10429dff5807401e194, type: 3}
-  icon: {fileID: -317825125816557920, guid: 08b5e86fdefada24a9fb3c117504deed, type: 3}
+  icon: {fileID: 21300000, guid: b8f99599b9cb6534ba18a8ed79ac5f56, type: 3}
   size: 0
+  handedness: 0
   sounds: {fileID: 11400000, guid: a78195a6d6b373848a955e9aaaf55837, type: 2}
