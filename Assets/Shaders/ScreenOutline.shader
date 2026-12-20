@@ -25,10 +25,12 @@ Shader "Hidden/FireGame/ScreenOutline"
             float4 _OutlineColor;
             // x: thickness in pixels, y: relative depth threshold, z: normal threshold, w: line strength
             float4 _OutlineParams;
+            float _OutlineDebug;   // 0 off, 1 depth, 2 normals, 3 edge mask only
 
             float EyeDepth(float2 uv)
             {
-                return LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
+                // clamped to the far plane so the sky (depth 0 with reversed Z) stays finite
+                return min(LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams), _ProjectionParams.z);
             }
 
             half4 Frag(Varyings input) : SV_Target
@@ -55,6 +57,13 @@ Shader "Hidden/FireGame/ScreenOutline"
                 float normalEdge = sqrt(dot(a, a) + dot(b, b));
 
                 float edge = max(step(_OutlineParams.y, depthEdge), step(_OutlineParams.z, normalEdge));
+                if (!(edge >= 0.0)) edge = 0.0;   // NaN guard
+
+                // debug views, to see which input is wrong
+                if (_OutlineDebug > 2.5) return half4(edge, edge, edge, 1);
+                if (_OutlineDebug > 1.5) return half4(SampleSceneNormals(uv) * 0.5 + 0.5, 1);
+                if (_OutlineDebug > 0.5) { float v = saturate(center / 50.0); return half4(v, v, v, 1); }
+
                 return lerp(color, half4(_OutlineColor.rgb, 1), edge * _OutlineParams.w);
             }
             ENDHLSL
