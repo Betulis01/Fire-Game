@@ -9,6 +9,11 @@ reports any pixel that differs.
 
 Usage:  python Tools/gen_hud_sprites.py
 Output: Assets/Sprites/UI/HUD/Generated/*.png
+
+The mockup's pixel-blue palette is only the source geometry. Every sprite is
+recoloured to the Long Dark look on save (restyle(): thin pale lines, dark
+translucent fills, ember for warmth/fuel); the self-check still compares the
+un-recoloured sprites with the mockup.
 """
 import math
 import os
@@ -34,6 +39,16 @@ TEXT = (241, 246, 240, 255)     # mockup's off-white
 LIGHT = (190, 204, 222, 255)
 GOLD = (255, 204, 0, 255)       # the soft-target gold (TargetPreview): an armed spell
 CLEAR = (0, 0, 0, 0)
+
+# Long Dark look (see claude/UI.md): thin pale lines, dark translucent fills
+LD_LINE = (190, 212, 222, 112)       # 1-2px frame lines
+LD_LINE_SEL = (219, 230, 235, 255)   # selected tab / active frame
+LD_FILL = (24, 36, 44, 217)          # slot and panel fill
+LD_FILL_DARK = (12, 19, 24, 204)     # unselected tab fill
+LD_GLYPH = (159, 178, 187, 255)      # placeholder silhouettes and tab glyphs
+LD_EMBER = (233, 162, 75, 255)       # warmth, fuel
+LD_HEALTH = (196, 98, 78, 255)
+LD_XP = (159, 178, 187, 255)
 
 
 # frames whose mockup interior shows runtime content (bar fill, label text)
@@ -144,6 +159,27 @@ def cancel_icon():
     return out
 
 
+def restyle(name, im):
+    """Recolour a mockup-palette sprite to the Long Dark palette (same size)."""
+    if name in ("tab_selected", "subtab_selected"):
+        return frame(im.width, im.height, LD_LINE_SEL, LD_FILL, bw=2)
+    if name in ("tab_unselected", "subtab_unselected"):
+        return frame(im.width, im.height, LD_LINE, LD_FILL_DARK, bw=2)
+    glyph = name.startswith(("icon_", "equip_ph_"))
+    table = {BORDER: LD_LINE, WARM: LD_EMBER, RED: LD_HEALTH, FILL: LD_GLYPH if glyph else LD_FILL}
+    if name == "bar_xp_fill":
+        table[FILL] = LD_XP
+    elif name == "bar_station_fill":
+        table[FILL] = LD_EMBER
+    out = im.copy()
+    px = out.load()
+    for j in range(out.height):
+        for i in range(out.width):
+            if px[i, j] in table:
+                px[i, j] = table[px[i, j]]
+    return out
+
+
 def main():
     mock = read_aseprite(MOCKUP)
     os.makedirs(OUT, exist_ok=True)
@@ -221,7 +257,7 @@ def main():
         add(name, im, (x + dx, y + dy))
 
     for name, (im, _) in sprites.items():
-        im.save(os.path.join(OUT, name + ".png"))
+        restyle(name, im).save(os.path.join(OUT, name + ".png"))
 
     # --- self-check: every placed sprite must reproduce its mockup pixels ---
     bad = 0

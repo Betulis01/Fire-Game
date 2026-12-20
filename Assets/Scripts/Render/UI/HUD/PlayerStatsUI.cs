@@ -2,9 +2,11 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Top-left player stats: XP bar with the level beside it, health bar with
-// "current/max", and the warmth bar under it. Polled each frame -- PlayerBuffs
-// changes max health without an event -- and text is only rebuilt on change.
+// Player condition readouts. Used twice: the always-on health line beside the warmth
+// ring (health fill + text only), and inside the Character window (XP bar, level, health,
+// warmth). Every field is optional -- a readout that isn't wired is skipped. Polled each
+// frame -- PlayerBuffs changes max health without an event -- and text is only rebuilt
+// on change.
 public class PlayerStatsUI : MonoBehaviour
 {
     [SerializeField] HudRoot root;
@@ -25,8 +27,8 @@ public class PlayerStatsUI : MonoBehaviour
         PlayerExperience xp = root.Experience;
         if (xp != null)
         {
-            xpFill.fillAmount = xp.Normalized;
-            if (xp.Level != shownLevel)
+            if (xpFill != null) xpFill.fillAmount = xp.Normalized;
+            if (levelText != null && xp.Level != shownLevel)
             {
                 shownLevel = xp.Level;
                 levelText.text = shownLevel.ToString();
@@ -36,10 +38,10 @@ public class PlayerStatsUI : MonoBehaviour
         Health health = root.Health;
         if (health != null)
         {
-            healthFill.fillAmount = health.Normalized;
+            if (healthFill != null) healthFill.fillAmount = health.Normalized;
             int cur = Mathf.CeilToInt(health.current);
             int max = Mathf.CeilToInt(health.maxHealth);
-            if (cur != shownHealth || max != shownMax)
+            if (healthText != null && (cur != shownHealth || max != shownMax))
             {
                 shownHealth = cur;
                 shownMax = max;
