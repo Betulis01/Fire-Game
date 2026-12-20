@@ -1,8 +1,10 @@
+using System;
 using TMPro;
 using UnityEngine;
 
-// Player page: the player's attributes and derived combat stats (CharacterStats),
-// one label/value row each. Refreshed whenever they change -- a level up, gear
+// Character window: the player's attributes and derived combat stats (CharacterStats),
+// one label/value row each. Condensed by default (Health, Warmth, Armour); a Details
+// toggle reveals the other rows. Refreshed whenever they change -- a level up, gear
 // worn or removed, a passive bought, a buff starting or ending.
 public class CharacterStatsUI : MonoBehaviour
 {
@@ -19,19 +21,36 @@ public class CharacterStatsUI : MonoBehaviour
     [SerializeField] HudRoot root;
     [Tooltip("Value text per Row, in Row order.")]
     [SerializeField] TMP_Text[] values;
+    [Tooltip("The rows hidden until Details is toggled.")]
+    [SerializeField] GameObject details;
+    [SerializeField] TabButtonUI detailsToggle;
 
     CharacterStats stats;
+    Action toggleHandler;
 
     void OnEnable()
     {
         stats = root != null ? root.Stats : null;
         if (stats != null) stats.Changed += Refresh;
+        if (detailsToggle != null)
+        {
+            toggleHandler = () => SetDetails(!details.activeSelf);
+            detailsToggle.Clicked += toggleHandler;
+        }
+        SetDetails(false);
         Refresh();
+    }
+
+    void SetDetails(bool on)
+    {
+        if (details != null) details.SetActive(on);
+        if (detailsToggle != null) detailsToggle.SetSelected(on);
     }
 
     void OnDisable()
     {
         if (stats != null) stats.Changed -= Refresh;
+        if (detailsToggle != null && toggleHandler != null) detailsToggle.Clicked -= toggleHandler;
     }
 
     void Refresh()

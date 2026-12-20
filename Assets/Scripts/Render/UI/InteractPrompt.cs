@@ -10,7 +10,7 @@ using UnityEngine.UI;
 // The prefab only picks the key icon; the look (scale, label size, colours, gap) is
 // shared by every prompt and tuned on the HUD's PromptLayer, re-read on every Show.
 //  - icon: the key sprite at iconScale screen pixels per art pixel, centred on the point
-//  - label: Tiny5, 1px outlined, bottom-centred labelGap above the icon, so a second
+//  - label: Barlow Condensed, soft outline, bottom-centred labelGap above the icon, so a second
 //    line (Hold E: Equip) stacks upward
 //  - hold bar (SetHold): one icon pixel tall, two under the icon, as wide as it is
 [RequireComponent(typeof(RectTransform))]
@@ -59,7 +59,8 @@ public class InteractPrompt : MonoBehaviour
         label.textWrappingMode = TextWrappingModes.NoWrap;
         label.overflowMode = TextOverflowModes.Overflow;
         label.rectTransform.pivot = new Vector2(0.5f, 0f);
-        label.gameObject.AddComponent<PixelOutlineText>();   // after the font: its copies take the label's
+        label.outlineWidth = 0.22f;
+        label.outlineColor = new Color32(0, 0, 0, 210);
     }
 
     // Size and colour everything from the layer's settings (cheap when unchanged).
