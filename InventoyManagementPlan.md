@@ -252,7 +252,7 @@ The old setup was clunky in five ways, all fixed by Phases 1–7:
 
 - **Aimed focus:** the usable interactable nearest the cursor (or stick) within reach wins, sticky by 0.15. Gear for an empty slot counts as 0.5 closer, and just-dropped items as 0.5 further.
 - **E on gear acts on release:** a tap takes it into the bag; Hold E (0.35 s) wields it into a free slot of the active set (else in place of the Main Hand) or wears it, a bag included. What's replaced goes to the bag, else onto the ground at your feet. Anything else (stations, resources) acts on the press.
-- **The prompt:** the item name in the Tiny5 pixel font (one font pixel = one game pixel), a grey "Hold E: Equip" line under it for gear, and a fill bar under the E icon while E is held.
+- **The prompt:** the item name in Barlow Condensed, a grey "Hold E: Equip" line under it for gear, and a fill bar under the E icon while E is held.
 
 ### Phase 6: Consumable quickslot
 

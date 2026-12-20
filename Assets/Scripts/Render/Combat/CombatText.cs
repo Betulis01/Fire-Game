@@ -4,11 +4,11 @@ using UnityEngine;
 
 // Floating combat numbers on the HUD canvas (a stretched layer under the HUD root,
 // above the nameplates). It registers itself as the singleton and pools its popups
-// (DamagePopup, built in code in the Tiny5 pixel font with a 1px outline). Anything
+// (DamagePopup, built in code in Barlow Condensed with a soft outline). Anything
 // wanting a number on screen calls CombatText.Spawn(worldPos, amount, style).
 // A popup rises from the world point it was spawned at, re-placed over it every
 // frame, so it stays on the hit spot as the camera pans and zooms; its size is fixed
-// on screen. Font sizes are Tiny5's: 8 = one screen pixel per font pixel at 1080p.
+// on screen. Font sizes are in reference pixels (1920x1080).
 // Popups never overlap: a new one stays at its spawn point and any live popup it
 // would cover is pushed up above it (cascading), so the newest number sits at the
 // hit and earlier ones stack over it.
@@ -17,7 +17,7 @@ public class CombatText : MonoBehaviour
 {
     public static CombatText Instance { get; private set; }
 
-    [SerializeField] TMP_FontAsset font;          // Tiny5 Pixel
+    [SerializeField] TMP_FontAsset font;          // Barlow Condensed SDF
     [SerializeField] Material fontMaterial;       // its material
     public int prewarm = 16;                      // popups pooled up front
 
@@ -30,10 +30,10 @@ public class CombatText : MonoBehaviour
     [Tooltip("Reference pixels left between stacked popups.")]
     public float stackGap = 1f;
 
-    [Header("Font size (8 = 1x)")]
-    public float damageSize = 48f;
-    public float critSize = 64f;
-    public float experienceSize = 32f;
+    [Header("Font size (reference pixels)")]
+    public float damageSize = 40f;
+    public float critSize = 54f;
+    public float experienceSize = 28f;
 
     [Header("Colours")]
     public Color environmentDmgColor = new(0f, 0.676517f, 1f);     // fire / cold, any target

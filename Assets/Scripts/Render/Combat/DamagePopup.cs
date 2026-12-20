@@ -7,9 +7,8 @@ public enum PopupStyle { Enemy, Player, Environment, Experience }
 // and pooled by CombatText, which also holds the tuning. It rises from a fixed world
 // point (the hit spot) and fades over CombatText.lifetime.
 // Layout: this is a container (pivot = the spawn point) whose CanvasGroup fades the
-// label and its PixelOutlineText copies together; the label is a Tiny5 TextMeshProUGUI
-// placed top-left on whole reference pixels, so every font pixel lands on whole
-// screen pixels like the rest of the HUD text.
+// label together; the label is a Barlow Condensed TextMeshProUGUI with a soft SDF
+// outline, placed top-left on whole reference pixels.
 [RequireComponent(typeof(RectTransform))]
 public class DamagePopup : MonoBehaviour
 {
@@ -57,7 +56,8 @@ public class DamagePopup : MonoBehaviour
         label.textWrappingMode = TextWrappingModes.NoWrap;
         label.overflowMode = TextOverflowModes.Overflow;
         label.raycastTarget = false;
-        go.AddComponent<PixelOutlineText>();   // after the font: its copies take the label's
+        label.outlineWidth = 0.22f;            // a soft dark edge so the number reads over snow and fire
+        label.outlineColor = new Color32(0, 0, 0, 210);
     }
 
     public void Play(Vector3 worldPoint, string text, Color color, float fontSize)
