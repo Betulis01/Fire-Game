@@ -12,7 +12,7 @@ public class PromptLayer : MonoBehaviour
 {
     public static PromptLayer Instance { get; private set; }
 
-    public TMP_FontAsset font;          // Tiny5 Pixel
+    public TMP_FontAsset font;          // Barlow Condensed SDF
     public Material fontMaterial;       // its material
 
     [Header("Icon")]
@@ -20,8 +20,8 @@ public class PromptLayer : MonoBehaviour
     public int iconScale = 4;
 
     [Header("Label")]
-    [Tooltip("Tiny5 font size: 8 per screen pixel per font pixel (32 = 4x).")]
-    public float labelSize = 32f;
+    [Tooltip("Font size in reference pixels.")]
+    public float labelSize = 28f;
     public Color labelColor = new(1f, 0.5905554f, 0f);
     [Tooltip("Reference pixels between the icon's top and the label.")]
     public float labelGap = 4f;

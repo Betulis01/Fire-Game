@@ -14,7 +14,7 @@ class HudSpriteImporter : AssetPostprocessor
     const int FrameBorder = 2;
 
     // bump to reimport everything in Folder after changing the rules below
-    public override uint GetVersion() => 3;
+    public override uint GetVersion() => 4;
 
     void OnPreprocessTexture()
     {
@@ -37,4 +37,61 @@ class HudSpriteImporter : AssetPostprocessor
         settings.spriteBorder = System.Array.IndexOf(SlicedFrames, name) >= 0 ? Vector4.one * FrameBorder : Vector4.zero;
         ti.SetTextureSettings(settings);
     }
+
+    // --- Long Dark recolour: the PNGs keep the old mockup palette; it is remapped here at
+    // import, so no external script has to be run. Same sizes, same sprite names. ---
+
+    static readonly Color32 Border = new(64, 82, 115, 255);
+    static readonly Color32 Fill = new(108, 129, 161, 255);
+    static readonly Color32 Red = new(181, 89, 69, 255);
+    static readonly Color32 Warm = new(218, 134, 62, 255);
+
+    static readonly Color32 Line = new(190, 212, 222, 112);
+    static readonly Color32 LineSelected = new(219, 230, 235, 255);
+    static readonly Color32 PanelFill = new(24, 36, 44, 217);
+    static readonly Color32 DarkFill = new(12, 19, 24, 204);
+    static readonly Color32 Glyph = new(159, 178, 187, 255);
+    static readonly Color32 Ember = new(233, 162, 75, 255);
+    static readonly Color32 Health = new(196, 98, 78, 255);
+
+    void OnPostprocessTexture(Texture2D tex)
+    {
+        if (!assetPath.StartsWith(Folder)) return;
+        string name = System.IO.Path.GetFileNameWithoutExtension(assetPath);
+        Color32[] px = tex.GetPixels32();
+        int w = tex.width, h = tex.height;
+
+        if (name is "tab_selected" or "subtab_selected" or "tab_unselected" or "subtab_unselected")
+        {
+            // tabs become 2px frames: lit and filled when selected, dim and darker when not
+            bool selected = name.EndsWith("_selected") && !name.EndsWith("unselected");
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    bool edge = x < 2 || y < 2 || x >= w - 2 || y >= h - 2;
+                    px[y * w + x] = edge ? (selected ? LineSelected : Line) : (selected ? PanelFill : DarkFill);
+                }
+        }
+        else
+        {
+            bool glyph = name.StartsWith("icon_") || name.StartsWith("equip_ph_");
+            Color32 fill = glyph ? Glyph : PanelFill;
+            if (name == "bar_xp_fill") fill = Glyph;
+            else if (name == "bar_station_fill") fill = Ember;
+
+            for (int i = 0; i < px.Length; i++)
+            {
+                Color32 c = px[i];
+                if (c.a == 0) continue;
+                if (Same(c, Border)) px[i] = Line;
+                else if (Same(c, Warm)) px[i] = Ember;
+                else if (Same(c, Red)) px[i] = Health;
+                else if (Same(c, Fill)) px[i] = fill;
+            }
+        }
+        tex.SetPixels32(px);
+        tex.Apply();
+    }
+
+    static bool Same(Color32 a, Color32 b) => a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a;
 }

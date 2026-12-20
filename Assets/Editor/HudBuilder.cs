@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
 // the mockup's pixel rects (1920x1080 reference, y down), so the HUD prefab is the
 // mockup 1:1; the runtime scripts (Scripts/Render/UI/HUD) only carry behaviour.
 //
-//   Tools/HUD/Build Pixel Font  -> Fonts/Tiny5/Tiny5 Pixel.asset (bitmap TMP font)
+//   Tools/HUD/Build HUD Font    -> Fonts/BarlowCondensed/Barlow Condensed SDF.asset (dynamic TMP font)
 //   Tools/HUD/Build HUD         -> Prefabs/UI/HUD.prefab, the Axe skill tree, the
 //                                  player's XP components, and Camp.unity's canvas
 //
@@ -21,30 +21,32 @@ using Object = UnityEngine.Object;
 static class HudBuilder
 {
     const string SpriteDir = HudSpriteImporter.Folder;
-    const string TtfPath = "Assets/Fonts/Tiny5/Tiny5-Regular.ttf";
-    const string FontPath = "Assets/Fonts/Tiny5/Tiny5 Pixel.asset";
+    const string TtfPath = "Assets/Fonts/BarlowCondensed/BarlowCondensed-Medium.ttf";
+    const string FontPath = "Assets/Fonts/BarlowCondensed/Barlow Condensed SDF.asset";
+    const string RingDir = "Assets/Sprites/UI/HUD/Rings/";
     const string PrefabPath = "Assets/Prefabs/UI/HUD.prefab";
     const string PlayerPrefabPath = "Assets/Prefabs/Entities/Player/Player.prefab";
     const string AxeTreePath = "Assets/Prefabs/Skills/Axe Skill Tree.asset";
     const string BagIconPath = "Assets/Sprites/Gear/Small_bag_icon.aseprite";
 
-    // Tiny5 is drawn on a 128-unit grid at 1024 UPM: 8pt = one font pixel per
-    // reference pixel. Text sizes stay whole multiples of 8 so every font pixel is
-    // a crisp 2x2 / 3x3 block: small labels at 2x, big labels at 3x.
-    const int Small = 16;
-    const int Big = 24;
-    // With TopLeft alignment the first baseline sits one ascender (7 font px) under
-    // the rect's top, and capitals are 5 font px tall.
-    static int CapTop(int size) => size * 2 / 8;   // capital's top row below the rect's top
-    static int Cap(int size) => size * 5 / 8;      // capital height
+    // Barlow Condensed is a smooth font, so sizes are free (the old pixel font needed
+    // multiples of 8). Cap height is 0.7 em and the ascender 1.0 em, so with TopLeft
+    // alignment a capital's top sits 0.3 em under the rect's top.
+    const int Small = 20;
+    const int Big = 28;
+    static int CapTop(int size) => size * 3 / 10;   // capital's top row below the rect's top
+    static int Cap(int size) => size * 7 / 10;      // capital height
 
     // The action bar's centre in the mockup (its two slots, 848..1024); it's anchored
     // so this lands on the screen's centre at any resolution.
     const int ActionBarCentre = 936;
 
-    // The mockup has no warmth bar; it sits under health and pushes the menu down.
-    const int WarmthShift = 18;
 
+    // The Long Dark palette: thin pale lines, dark translucent fills, ember for fire.
+    static readonly Color Ember = new(233f / 255f, 162f / 255f, 75f / 255f);
+    static readonly Color Gold = new(217f / 255f, 178f / 255f, 76f / 255f);     // armed skill, next target
+    static readonly Color Cyan = new(127f / 255f, 212f / 255f, 230f / 255f);    // secondary targets
+    static readonly Color HealthRed = new(196f / 255f, 98f / 255f, 78f / 255f);
     static readonly Color White = new(241f / 255f, 246f / 255f, 240f / 255f);
     static readonly Color Black = Color.black;
     static readonly Color Light = new(190f / 255f, 204f / 255f, 222f / 255f);   // mockup's light blue-grey
@@ -53,33 +55,36 @@ static class HudBuilder
 
     // ------------------------------------------------------------------ font
 
-    [MenuItem("Tools/HUD/Build Pixel Font")]
+    [MenuItem("Tools/HUD/Build HUD Font")]
     static void BuildFontMenu() => BuildFont();
 
     static TMP_FontAsset BuildFont()
     {
         Font ttf = AssetDatabase.LoadAssetAtPath<Font>(TtfPath);
-        if (ttf == null) { Debug.LogError($"[HudBuilder] Missing {TtfPath}"); return null; }
+        if (ttf == null) { Debug.LogError($"[HudBuilder] Missing {TtfPath} (see Assets/Fonts/BarlowCondensed/README)"); return null; }
 
         if (AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath) != null) AssetDatabase.DeleteAsset(FontPath);
 
-        TMP_FontAsset fa = TMP_FontAsset.CreateFontAsset(ttf, Small, 1, GlyphRenderMode.RASTER_HINTED, 256, 256);
-        fa.name = "Tiny5 Pixel";
+        // a dynamic SDF font: glyphs are added to the atlas as they are first drawn, so
+        // accented letters and any size just work
+        TMP_FontAsset fa = TMP_FontAsset.CreateFontAsset(ttf, 90, 9, GlyphRenderMode.SDFAA, 1024, 1024,
+                                                         AtlasPopulationMode.Dynamic, true);
+        fa.name = "Barlow Condensed SDF";
         AssetDatabase.CreateAsset(fa, FontPath);
 
         // the atlas and material are separate objects: without being sub-assets they
         // are lost on the next domain reload and the font renders nothing
-        fa.atlasTexture.name = "Tiny5 Pixel Atlas";
-        fa.material.name = "Tiny5 Pixel Material";
+        fa.atlasTexture.name = "Barlow Condensed SDF Atlas";
+        fa.material.name = "Barlow Condensed SDF Material";
         AssetDatabase.AddObjectToAsset(fa.atlasTexture, fa);
         AssetDatabase.AddObjectToAsset(fa.material, fa);
 
         string ascii = "";
         for (char c = ' '; c <= '~'; c++) ascii += c;
+        ascii += "\u00B0\u00B7\u2192\u2013";   // degree, middle dot, arrow, en dash
         fa.TryAddCharacters(ascii, out string missing);
-        if (!string.IsNullOrEmpty(missing)) Debug.LogWarning($"[HudBuilder] Tiny5 lacks: {missing}");
+        if (!string.IsNullOrEmpty(missing)) Debug.LogWarning($"[HudBuilder] Barlow lacks: {missing}");
 
-        fa.atlasTexture.filterMode = FilterMode.Point;
         EditorUtility.SetDirty(fa);
         AssetDatabase.SaveAssets();
         Debug.Log($"[HudBuilder] Built {FontPath}");
@@ -332,56 +337,152 @@ static class HudBuilder
         return ui;
     }
 
+    // --- always-on readouts: the warmth ring and health line (bottom left), the day clock
+    // (top right). Small, low-contrast and out of the way, like the game they come from. ---
+
+    const int RingSize = 96;
+    const int RingX = 48, RingY = 936;   // top-left of the ring, mockup pixels
+
     static void BuildStats(Transform parent, HudRoot hud)
     {
         RectTransform stats = Child("Stats", parent);
         Stretch(stats);
 
-        Image xpFill = Filled("XP Fill", stats, S("bar_xp_fill"), 88, 22);
-        Img("XP Frame", stats, S("bar_xp_frame"), 87, 21);
-        TMP_Text level = Text("Level", stats, "1", 205, 15 - CapTop(Big), 40, Big, White, outline: true);
+        // warmth ring + state word + outside temperature
+        Image ringBack = Img("Warmth Ring Back", stats, Ring("ring_back", RingSize, 5, new Color(0.75f, 0.83f, 0.87f, 0.30f)), RingX, RingY);
+        Image ringFill = Img("Warmth Ring Fill", stats, Ring("ring_fill", RingSize, 5, Ember), RingX, RingY);
+        ringBack.rectTransform.sizeDelta = ringFill.rectTransform.sizeDelta = new Vector2(RingSize, RingSize);
+        ringFill.type = Image.Type.Filled;
+        ringFill.fillMethod = Image.FillMethod.Radial360;
+        ringFill.fillOrigin = (int)Image.Origin360.Top;
+        ringFill.fillClockwise = true;
+        ringFill.fillAmount = 1f;
 
-        Image healthFill = Filled("Health Fill", stats, S("bar_health_fill"), 89, 33);
-        Img("Health Frame", stats, S("bar_health_frame"), 87, 31);
-        TMP_Text health = Text("Health Text", stats, "100/100", 331, 32 - CapTop(Big), 100, Big, White, outline: true);
+        TMP_Text state = Text("Warmth State", stats, "Warm", RingX + RingSize + 16, RingY + 6, 200, Big, Ember, outline: true);
+        TMP_Text temp = Text("Outside Temperature", stats, "", RingX + RingSize + 16, RingY + 40, 240, Small, Light, outline: true);
 
-        Image warmthFill = Filled("Warmth Fill", stats, S("bar_warmth_fill"), 89, 33 + WarmthShift);
-        Img("Warmth Frame", stats, S("bar_health_frame"), 87, 31 + WarmthShift);
+        // health: a thin line with the numbers beside it
+        int lineX = RingX + RingSize + 16, lineY = RingY + 76;
+        Image lineBack = Img("Health Back", stats, S("ui_pixel"), lineX, lineY);
+        lineBack.rectTransform.sizeDelta = new Vector2(180, 4);
+        lineBack.color = new Color(0.75f, 0.83f, 0.87f, 0.30f);
+        Image healthFill = Img("Health Fill", stats, S("ui_pixel"), lineX, lineY);
+        healthFill.rectTransform.sizeDelta = new Vector2(180, 4);
+        healthFill.color = HealthRed;
+        healthFill.type = Image.Type.Filled;
+        healthFill.fillMethod = Image.FillMethod.Horizontal;
+        TMP_Text health = Text("Health Text", stats, "100/100", lineX + 192, lineY + 2 - CapTop(Small) - Cap(Small) / 2, 120, Small, Light, outline: true);
 
-        PlayerStatsUI ui = stats.gameObject.AddComponent<PlayerStatsUI>();
-        Wire(ui, ("root", hud), ("xpFill", xpFill), ("levelText", level), ("healthFill", healthFill),
-             ("healthText", health), ("warmthFill", warmthFill));
+        Wire(stats.gameObject.AddComponent<PlayerStatsUI>(), ("root", hud), ("healthFill", healthFill), ("healthText", health));
+        Wire(stats.gameObject.AddComponent<WarmthRingUI>(), ("root", hud), ("ringFill", ringFill),
+             ("stateText", state), ("temperatureText", temp));
+
+        // the day clock, top right
+        const int clockRight = 1872;
+        TMP_Text time = Text("Clock", stats, "16:00", clockRight - 200, 36, 200, Big, White, outline: true,
+                             align: TextAlignmentOptions.TopRight);
+        Image dayBack = Img("Day Back", stats, S("ui_pixel"), clockRight - 200, 76);
+        dayBack.rectTransform.sizeDelta = new Vector2(200, 2);
+        dayBack.color = new Color(0.75f, 0.83f, 0.87f, 0.30f);
+        Image dayFill = Img("Day Fill", stats, S("ui_pixel"), clockRight - 200, 76);
+        dayFill.rectTransform.sizeDelta = new Vector2(200, 2);
+        dayFill.color = Ember;
+        dayFill.type = Image.Type.Filled;
+        dayFill.fillMethod = Image.FillMethod.Horizontal;
+        TMP_Text nightfall = Text("Nightfall", stats, "", clockRight - 260, 86, 260, Small, Light, outline: true,
+                                  align: TextAlignmentOptions.TopRight);
+        Wire(stats.gameObject.AddComponent<DayClockUI>(), ("timeText", time), ("nightfallText", nightfall), ("dayFill", dayFill));
     }
 
-    // --- F menu: tabs at mockup y=49, pages at 87,84 (+ the warmth bar's shift) ---
+    // A ring sprite (a circle outline, smooth-filtered), generated on first use into
+    // Sprites/UI/HUD/Rings and reused afterwards.
+    static Sprite Ring(string name, int size, int thickness, Color color)
+    {
+        string path = $"{RingDir}{name}_{size}_{thickness}.png";
+        Sprite existing = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        if (existing != null) return existing;
+
+        System.IO.Directory.CreateDirectory(RingDir);
+        int res = size * 4;   // drawn large and filtered down, so the ring's edge is smooth
+        var tex = new Texture2D(res, res, TextureFormat.RGBA32, false);
+        float c = (res - 1) / 2f, outer = res / 2f - 2f, inner = outer - thickness * 4f;
+        var px = new Color[res * res];
+        for (int y = 0; y < res; y++)
+            for (int x = 0; x < res; x++)
+            {
+                float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c));
+                float a = Mathf.Clamp01(outer - d + 0.5f) * Mathf.Clamp01(d - inner + 0.5f);
+                px[y * res + x] = new Color(color.r, color.g, color.b, color.a * a);
+            }
+        tex.SetPixels(px);
+        System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+
+        AssetDatabase.ImportAsset(path);
+        var ti = (TextureImporter)AssetImporter.GetAtPath(path);
+        ti.textureType = TextureImporterType.Sprite;
+        ti.spriteImportMode = SpriteImportMode.Single;
+        ti.spritePixelsPerUnit = res / (float)size;   // so the sprite's rect is res px but the Image is sized by Img()
+        ti.filterMode = FilterMode.Bilinear;
+        ti.mipmapEnabled = true;
+        ti.alphaIsTransparency = true;
+        ti.textureCompression = TextureImporterCompression.Uncompressed;
+        ti.SaveAndReimport();
+        Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        return sprite;
+    }
+
+    // --- floating windows: Character (F), Crafting and Skills. Each is a small framed panel
+    // over the world -- never full screen. Character sits left, Crafting beside it, Skills at
+    // the right; the Character header's buttons open the other two. ---
+
+    const int WindowTop = 110;
+    const int WindowPad = 20;
+    const int TitleHeight = 52;
+
+    // A framed window at (x, y): a dark translucent panel with a thin pale border, a title,
+    // and a hairline under it. Returns the content origin (WindowPad, TitleHeight + WindowPad).
+    static RectTransform Window(string name, Transform parent, int x, int y, int w, int h, string title,
+                                out RectTransform content)
+    {
+        Image frame = Img(name, parent, S("tooltip_frame"), x, y);
+        frame.type = Image.Type.Sliced;
+        frame.rectTransform.sizeDelta = new Vector2(w, h);
+        frame.raycastTarget = true;   // clicks on the panel must not fall through to the world
+
+        Text("Title", frame.transform, title, WindowPad, 12, w - 2 * WindowPad, Big, White, outline: true);
+        Image rule = Img("Rule", frame.transform, S("ui_pixel"), WindowPad, TitleHeight - 4);
+        rule.rectTransform.sizeDelta = new Vector2(w - 2 * WindowPad, 1);
+        rule.color = new Color(0.75f, 0.83f, 0.87f, 0.30f);
+
+        content = Box("Content", frame.transform, WindowPad, TitleHeight + WindowPad, 0, 0);
+        return frame.rectTransform;
+    }
 
     static void BuildMenu(Transform parent, HudRoot hud, ItemTooltip tooltip)
     {
         RectTransform menu = Child("Menu", parent);
         Stretch(menu);
-        RectTransform panel = Child("Panel", menu);
-        Stretch(panel);
 
-        int y = 49 + WarmthShift;
-        TabButtonUI playerTab = Tab("Player Tab", panel, "tab", 87, y, S("icon_tab_player"), 25, 7);
-        TabButtonUI craftTab = Tab("Crafting Tab", panel, "tab", 154, y, S("icon_tab_crafting"), 30, 7);
-        TabButtonUI skillsTab = Tab("Skills Tab", panel, "tab", 220, y, S("icon_tab_skills"), 20, 4);
+        const int charW = 600, charH = 590;
+        RectTransform charWin = Window("Character Window", menu, 60, WindowTop, charW, charH, "Character", out RectTransform charPage);
+        RectTransform craftWin = Window("Crafting Window", menu, 690, WindowTop, 640, 470, "Crafting", out RectTransform craftPage);
+        RectTransform skillsWin = Window("Skills Window", menu, 1340, WindowTop, 540, 640, "Skills", out RectTransform skillsPage);
 
-        RectTransform playerPage = Page("Player Page", panel);
-        RectTransform craftPage = Page("Crafting Page", panel);
-        RectTransform skillsPage = Page("Skills Page", panel);
-        BuildPlayerPage(playerPage, hud, tooltip);
+        // header buttons that open the other two windows, right-aligned in the Character title
+        TabButtonUI skillsToggle = TextTab("Skills Button", charWin, WindowPad, 12, "Skills", out int skillsW);
+        TabButtonUI craftToggle = TextTab("Crafting Button", charWin, WindowPad, 12, "Crafting", out int craftW);
+        ((RectTransform)skillsToggle.transform).anchoredPosition = new Vector2(charW - WindowPad - skillsW, -12);
+        ((RectTransform)craftToggle.transform).anchoredPosition = new Vector2(charW - WindowPad - skillsW - 6 - craftW, -12);
+
+        BuildPlayerPage(charPage, hud, tooltip);
         CraftingTabUI crafting = BuildCraftingPage(craftPage, hud, tooltip);
         BuildSkillsPage(skillsPage, hud);
 
         HudMenu ui = menu.gameObject.AddComponent<HudMenu>();
-        Wire(ui, ("panel", panel.gameObject),
-             ("tabs", new Object[] { playerTab, craftTab, skillsTab }),
-             ("pages", new Object[] { playerPage.gameObject, craftPage.gameObject, skillsPage.gameObject }),
-             ("crafting", crafting));
+        Wire(ui, ("windows", new Object[] { charWin.gameObject, craftWin.gameObject, skillsWin.gameObject }),
+             ("craftingToggle", craftToggle), ("skillsToggle", skillsToggle), ("crafting", crafting));
     }
-
-    static RectTransform Page(string name, Transform parent) => Box(name, parent, 87, 84 + WarmthShift, 0, 0);
 
     // The bag (not in the mockup): the worn bag's slots at the bottom of the Player
     // page, 3 to a row on the crafting grid's spacing; slots past the bag's capacity
@@ -390,9 +491,9 @@ static class HudBuilder
     const int BagSlots = 6;
     const int BagY = 296;
 
-    static void BuildBag(RectTransform page, HudRoot hud, ItemTooltip tooltip)
+    static void BuildBag(RectTransform page, HudRoot hud, ItemTooltip tooltip, int y = BagY)
     {
-        RectTransform bag = Box("Bag", page, 0, BagY, 0, 0);
+        RectTransform bag = Box("Bag", page, 0, y, 0, 0);
         RectTransform grid = Box("Grid", bag, 0, 0, 0, 0);
         var slots = new Object[BagSlots];
         for (int i = 0; i < BagSlots; i++)
@@ -417,31 +518,54 @@ static class HudBuilder
         return ui;
     }
 
-    // mockup Player page at 87,84: head/chest/legs column, ring/amulet beside it; then
-    // (not in the mockup) the two loadout sets under them and the bag at the bottom
+    // Character window: XP line on top; the armour column, the player model, and the
+    // ring / amulet / bag column below it; the two loadout sets under those; then the bag.
+    // Stats stand right of the model, condensed with a Details toggle.
+    const int CharTop = 40;   // under the XP line
+
     static void BuildPlayerPage(RectTransform page, HudRoot hud, ItemTooltip tooltip)
     {
-        EquipSlotUI head = EquipBox("Head", page, EquipSlot.Head, "slot_64", 0, 0, S("equip_ph_head"), 13, 12, tooltip);
-        EquipSlotUI chest = EquipBox("Chest", page, EquipSlot.Chest, "slot_64", 0, 67, S("equip_ph_chest"), 10, 12, tooltip);
-        EquipSlotUI legs = EquipBox("Legs", page, EquipSlot.Legs, "slot_64", 0, 133, S("equip_ph_legs"), 22, 14, tooltip);
-        EquipSlotUI ring = EquipBox("Ring", page, EquipSlot.Ring, "slot_64x46", 66, 53, S("equip_ph_ring"), 16, 5, tooltip);
-        EquipSlotUI amulet = EquipBox("Amulet", page, EquipSlot.Amulet, "slot_64x46", 66, 101, S("equip_ph_amulet"), 20, 6, tooltip);
+        // level and XP, inside the window
+        TMP_Text level = Text("Level", page, "1", 0, -2 - CapTop(Big) + 4, 40, Big, Ember, outline: true);
+        Image xpBack = Img("XP Back", page, S("ui_pixel"), 40, 14);
+        xpBack.rectTransform.sizeDelta = new Vector2(480, 3);
+        xpBack.color = new Color(0.75f, 0.83f, 0.87f, 0.30f);
+        Image xpFill = Img("XP Fill", page, S("ui_pixel"), 40, 14);
+        xpFill.rectTransform.sizeDelta = new Vector2(480, 3);
+        xpFill.color = Ember;
+        xpFill.type = Image.Type.Filled;
+        xpFill.fillMethod = Image.FillMethod.Horizontal;
+        Wire(page.gameObject.AddComponent<PlayerStatsUI>(), ("root", hud), ("xpFill", xpFill), ("levelText", level));
 
-        // bag box above the ring (not in the mockup); until a silhouette is drawn its
-        // placeholder is the bag icon at 3x, faded
-        EquipSlotUI bag = EquipBox("Bag", page, EquipSlot.Bag, "slot_64x46", 66, 5, BagIcon(), 21, 5, tooltip, phScale: 3);
+        int E = CharTop;
+        EquipSlotUI head = EquipBox("Head", page, EquipSlot.Head, "slot_64", 0, E, S("equip_ph_head"), 13, 12, tooltip);
+        EquipSlotUI chest = EquipBox("Chest", page, EquipSlot.Chest, "slot_64", 0, E + 67, S("equip_ph_chest"), 10, 12, tooltip);
+        EquipSlotUI legs = EquipBox("Legs", page, EquipSlot.Legs, "slot_64", 0, E + 133, S("equip_ph_legs"), 22, 14, tooltip);
+
+        // the player model between the columns
+        Image modelBack = Img("Model Frame", page, S("tooltip_frame"), 72, E);
+        modelBack.type = Image.Type.Sliced;
+        modelBack.rectTransform.sizeDelta = new Vector2(164, 197);
+        modelBack.color = new Color(1f, 1f, 1f, 0.6f);
+        RectTransform model = Box("Player Model", modelBack.transform, 0, 0, 164, 197);
+        Wire(model.gameObject.AddComponent<PlayerModelUI>(), ("root", hud));
+
+        // accessories (no feet slot): bag, ring, amulet
+        EquipSlotUI bag = EquipBox("Bag", page, EquipSlot.Bag, "slot_64x46", 244, E + 5, BagIcon(), 21, 5, tooltip, phScale: 3);
         bag.transform.Find("Placeholder").GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.25f);
+        EquipSlotUI ring = EquipBox("Ring", page, EquipSlot.Ring, "slot_64x46", 244, E + 53, S("equip_ph_ring"), 16, 5, tooltip);
+        EquipSlotUI amulet = EquipBox("Amulet", page, EquipSlot.Amulet, "slot_64x46", 244, E + 101, S("equip_ph_amulet"), 20, 6, tooltip);
 
-        // loadout sets A (under the armour) and B (under the stats): Main Hand and Off
-        // Hand each, with the mouse button that uses them as the faded placeholder
+        // loadout sets A and B: Main Hand and Off Hand each, with the mouse button that
+        // uses them as the faded placeholder
         var loadout = new Object[Loadout.Sets * 2];
         for (int set = 0; set < Loadout.Sets; set++)
         {
             int x = set * LoadoutSetX;
-            loadout[set * 2] = LoadoutBox($"Set {(char)('A' + set)} Main Hand", page, set, HandSide.Left, x, LoadoutY,
+            loadout[set * 2] = LoadoutBox($"Set {(char)('A' + set)} Main Hand", page, set, HandSide.Left, x, E + LoadoutY,
                                           "hint_mouse_lmb", tooltip);
             loadout[set * 2 + 1] = LoadoutBox($"Set {(char)('A' + set)} Off Hand", page, set, HandSide.Right, x + 67,
-                                              LoadoutY, "hint_mouse_rmb", tooltip);
+                                              E + LoadoutY, "hint_mouse_rmb", tooltip);
         }
 
         EquipmentTabUI ui = page.gameObject.AddComponent<EquipmentTabUI>();
@@ -449,7 +573,7 @@ static class HudBuilder
              ("loadoutSlots", loadout));
 
         BuildStatsList(page, hud);
-        BuildBag(page, hud, tooltip);
+        BuildBag(page, hud, tooltip, E + 296);
     }
 
     // the loadout row sits under the armour column (legs end at 197) and the stats
@@ -478,31 +602,50 @@ static class HudBuilder
         return ui;
     }
 
-    // Character stats beside the equipment (not in the mockup): one Small row per
-    // CharacterStatsUI.Row, label left / value right-aligned, starting 16px right of
-    // the ring/amulet column (66 + 64). Attributes first, then a gap, then the
-    // combat stats they turn into.
-    const int StatsX = 146;
-    const int StatsWidth = 190;
-    const int StatRowStep = 20;
+    // Character stats right of the model: Health, Warmth and Armour always, then a Details
+    // toggle that reveals the other eight rows (attributes first, then what they turn
+    // into). Rows are CharacterStatsUI.Row-indexed; the three summary rows reuse the
+    // MaxHealth, ColdResistance and Armor values under their own labels.
+    const int StatsX = 336;
+    const int StatsWidth = 224;
+    const int StatRowStep = 22;
     const int StatGroupGap = 10;
 
     static void BuildStatsList(RectTransform page, HudRoot hud)
     {
         string[] labels = CharacterStatsUI.Labels;
         var values = new Object[labels.Length];
-        int y = 0;
+        int top = CharTop + 4;
+
+        void Row(Transform parent, int row, string label, int y)
+        {
+            Text(label + " Label", parent, label, StatsX, y - CapTop(Small), StatsWidth, Small, Light, outline: true);
+            values[row] = Text(label + " Value", parent, "0", StatsX, y - CapTop(Small), StatsWidth, Small, White,
+                               outline: true, align: TextAlignmentOptions.TopRight);
+        }
+
+        int y = top;
+        Row(page, (int)CharacterStatsUI.Row.MaxHealth, "Health", y); y += StatRowStep;
+        Row(page, (int)CharacterStatsUI.Row.ColdResistance, "Warmth", y); y += StatRowStep;
+        Row(page, (int)CharacterStatsUI.Row.Armor, "Armour", y); y += StatRowStep + 8;
+
+        TabButtonUI toggle = TextTab("Details Button", page, StatsX, y - 2, "Details", out _);
+        y += 34;
+
+        RectTransform details = Box("Details", page, 0, 0, 0, 0);
+        int dy = y;
         for (int i = 0; i < labels.Length; i++)
         {
-            if (i == (int)CharacterStatsUI.Row.AttackPower) y += StatGroupGap;
-            Text(labels[i] + " Label", page, labels[i], StatsX, y - CapTop(Small), StatsWidth, Small, White, outline: true);
-            values[i] = Text(labels[i] + " Value", page, "0", StatsX, y - CapTop(Small), StatsWidth, Small, White,
-                             outline: true, align: TextAlignmentOptions.TopRight);
-            y += StatRowStep;
+            var row = (CharacterStatsUI.Row)i;
+            if (row == CharacterStatsUI.Row.MaxHealth || row == CharacterStatsUI.Row.ColdResistance ||
+                row == CharacterStatsUI.Row.Armor) continue;
+            if (row == CharacterStatsUI.Row.AttackPower) dy += StatGroupGap;
+            Row(details, i, labels[i], dy);
+            dy += StatRowStep;
         }
 
         CharacterStatsUI ui = page.gameObject.AddComponent<CharacterStatsUI>();
-        Wire(ui, ("root", hud), ("values", values));
+        Wire(ui, ("root", hud), ("values", values), ("details", details.gameObject), ("detailsToggle", toggle));
     }
 
     static EquipSlotUI EquipBox(string name, Transform parent, EquipSlot slot, string frame, int x, int y,
@@ -566,7 +709,7 @@ static class HudBuilder
              ("ingredientList", list), ("rowTemplate", rowUi), ("rowHeight", (float)rowHeight));
 
         // the bag under the grid, where the Player tab has it, to see the ingredients
-        BuildBag(page, hud, tooltip);
+        BuildBag(page, hud, tooltip, 240);
         return ui;
     }
 
@@ -629,61 +772,38 @@ static class HudBuilder
     const int ActionSlotStep = 96;
     const int ActionBarBottom = 1052;
     const int ActionSlotWidth = 80;
-    const int SetCell = 20;   // a loadout set's mini item box
 
     static void BuildActionBar(Transform parent, HudRoot hud, ItemTooltip tooltip)
     {
         RectTransform bar = Child("Action Bar", parent);
         Stretch(bar);
 
-        int x0 = ActionBarCentre - (5 * ActionSlotStep - (ActionSlotStep - ActionSlotWidth)) / 2;
+        // Skill 1, Skill 2 | Quickslot: three slots, centred. The hands are not on the bar.
+        int x0 = ActionBarCentre - (3 * ActionSlotStep - (ActionSlotStep - ActionSlotWidth)) / 2;
         int X(int i) => x0 + i * ActionSlotStep;
 
         ActionSlotUI skill1 = ActionSlot("Skill 1", bar, X(0), S("key_1"));
         ActionSlotUI skill2 = ActionSlot("Skill 2", bar, X(1), S("key_2"));
-        ActionSlotUI main = ActionSlot("Main Hand", bar, X(2), S("hint_mouse_lmb"), tooltip);
-        ActionSlotUI off = ActionSlot("Off Hand", bar, X(3), S("hint_mouse_rmb"), tooltip);
-        Wire(main, ("handSlot", true), ("side", HandSide.Left));
-        Wire(off, ("handSlot", true), ("side", HandSide.Right));
+        var skillGroups = new Object[]
+        {
+            skill1.gameObject.AddComponent<CanvasGroup>(),
+            skill2.gameObject.AddComponent<CanvasGroup>(),
+        };
 
         // the Quickslot: a food from the bag (dropped onto it), eaten with R or a click;
         // R has no key cut, so its hint is text
-        Image quick = Bottom("Quickslot", bar, S("action_slot"), X(4), ActionBarBottom);
+        Image quick = Bottom("Quickslot", bar, S("action_slot"), X(2), ActionBarBottom);
         quick.raycastTarget = true;   // drops, clicks and the tooltip's hover
         Image quickIcon = CenteredIcon(quick.transform);
         Image quickCooldown = CooldownOverlay(quick.transform);
         TMP_Text quickCount = CountText(quick.transform);
-        // the capital's bottom 4px above the slot, like the key cuts
         Text("Key Hint", quick.transform, "R", 0, -4 - CapTop(Big) - Cap(Big), ActionSlotWidth, Big, White,
              outline: true, align: TextAlignmentOptions.Top);
         Wire(quick.gameObject.AddComponent<ItemHoverTooltip>(), ("tooltip", tooltip));
         Wire(quick.gameObject.AddComponent<QuickslotUI>(), ("root", hud), ("icon", quickIcon),
              ("cooldown", quickCooldown), ("countText", quickCount));
 
-        // loadout sets A (top) and B: the set's Main + Off item at x1
-        var rows = new Object[Loadout.Sets];
-        var icons = new Object[Loadout.Sets * 2];
-        int setX = X(4) + ActionSlotWidth + 16;
-        for (int set = 0; set < Loadout.Sets; set++)
-        {
-            int bottom = ActionBarBottom - 64 + (set + 1) * (SetCell + 4) + 4;
-            RectTransform row = Bottom($"Set {(char)('A' + set)}", bar, null, setX, bottom).rectTransform;
-            Object.DestroyImmediate(row.GetComponent<Image>());
-            row.sizeDelta = new Vector2(2 * SetCell + 2, SetCell);
-            rows[set] = row.gameObject.AddComponent<CanvasGroup>();
-
-            for (int hand = 0; hand < 2; hand++)
-            {
-                Image cell = Img(hand == 0 ? "Main" : "Off", row, S("ui_pixel"), hand * (SetCell + 2), 0);
-                cell.rectTransform.sizeDelta = new Vector2(SetCell, SetCell);
-                cell.color = new Color(0f, 0f, 0f, 0.5f);
-                icons[set * 2 + hand] = CenteredIcon(cell.transform);
-            }
-        }
-
-        // the scroll hint (swap sets) right of the sets it swaps
-        Bottom("Scroll Hint", bar, S("hint_scroll"), setX + 2 * SetCell + 2 + 6, 1037);
-
+        // "Q Drop", shown only while the hands carry something
         RectTransform drop = Bottom("Drop Hint", bar, null, ActionBarCentre - 32, 1077).rectTransform;
         Object.DestroyImmediate(drop.GetComponent<Image>());
         drop.sizeDelta = new Vector2(64, 22);
@@ -691,9 +811,8 @@ static class HudBuilder
         Text("Drop", drop, "Drop", 27, (22 - Cap(Small)) / 2 - CapTop(Small), 40, Small, Black);
 
         ActionBarUI ui = bar.gameObject.AddComponent<ActionBarUI>();
-        Wire(ui, ("root", hud), ("leftAction", skill1), ("rightAction", skill2), ("mainHand", main),
-             ("offHand", off), ("dropHint", drop.gameObject), ("setRows", rows), ("setIcons", icons),
-             ("cancelIcon", S("icon_cancel")));
+        Wire(ui, ("root", hud), ("leftAction", skill1), ("rightAction", skill2),
+             ("skillGroups", skillGroups), ("dropHint", drop.gameObject));
     }
 
     // An action slot's cooldown: a half-black overlay over its inside that drains from the top.
@@ -722,29 +841,23 @@ static class HudBuilder
         return count;
     }
 
-    // An action_slot with its hint centred 4px above it; with a tooltip, hovering the
-    // slot's item shows it (the hand slots).
-    static ActionSlotUI ActionSlot(string name, Transform parent, int x, Sprite hint, ItemTooltip tooltip = null)
+    // A skill slot: an action_slot with its key hint centred 4px above it.
+    static ActionSlotUI ActionSlot(string name, Transform parent, int x, Sprite hint)
     {
         Image frame = Bottom(name, parent, S("action_slot"), x, ActionBarBottom);
         Image icon = CenteredIcon(frame.transform);
         Image cooldown = CooldownOverlay(frame.transform);
 
-        // lit while this slot's spell is armed (a skill slot); drawn over the cooldown
+        // lit while this slot's spell is armed; drawn over the cooldown
         Image armed = Img("Armed", frame.transform, S("slot_armed_frame"), 0, 0);
         armed.enabled = false;
 
         Vector2 size = hint.rect.size;
         Img("Key Hint", frame.transform, hint, (ActionSlotWidth - (int)size.x) / 2, -(int)size.y - 4);
 
-        // every slot is a drop target (items on the hands, spells on the skills), and
-        // a hand slot's frame also receives the hover for its item tooltip
-        frame.raycastTarget = true;
-        if (tooltip != null) Wire(frame.gameObject.AddComponent<ItemHoverTooltip>(), ("tooltip", tooltip));
-
+        frame.raycastTarget = true;   // a spell is dropped onto the slot
         ActionSlotUI ui = frame.gameObject.AddComponent<ActionSlotUI>();
         Wire(ui, ("icon", icon), ("cooldown", cooldown), ("armed", armed));
-        if (tooltip != null) Wire(ui, ("meter", ItemMeter(frame)));   // a hand slot's item bar, over the cooldown
         return ui;
     }
 
@@ -890,10 +1003,17 @@ static class HudBuilder
         t.color = color;
         t.alignment = align;
         t.textWrappingMode = TextWrappingModes.NoWrap;
+        t.fontStyle = FontStyles.Normal;
         t.overflowMode = TextOverflowModes.Overflow;
         t.raycastTarget = false;
         t.text = text;
-        if (outline) rt.gameObject.AddComponent<PixelOutlineText>();
+        if (outline)
+        {
+            // a soft drop shadow keeps light text readable over the world
+            var shadow = rt.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.7f);
+            shadow.effectDistance = new Vector2(1.5f, -1.5f);
+        }
         return t;
     }
 
