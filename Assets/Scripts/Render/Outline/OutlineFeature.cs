@@ -22,6 +22,9 @@ public class OutlineFeature : ScriptableRendererFeature
         [Range(0.05f, 2f), Tooltip("Normal change that counts as an edge. Lower = more lines inside surfaces.")]
         public float normalThreshold = 0.6f;
         [Range(0f, 1f)] public float strength = 1f;
+        public enum DebugView { Off, Depth, Normals, EdgeMask }
+        [Tooltip("Show one input instead of the outlined image, to see what is wrong. Off for normal play.")]
+        public DebugView debugView = DebugView.Off;
         public RenderPassEvent injectionPoint = RenderPassEvent.BeforeRenderingPostProcessing;
     }
 
@@ -61,6 +64,7 @@ public class OutlineFeature : ScriptableRendererFeature
     {
         static readonly int ColorId = Shader.PropertyToID("_OutlineColor");
         static readonly int ParamsId = Shader.PropertyToID("_OutlineParams");
+        static readonly int DebugId = Shader.PropertyToID("_OutlineDebug");
 
         readonly Material material;
         readonly Settings settings;
@@ -80,6 +84,8 @@ public class OutlineFeature : ScriptableRendererFeature
             material.SetColor(ColorId, settings.color);
             material.SetVector(ParamsId, new Vector4(settings.thickness, settings.depthThreshold,
                                                      settings.normalThreshold, settings.strength));
+
+            material.SetFloat(DebugId, (float)settings.debugView);
 
             TextureHandle source = resources.activeColorTexture;
             TextureDesc desc = renderGraph.GetTextureDesc(source);

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// E at the workbench opens the menu on Crafting with its recipes only (or closes it again).
+// E at the workbench opens its own panel (to the right of the menu) with its recipes only, or closes it again.
 // Being near it is what unlocks the workbench recipes (Station, CraftingController).
 public class WorkbenchInteractable : Interactable
 {
@@ -12,9 +12,9 @@ public class WorkbenchInteractable : Interactable
     {
         HudMenu menu = HudMenu.Instance;
         if (menu == null) return false;
-        if (menu.IsOpen)
+        if (menu.IsWorkbenchOpen)
         {
-            menu.Close();
+            menu.CloseWorkbench();
             Closed?.Invoke();
         }
         else

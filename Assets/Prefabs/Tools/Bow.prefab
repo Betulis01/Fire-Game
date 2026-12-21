@@ -89,7 +89,7 @@ MonoBehaviour:
   secondaryCritFactor: 0.5
   targetKnockback: 1.5
   selfKnockback: 0.25
-  swingEffectPrefab: {fileID: 7824789142328981932, guid: 46762b09ed3853d428e392bb6487c48a, type: 3}
+  swingEffectPrefab: {fileID: 0}
   swingEffectAngleOffset: 0
   impactHold: 0
   lungeSpeed: 0
@@ -125,7 +125,7 @@ MonoBehaviour:
     selfKnockback: 0.5
     arcAngle: 0
     maxTargets: 0
-    swingEffectPrefab: {fileID: 7824789142328981932, guid: 46762b09ed3853d428e392bb6487c48a, type: 3}
+    swingEffectPrefab: {fileID: 0}
     swingEffectAngleOffset: 0
     lungeSpeed: 0
     lungeDuration: 0

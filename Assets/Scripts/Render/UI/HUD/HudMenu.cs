@@ -7,6 +7,9 @@ using UnityEngine.EventSystems;
 // ghost is following the cursor, cancels that instead. The workbench opens it on the
 // Crafting page with only its own recipes (OpenWorkbench). Esc closes it through GameStateManager (TryClose), so
 // Esc never both closes and pauses.
+// The workbench has a panel of its own, to the right of that one (stationPanel): E at the
+// workbench opens it without touching the Character / Crafting / Skills panel, so both
+// can be up at once (the bag in it shows the ingredients).
 public class HudMenu : MonoBehaviour
 {
     public static HudMenu Instance { get; private set; }
@@ -17,8 +20,11 @@ public class HudMenu : MonoBehaviour
     [SerializeField] GameObject[] pages;         // Character, Crafting, Skills
     [SerializeField] TabButtonUI[] tabs;         // one per page
     [SerializeField] CraftingTabUI crafting;     // the Crafting page's contents
+    [SerializeField] GameObject stationPanel;    // the workbench's own panel; hidden while closed
+    [SerializeField] CraftingTabUI stationCrafting;
 
     public bool IsOpen => panel.activeSelf;
+    public bool IsWorkbenchOpen => stationPanel != null && stationPanel.activeSelf;
 
     // The panel opening and closing, for the audio layer.
     public event System.Action Opened;
@@ -35,6 +41,7 @@ public class HudMenu : MonoBehaviour
             tabs[i].Clicked += () => { UiSfx.Play(UiSound.Tab); Show(page); };
         }
         panel.SetActive(false);
+        if (stationPanel != null) stationPanel.SetActive(false);
     }
 
     void OnDestroy()
@@ -53,11 +60,29 @@ public class HudMenu : MonoBehaviour
     // F: the Character page.
     public void Open() => Show(Character);
 
-    // The workbench: the Crafting page, showing only its recipes until the panel closes.
+    // The workbench: its own panel to the right, with only the workbench's recipes. The
+    // Character / Crafting / Skills panel is left as it is.
     public void OpenWorkbench()
     {
-        Show(Crafting);
-        if (crafting != null) crafting.ShowStation();
+        if (stationPanel == null || IsWorkbenchOpen) return;
+        stationPanel.SetActive(true);
+        if (stationCrafting != null) stationCrafting.ShowStation();
+        UiSfx.Play(UiSound.Open);
+    }
+
+    public void CloseWorkbench()
+    {
+        if (!IsWorkbenchOpen) return;
+        stationPanel.SetActive(false);
+        UiSfx.Play(UiSound.Close);
+        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+    }
+
+    // Both panels (a placeable was crafted and the ghost needs aiming, Esc).
+    public void CloseAll()
+    {
+        CloseWorkbench();
+        Close();
     }
 
     public void Close()
@@ -70,11 +95,11 @@ public class HudMenu : MonoBehaviour
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
     }
 
-    // Close if open; returns whether it was (Esc handling).
+    // Close whatever is open; returns whether anything was (Esc handling).
     public bool TryClose()
     {
-        if (!IsOpen) return false;
-        Close();
+        if (!IsOpen && !IsWorkbenchOpen) return false;
+        CloseAll();
         return true;
     }
 

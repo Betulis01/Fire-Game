@@ -33,8 +33,8 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2061018066649538231}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!136 &968600695501755836
-CapsuleCollider:
+--- !u!135 &968600695501755836
+SphereCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -51,10 +51,8 @@ CapsuleCollider:
   m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.49319834
-  m_Height: 0.9863967
-  m_Direction: 1
+  serializedVersion: 3
+  m_Radius: 0.49319835
   m_Center: {x: -0.007884324, y: 0.49319834, z: 0}
 --- !u!54 &8438794859373840677
 Rigidbody:
@@ -371,14 +369,14 @@ Transform:
   m_GameObject: {fileID: 8871351829821241250}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.13, y: 0, z: 0.069}
+  m_LocalPosition: {x: -0.13, y: 0, z: -0.326}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2061018066649538231}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &4711424968772783209
-BoxCollider:
+--- !u!135 &4711424968772783209
+SphereCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -396,8 +394,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.0158718, y: 0.48505223, z: 0.45380783}
-  m_Center: {x: 0.13538301, y: 0.24252611, z: 0.1809864}
+  m_Radius: 0.38216007166666666
+  m_Center: {x: 0.13538301, y: 0.24252611, z: 0.3501007}
 --- !u!1001 &8981729956528295143
 PrefabInstance:
   m_ObjectHideFlags: 0

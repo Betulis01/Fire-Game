@@ -128,7 +128,7 @@ public class CraftingTabUI : MonoBehaviour
         Recipe recipe = cell.Recipe;
         if (!root.Crafting.TryCraft(recipe)) return;
 
-        if (recipe.kind == RecipeKind.Placeable && HudMenu.Instance != null) HudMenu.Instance.Close();
+        if (recipe.kind == RecipeKind.Placeable && HudMenu.Instance != null) HudMenu.Instance.CloseAll();
         else RefreshAvailability();
     }
 

@@ -14,12 +14,12 @@ public class ItemTooltip : MonoBehaviour
     [SerializeField] TMP_Text lineTemplate;    // inactive; cloned per stat line
 
     [Tooltip("Frame border + gap around the text, in reference pixels.")]
-    [SerializeField] int padding = 8;
+    [SerializeField] int padding = 14;
     [Tooltip("Distance between line tops.")]
-    [SerializeField] int rowStep = 20;
+    [SerializeField] int rowStep = 24;
     [Tooltip("Capital height and the gap above it inside a line's rect (Small font).")]
-    [SerializeField] int capHeight = 10;
-    [SerializeField] int capTop = 4;
+    [SerializeField] int capHeight = 14;
+    [SerializeField] int capTop = 6;
     [Tooltip("Panel's top-left offset from the pointer (right / down).")]
     [SerializeField] Vector2Int cursorOffset = new(16, 16);
 

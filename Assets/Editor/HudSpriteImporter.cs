@@ -14,7 +14,7 @@ class HudSpriteImporter : AssetPostprocessor
     const int FrameBorder = 2;
 
     // bump to reimport everything in Folder after changing the rules below
-    public override uint GetVersion() => 5;
+    public override uint GetVersion() => 6;
 
     void OnPreprocessTexture()
     {
@@ -45,7 +45,7 @@ class HudSpriteImporter : AssetPostprocessor
         }
     }
 
-    // --- Long Dark recolour: the PNGs keep the old mockup palette; it is remapped here at
+    // --- Bark recolour (dark bark fills, weathered-wood lines): the PNGs keep the old mockup palette; it is remapped here at
     // import, so no external script has to be run. Same sizes, same sprite names. ---
 
     static readonly Color32 Border = new(64, 82, 115, 255);
@@ -53,11 +53,11 @@ class HudSpriteImporter : AssetPostprocessor
     static readonly Color32 Red = new(181, 89, 69, 255);
     static readonly Color32 Warm = new(218, 134, 62, 255);
 
-    static readonly Color32 Line = new(190, 212, 222, 112);
-    static readonly Color32 LineSelected = new(219, 230, 235, 255);
-    static readonly Color32 PanelFill = new(24, 36, 44, 217);
-    static readonly Color32 DarkFill = new(12, 19, 24, 204);
-    static readonly Color32 Glyph = new(159, 178, 187, 255);
+    static readonly Color32 Line = new(128, 94, 60, 255);
+    static readonly Color32 LineSelected = new(214, 174, 118, 255);
+    static readonly Color32 PanelFill = new(46, 31, 21, 232);
+    static readonly Color32 DarkFill = new(28, 18, 12, 224);
+    static readonly Color32 Glyph = new(190, 160, 118, 255);
     static readonly Color32 Ember = new(233, 162, 75, 255);
     static readonly Color32 Health = new(196, 98, 78, 255);
 

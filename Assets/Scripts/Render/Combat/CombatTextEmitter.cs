@@ -35,6 +35,9 @@ public class CombatTextEmitter : MonoBehaviour
 
     void OnDamaged(DamageInfo info)
     {
+        // the cold (freezing) drains silently: no numbers for it
+        if (info.type == DamageType.Environment) return;
+
         // info.point is in ground coords (world X, Z): lift it to the target's height
         Vector3 spawnPos = info.point.HasValue ? info.point.Value.ToWorld(transform.position.y) + offset : transform.position + offset;
 

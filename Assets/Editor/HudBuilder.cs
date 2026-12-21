@@ -42,14 +42,15 @@ static class HudBuilder
     const int ActionBarCentre = 936;
 
 
-    // The Long Dark palette: thin pale lines, dark translucent fills, ember for fire.
+    // The bark palette: dark bark fills, weathered-wood lines, cream text, ember for fire.
     static readonly Color Ember = new(233f / 255f, 162f / 255f, 75f / 255f);
     static readonly Color Gold = new(217f / 255f, 178f / 255f, 76f / 255f);     // armed skill, next target
     static readonly Color Cyan = new(127f / 255f, 212f / 255f, 230f / 255f);    // secondary targets
     static readonly Color HealthRed = new(196f / 255f, 98f / 255f, 78f / 255f);
-    static readonly Color White = new(241f / 255f, 246f / 255f, 240f / 255f);
+    static readonly Color White = new(242f / 255f, 231f / 255f, 207f / 255f);
     static readonly Color Black = Color.black;
-    static readonly Color Light = new(190f / 255f, 204f / 255f, 222f / 255f);   // mockup's light blue-grey
+    static readonly Color Light = new(202f / 255f, 173f / 255f, 132f / 255f);   // pale heartwood
+    static readonly Color Track = new(168f / 255f, 128f / 255f, 84f / 255f, 0.45f);   // lines and empty bars
 
     static TMP_FontAsset font;
 
@@ -351,7 +352,7 @@ static class HudBuilder
         Stretch(stats);
 
         // warmth ring
-        Image ringBack = Img("Warmth Ring Back", stats, Ring("ring_back", RingSize, RingThickness, new Color(0.75f, 0.83f, 0.87f, 0.30f)), RingX, RingY);
+        Image ringBack = Img("Warmth Ring Back", stats, Ring("ring_back", RingSize, RingThickness, Track), RingX, RingY);
         Image ringFill = Img("Warmth Ring Fill", stats, Ring("ring_fill", RingSize, RingThickness, Ember), RingX, RingY);
         ringBack.rectTransform.sizeDelta = ringFill.rectTransform.sizeDelta = new Vector2(RingSize, RingSize);
         ringFill.type = Image.Type.Filled;
@@ -364,7 +365,7 @@ static class HudBuilder
         int lineX = RingX, lineY = RingY + RingSize + 16;
         Image lineBack = Img("Health Back", stats, S("ui_pixel"), lineX, lineY);
         lineBack.rectTransform.sizeDelta = new Vector2(HealthWidth, HealthHeight);
-        lineBack.color = new Color(0.75f, 0.83f, 0.87f, 0.30f);
+        lineBack.color = Track;
         Image healthFill = Img("Health Fill", stats, S("ui_pixel"), lineX, lineY);
         healthFill.rectTransform.sizeDelta = new Vector2(HealthWidth, HealthHeight);
         healthFill.color = HealthRed;
@@ -382,7 +383,7 @@ static class HudBuilder
                              align: TextAlignmentOptions.TopRight);
         Image dayBack = Img("Day Back", stats, S("ui_pixel"), clockRight - 200, 76);
         dayBack.rectTransform.sizeDelta = new Vector2(200, 2);
-        dayBack.color = new Color(0.75f, 0.83f, 0.87f, 0.30f);
+        dayBack.color = Track;
         Image dayFill = Img("Day Fill", stats, S("ui_pixel"), clockRight - 200, 76);
         dayFill.rectTransform.sizeDelta = new Vector2(200, 2);
         dayFill.color = Ember;
@@ -397,7 +398,7 @@ static class HudBuilder
     // Sprites/UI/HUD/Rings and reused afterwards.
     static Sprite Ring(string name, int size, int thickness, Color color)
     {
-        string path = $"{RingDir}{name}_{size}_{thickness}.png";
+        string path = $"{RingDir}{name}_{size}_{thickness}_{ColorUtility.ToHtmlStringRGBA(color)}.png";
         Sprite existing = AssetDatabase.LoadAssetAtPath<Sprite>(path);
         if (existing != null) return existing;
 
@@ -463,7 +464,7 @@ static class HudBuilder
 
         Image rule = Img("Rule", frame.transform, S("ui_pixel"), PanelPad, HeaderHeight - 4);
         rule.rectTransform.sizeDelta = new Vector2(PanelWidth - 2 * PanelPad, 1);
-        rule.color = new Color(0.75f, 0.83f, 0.87f, 0.30f);
+        rule.color = Track;
 
         // each page's content is centred in the panel by its own width
         RectTransform Page(string name, int width) =>
@@ -477,10 +478,24 @@ static class HudBuilder
         CraftingTabUI crafting = BuildCraftingPage(craftPage, hud, tooltip);
         BuildSkillsPage(skillsPage, hud);
 
+        // the workbench's own panel, to the right of the menu panel
+        const int StationPanelW = 640, StationPanelH = 480;
+        Image sFrame = Img("Workbench Panel", menu, S("tooltip_frame"), PanelX + PanelWidth + 20, PanelY);
+        sFrame.type = Image.Type.Sliced;
+        sFrame.rectTransform.sizeDelta = new Vector2(StationPanelW, StationPanelH);
+        sFrame.raycastTarget = true;
+        Text("Title", sFrame.transform, "Workbench", PanelPad, 12, StationPanelW - 2 * PanelPad, Big, White, outline: true);
+        Image sRule = Img("Rule", sFrame.transform, S("ui_pixel"), PanelPad, HeaderHeight - 4);
+        sRule.rectTransform.sizeDelta = new Vector2(StationPanelW - 2 * PanelPad, 1);
+        sRule.color = Track;
+        RectTransform sPage = Box("Crafting Page", sFrame.transform, (StationPanelW - 600) / 2, HeaderHeight + PanelPad, 600, 0);
+        CraftingTabUI stationCrafting = BuildCraftingPage(sPage, hud, tooltip);
+
         HudMenu ui = menu.gameObject.AddComponent<HudMenu>();
         Wire(ui, ("panel", frame.gameObject),
              ("pages", new Object[] { charPage.gameObject, craftPage.gameObject, skillsPage.gameObject }),
-             ("tabs", new Object[] { tabs[0], tabs[1], tabs[2] }), ("crafting", crafting));
+             ("tabs", new Object[] { tabs[0], tabs[1], tabs[2] }), ("crafting", crafting),
+             ("stationPanel", sFrame.gameObject), ("stationCrafting", stationCrafting));
     }
 
     // The bag (not in the mockup): the worn bag's slots at the bottom of the Player
@@ -529,7 +544,7 @@ static class HudBuilder
         TMP_Text level = Text("Level", page, "1", 0, -2 - CapTop(Big) + 4, 40, Big, Ember, outline: true);
         Image xpBack = Img("XP Back", page, S("ui_pixel"), 40, 14);
         xpBack.rectTransform.sizeDelta = new Vector2(480, 3);
-        xpBack.color = new Color(0.75f, 0.83f, 0.87f, 0.30f);
+        xpBack.color = Track;
         Image xpFill = Img("XP Fill", page, S("ui_pixel"), 40, 14);
         xpFill.rectTransform.sizeDelta = new Vector2(480, 3);
         xpFill.color = Ember;
