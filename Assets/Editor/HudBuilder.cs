@@ -28,6 +28,7 @@ static class HudBuilder
     const string PrefabPath = "Assets/Prefabs/UI/HUD.prefab";
     const string PlayerPrefabPath = "Assets/Prefabs/Entities/Player/Player.prefab";
     const string AxeTreePath = "Assets/Prefabs/Skills/Axe Skill Tree.asset";
+    const string SwordTreePath = "Assets/Prefabs/Skills/Sword Skill Tree.asset";
 
     // Barlow Condensed is a smooth font, so sizes are free (the old pixel font needed
     // multiples of 8). Cap height is 0.7 em and the ascender 1.0 em, so with TopLeft
@@ -102,7 +103,8 @@ static class HudBuilder
         if (font == null) return;
 
         SkillTree axeTree = EnsureAxeTree();
-        EnsurePlayerComponents(axeTree);
+        SkillTree swordTree = EnsureSwordTree();
+        EnsurePlayerComponents(axeTree, swordTree);
 
         GameObject root = BuildHierarchy();
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
@@ -117,19 +119,19 @@ static class HudBuilder
         var tree = AssetDatabase.LoadAssetAtPath<SkillTree>(AxeTreePath);
         if (tree != null)
         {
-            // migrate: the big 0/5 node became the Whirlwind spell
+            // migrate: the big 0/5 node became the axe's spin spell (Whirlwind, now Bladestorm)
             for (int i = 0; i < tree.nodes.Length; i++)
-                if (tree.nodes[i].id == "axe_c") tree.nodes[i] = WhirlwindNode();
-            SkillNode spell = tree.Find("axe_whirlwind");
+                if (tree.nodes[i].id == "axe_c" || tree.nodes[i].id == "axe_whirlwind") tree.nodes[i] = BladestormNode();
+            SkillNode spell = tree.Find("axe_bladestorm");
             if (spell != null && spell.icon == null) spell.icon = S("icon_spell_whirlwind");
-            // migrate: the second spell, Axe Throw, beside Whirlwind
+            // migrate: the second spell, Axe Throw, beside Bladestorm
             if (tree.Find("axe_throw") == null)
             {
-                if (spell != null) spell.position = WhirlwindNode().position;
+                if (spell != null) spell.position = BladestormNode().position;
                 tree.nodes = tree.nodes.Append(AxeThrowNode()).ToArray();
             }
             // migrate: spells are prefabs linked from their nodes
-            if (spell != null && spell.skill == null) spell.skill = SkillPrefab("Whirlwind");
+            if (spell != null && spell.skill == null) spell.skill = SkillPrefab("Bladestorm");
             SkillNode axeThrow = tree.Find("axe_throw");
             if (axeThrow != null && axeThrow.skill == null) axeThrow.skill = SkillPrefab("Axe Throw");
             EditorUtility.SetDirty(tree);
@@ -147,7 +149,7 @@ static class HudBuilder
         {
             new SkillNode { id = "axe_a", displayName = "Axe Skill A", maxRank = 2, size = SkillNodeSize.Small, position = new Vector2(0, 0) },
             new SkillNode { id = "axe_b", displayName = "Axe Skill B", maxRank = 2, size = SkillNodeSize.Small, position = new Vector2(72, 0) },
-            WhirlwindNode(),
+            BladestormNode(),
             AxeThrowNode(),
         };
         AssetDatabase.CreateAsset(tree, AxeTreePath);
@@ -155,11 +157,11 @@ static class HudBuilder
     }
 
     // The Axe tree's spells (big nodes), learned once, one under each small node:
-    // Whirlwind needs both small nodes maxed, Axe Throw the right one.
-    static SkillNode WhirlwindNode() => new()
+    // Bladestorm needs both small nodes maxed, Axe Throw the right one.
+    static SkillNode BladestormNode() => new()
     {
-        id = "axe_whirlwind",
-        displayName = "Whirlwind",
+        id = "axe_bladestorm",
+        displayName = "Bladestorm",
         description = "Spin with your axe held out, striking everything around you on every turn.",
         kind = SkillNodeKind.Spell,
         maxRank = 1,
@@ -167,7 +169,7 @@ static class HudBuilder
         position = new Vector2(0, 87),
         parents = new[] { "axe_a", "axe_b" },
         icon = S("icon_spell_whirlwind"),
-        skill = SkillPrefab("Whirlwind"),
+        skill = SkillPrefab("Bladestorm"),
     };
 
     static SkillNode AxeThrowNode() => new()
@@ -184,11 +186,47 @@ static class HudBuilder
         skill = SkillPrefab("Axe Throw"),
     };
 
+    // The Sword tree: one spell, Whirlwind, bought up to three ranks (2 / 3 / 4 targets).
+    static SkillTree EnsureSwordTree()
+    {
+        var tree = AssetDatabase.LoadAssetAtPath<SkillTree>(SwordTreePath);
+        if (tree != null)
+        {
+            SkillNode spell = tree.Find("sword_whirlwind");
+            if (spell != null && spell.skill == null) spell.skill = SkillPrefab("Whirlwind");
+            EditorUtility.SetDirty(tree);
+            AssetDatabase.SaveAssetIfDirty(tree);
+            return tree;
+        }
+
+        tree = ScriptableObject.CreateInstance<SkillTree>();
+        tree.weapon = ToolKind.Sword;
+        tree.displayName = "Sword";
+        tree.icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Icons/Items/Iron Sword.png");
+        tree.nodes = new[] { WhirlwindNode() };
+        AssetDatabase.CreateAsset(tree, SwordTreePath);
+        return tree;
+    }
+
+    static SkillNode WhirlwindNode() => new()
+    {
+        id = "sword_whirlwind",
+        displayName = "Whirlwind",
+        description = "Spin on the spot in one quick turn, striking the enemies around you with your sword. " +
+                      "Rank 1: two targets. Rank 2: three. Rank 3: four.",
+        kind = SkillNodeKind.Spell,
+        maxRank = 3,
+        size = SkillNodeSize.Big,
+        position = new Vector2(0, 0),
+        icon = S("icon_spell_whirlwind"),
+        skill = SkillPrefab("Whirlwind"),
+    };
+
     // A spell's prefab in Prefabs/Skills (see ActiveSkill).
     static ActiveSkill SkillPrefab(string name) =>
         AssetDatabase.LoadAssetAtPath<ActiveSkill>("Assets/Prefabs/Skills/" + name + ".prefab");
 
-    static void EnsurePlayerComponents(SkillTree axeTree)
+    static void EnsurePlayerComponents(SkillTree axeTree, SkillTree swordTree)
     {
         GameObject player = PrefabUtility.LoadPrefabContents(PlayerPrefabPath);
         try
@@ -197,7 +235,7 @@ static class HudBuilder
             if (!player.TryGetComponent(out ActiveSkillSlots _)) player.AddComponent<ActiveSkillSlots>();
             if (!player.TryGetComponent(out Inventory _)) player.AddComponent<Inventory>();
             if (!player.TryGetComponent(out WeaponExperience wx)) wx = player.AddComponent<WeaponExperience>();
-            Wire(wx, ("trees", new Object[] { axeTree }));   // its spells come from the tree's nodes
+            Wire(wx, ("trees", new Object[] { axeTree, swordTree }));   // its spells come from the tree's nodes
             PrefabUtility.SaveAsPrefabAsset(player, PlayerPrefabPath);
         }
         finally

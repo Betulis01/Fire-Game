@@ -693,13 +693,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponExperience
   trees:
   - {fileID: 11400000, guid: 987dba5991e4bd348805b71d21a0a666, type: 2}
+  - {fileID: 11400000, guid: 5ef7432b787b4b74b9048ff9d2f5cade, type: 2}
   rules:
   - kind: 1
+    xpPerHit: 1
+  - kind: 8
     xpPerHit: 1
   xpPerLevel: 10
   pointsPerLevel: 1
   startingPoints:
   - kind: 1
+    points: 5
+  - kind: 8
     points: 5
 --- !u!114 &2241230547770339701
 MonoBehaviour:

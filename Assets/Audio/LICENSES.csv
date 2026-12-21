@@ -230,3 +230,18 @@ sfx_bow_draw_02.wav,k,,CC0,,from WEAPBow_Bow Handling 02_KRST.wav; high-passed 1
 sfx_bow_draw_03.wav,k,,CC0,,from WEAPBow_Bow Handling 03_KRST.wav; high-passed 150 Hz
 sfx_bow_release_01.wav,k,,CC0,,from WEAPArro_Impact Arrow 03_KRST.wav
 sfx_bow_release_02.wav,k,,CC0,,from WEAPArro_Impact Arrow 02_KRST.wav
+sfx_whirlwind_spin_01.wav,K,,CC0,,from WEAPPole_Whoosh Metal Spear 01_KRST.wav
+sfx_whirlwind_spin_02.wav,K,,CC0,,from WEAPPole_Whoosh Metal Spear 02_KRST.wav
+sfx_whirlwind_spin_03.wav,K,,CC0,,from WEAPPole_Whoosh Metal Spear 03_KRST.wav
+sfx_chest_close_01.wav,K,,CC0,,from OBJFurn_Close Chest 01_KRST.wav; high-passed 150 Hz
+sfx_chest_close_02.wav,K,,CC0,,from OBJFurn_Close Chest 02_KRST.wav; high-passed 150 Hz
+sfx_chest_close_03.wav,K,,CC0,,from OBJFurn_Close Chest 03_KRST.wav; high-passed 150 Hz
+sfx_chest_open_01.wav,K,,CC0,,from OBJFurn_Open Chest 01_KRST.wav; high-passed 150 Hz
+sfx_chest_open_02.wav,K,,CC0,,from OBJFurn_Open Chest 02_KRST.wav; high-passed 150 Hz
+sfx_chest_open_03.wav,K,,CC0,,from OBJFurn_Open Chest 03_KRST.wav; high-passed 150 Hz
+sfx_sword_swing_01.wav,K,,CC0,,from WEAPPole_Whoosh Wood Spear 01_KRST.wav
+sfx_sword_swing_02.wav,K,,CC0,,from WEAPPole_Whoosh Wood Spear 02_KRST.wav
+sfx_sword_swing_03.wav,K,,CC0,,from WEAPPole_Whoosh Wood Spear 03_KRST.wav
+sfx_sword_swing_heavy_01.wav,K,,CC0,,from WEAPPole_Whoosh Wood Spear 01_KRST.wav
+sfx_sword_swing_heavy_02.wav,K,,CC0,,from WEAPPole_Whoosh Wood Spear 02_KRST.wav
+sfx_sword_swing_heavy_03.wav,K,,CC0,,from WEAPPole_Whoosh Wood Spear 03_KRST.wav

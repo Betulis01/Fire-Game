@@ -75,7 +75,7 @@ namespace FireGame3D.EditorTools
 
     internal static class ModelImportSettings
     {
-        static readonly string[] LoopByName = { "idle", "run", "walk", "sway", "burn", "ember", "small", "medium", "roaring", "fire", "whirlwind" };
+        static readonly string[] LoopByName = { "idle", "run", "walk", "sway", "burn", "ember", "small", "medium", "roaring", "fire", "bladestorm" };
 
         public static void Configure(ModelImporter mi, ModelEntry e)
         {

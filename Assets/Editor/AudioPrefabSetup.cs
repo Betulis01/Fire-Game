@@ -143,8 +143,12 @@ public static class AudioPrefabSetup
         prefabs += Edit("Tools/Arrow", root =>
             Fill(Add<ProjectileAudio>(root), ("flightLoop", "sfx_arrow_flight"), ("drop", "sfx_arrow_drop")));
 
+        prefabs += Edit("Skills/Bladestorm", root =>
+            Fill(Add<BladestormAudio>(root), ("start", "sfx_bladestorm_start"), ("spin", "sfx_bladestorm_spin"), ("end", "sfx_bladestorm_end")));
+
+        // the sword's one-turn Whirlwind has its own start and spin sounds
         prefabs += Edit("Skills/Whirlwind", root =>
-            Fill(Add<WhirlwindAudio>(root), ("start", "sfx_whirlwind_start"), ("spin", "sfx_whirlwind_spin"), ("end", "sfx_whirlwind_end")));
+            Fill(Add<WhirlwindAudio>(root), ("start", "sfx_whirlwind_start"), ("spin", "sfx_whirlwind_spin")));
 
         prefabs += Edit("Skills/Axe Throw", root =>
             Fill(Add<AxeThrowAudio>(root), ("windup", "sfx_axethrow_windup"), ("release", "sfx_axethrow_release"),

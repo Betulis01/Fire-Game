@@ -52,8 +52,8 @@ MonoBehaviour:
       maxHealth: 0
       coldResistance: 0
     skill: {fileID: 0}
-  - id: axe_whirlwind
-    displayName: Whirlwind
+  - id: axe_bladestorm
+    displayName: Bladestorm
     description: Spin with your axe held out, striking everything around you on every
       turn.
     kind: 1

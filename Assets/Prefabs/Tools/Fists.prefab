@@ -59,7 +59,7 @@ MonoBehaviour:
   selfKnockback: 2
   swingEffectPrefab: {fileID: 0}
   swingEffectAngleOffset: 0
-  impactHold: 0
+  impactHold: 0.04
   lungeSpeed: 1
   lungeDuration: 0.15
   lungeCurve:

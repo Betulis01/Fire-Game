@@ -12,7 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 24201f24c8313df4cba2dde16279c865, type: 3}
   m_Name: sfx_chest_close
   m_EditorClassIdentifier: Assembly-CSharp::SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 2f1430b5d8623794e997c3cd1579c6d4, type: 3}
+  - {fileID: 8300000, guid: 30ee72ad5c359cc438f37af6e2d44a0e, type: 3}
+  - {fileID: 8300000, guid: 724f383bcd171fc4f958ba24afcee977, type: 3}
   selection: 0
   tier: 6
   duckOthers: 0

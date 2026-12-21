@@ -58,5 +58,5 @@
   }
  },
  "notes": "Pivot at trunk base. Bones root/trunk/crown, trunk+crown weighted by height. Base snow mound bound to root (does not move). Sprite hit frames show falling snow particles: use a VFX in Unity. Sprite frame 7 (stump, untagged) not modelled.",
- "synced_from_blender": "2026-12-17 22:53:42"
+ "synced_from_blender": "2026-12-21 21:47:31"
 }

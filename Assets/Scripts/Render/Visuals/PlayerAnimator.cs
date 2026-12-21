@@ -48,6 +48,10 @@ public class PlayerAnimator : MonoBehaviour, IHitReactor
     [Tooltip("Cross-fade (seconds) into an attack / cast clip. Small, so the clip's events keep their timing.")]
     [SerializeField] float attackFade = 0.04f;
 
+    [Tooltip("Once a swing has landed, how far through its clip (0..1) moving cancels the rest of it -- the " +
+             "recovery -- straight into the run. 1 = never: the swing always plays out.")]
+    [SerializeField, Range(0.3f, 1f)] float moveCancelAt = 0.6f;
+
     ModelRig rig;
     ShieldBlock shieldBlock;
     Camera cam;
@@ -146,6 +150,12 @@ public class PlayerAnimator : MonoBehaviour, IHitReactor
             AnimatorStateInfo st = animator.GetCurrentAnimatorStateInfo(0);
             bool clipDone = st.IsName(attackState) && st.normalizedTime >= attackLoops && !animator.IsInTransition(0);
             if (clipDone || Time.time >= attackFailsafe) attacking = false;
+
+            // Recovery cancel: the strike is out, the follow-through is past its commit point and the
+            // player is steering -- let go of the tail of the swing instead of making them wait it out.
+            else if (moving && !casting && weaponUse != null && weaponUse.HitLanded
+                     && st.IsName(attackState) && st.normalizedTime >= moveCancelAt && !animator.IsInTransition(0))
+                attacking = false;
         }
 
         // Facing follows the aim, also while an attack is held charging; once the swing

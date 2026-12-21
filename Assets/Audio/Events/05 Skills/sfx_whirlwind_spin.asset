@@ -12,7 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 24201f24c8313df4cba2dde16279c865, type: 3}
   m_Name: sfx_whirlwind_spin
   m_EditorClassIdentifier: Assembly-CSharp::SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 96fa297f6d32c3046a9c83860ca22507, type: 3}
+  - {fileID: 8300000, guid: d06ce403649ff53449d181d88c3d5b1b, type: 3}
+  - {fileID: 8300000, guid: 3078b094327f0dc45bb9bbb7e604c2b4, type: 3}
   selection: 0
   tier: 2
   duckOthers: 0

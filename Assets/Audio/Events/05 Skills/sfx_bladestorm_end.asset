@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24201f24c8313df4cba2dde16279c865, type: 3}
-  m_Name: sfx_whirlwind_end
+  m_Name: sfx_bladestorm_end
   m_EditorClassIdentifier: Assembly-CSharp::SoundEvent
   clips: []
   selection: 0
@@ -32,7 +32,7 @@ MonoBehaviour:
   layers: []
   startDelay: 0
   startDelayJitter: 0
-  brief: "Whirlwind \u2014 When: The last spin ends\nExhale plus a slowing whoosh
+  brief: "Bladestorm \u2014 When: The last spin ends\nExhale plus a slowing whoosh
     tail."
   catalogPriority: P2
   catalogSection: 5. Skills

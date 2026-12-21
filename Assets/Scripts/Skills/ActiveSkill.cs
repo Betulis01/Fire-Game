@@ -26,7 +26,7 @@ public struct SkillAim
 // An Aimed spell (Axe Throw) is armed by its key and cast by a left click
 // (ActiveSkillSlots): while armed, the soft target (TargetPreview) runs its
 // SelectTargets and the ground shows its TryGetAim shape. Spells that aren't aimed
-// (Whirlwind) cast the moment their key is pressed.
+// (Bladestorm, Whirlwind) cast the moment their key is pressed.
 public abstract class ActiveSkill : MonoBehaviour, IActiveSkill
 {
     public ToolKind Weapon { get; private set; }

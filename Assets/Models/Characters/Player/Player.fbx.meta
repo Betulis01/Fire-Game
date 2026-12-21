@@ -135,7 +135,7 @@ ModelImporter:
       takeName: Player_Rig|attack_hack_r
       internalID: -8774415832604346729
       firstFrame: 0
-      lastFrame: 21
+      lastFrame: 11
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -155,21 +155,21 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events:
-      - time: 0.33115575
+      - time: 0.1818
         functionName: OnAttackChargeReady
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.36993605
+      - time: 0.2273
         functionName: OnAttackSwing
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.80892116
+      - time: 0.3182
         functionName: OnAttackHit
         data: 
         objectReferenceParameter: {instanceID: 0}
@@ -185,7 +185,7 @@ ModelImporter:
       takeName: Player_Rig|attack_slash_l
       internalID: -5407050485487898858
       firstFrame: 0
-      lastFrame: 18
+      lastFrame: 11
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -205,21 +205,21 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events:
-      - time: 0.32319626
+      - time: 0.1818
         functionName: OnAttackChargeReady
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.36733666
+      - time: 0.2273
         functionName: OnAttackSwing
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.82634157
+      - time: 0.3182
         functionName: OnAttackHit
         data: 
         objectReferenceParameter: {instanceID: 0}
@@ -235,7 +235,7 @@ ModelImporter:
       takeName: Player_Rig|attack_slash_r
       internalID: -6549386489036465088
       firstFrame: 0
-      lastFrame: 21
+      lastFrame: 11
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -255,22 +255,58 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events:
-      - time: 0.31649616
+      - time: 0.1818
         functionName: OnAttackChargeReady
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.36197653
+      - time: 0.2273
         functionName: OnAttackSwing
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.78212047
+      - time: 0.3182
         functionName: OnAttackHit
+        data: 
+        objectReferenceParameter: {instanceID: 0}
+        floatParameter: 0
+        intParameter: 0
+        messageOptions: 0
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: bladestorm
+      takeName: Player_Rig|bladestorm
+      internalID: 5648034768843691134
+      firstFrame: 0
+      lastFrame: 18
+      wrapMode: 2
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events:
+      - time: 0.5
+        functionName: OnBladestormHit
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
@@ -401,7 +437,7 @@ ModelImporter:
       takeName: Player_Rig|punch_l
       internalID: -3820072951467653957
       firstFrame: 0
-      lastFrame: 18
+      lastFrame: 11
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -421,21 +457,21 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events:
-      - time: 0.22
+      - time: 0.0909
         functionName: OnAttackChargeReady
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.44
+      - time: 0.1818
         functionName: OnAttackSwing
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.7
+      - time: 0.3182
         functionName: OnAttackHit
         data: 
         objectReferenceParameter: {instanceID: 0}
@@ -451,7 +487,7 @@ ModelImporter:
       takeName: Player_Rig|punch_r
       internalID: 537099147934176370
       firstFrame: 0
-      lastFrame: 21
+      lastFrame: 11
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -471,21 +507,21 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events:
-      - time: 0.24
+      - time: 0.0909
         functionName: OnAttackChargeReady
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.45
+      - time: 0.1818
         functionName: OnAttackSwing
         data: 
         objectReferenceParameter: {instanceID: 0}
         floatParameter: 0
         intParameter: 0
         messageOptions: 0
-      - time: 0.7
+      - time: 0.3182
         functionName: OnAttackHit
         data: 
         objectReferenceParameter: {instanceID: 0}
@@ -573,14 +609,14 @@ ModelImporter:
       takeName: Player_Rig|whirlwind
       internalID: -4237972067696757491
       firstFrame: 0
-      lastFrame: 18
-      wrapMode: 2
+      lastFrame: 10
+      wrapMode: 0
       orientationOffsetY: 0
       level: 0
       cycleOffset: 0
       loop: 0
       hasAdditiveReferencePose: 0
-      loopTime: 1
+      loopTime: 0
       loopBlend: 0
       loopBlendOrientation: 0
       loopBlendPositionY: 0
@@ -593,7 +629,7 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
       curves: []
       events:
-      - time: 0.5
+      - time: 0.35
         functionName: OnWhirlwindHit
         data: 
         objectReferenceParameter: {instanceID: 0}

@@ -42,15 +42,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 7300000000000000001}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 106e6d688a3ea174fa2ca44c35b2828e, type: 3}
+  m_Script: {fileID: 11500000, guid: 2796ec51a73b4fd28568a1b214042be6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhirlwindSkill
   state: whirlwind
-  spins: 5
-  radius: 1
-  maxTargets: 4
+  radius: 1.2
+  targetsByRank:
+  - 2
+  - 3
+  - 4
   damageMultiplier: 1
-  cooldown: 8
+  cooldown: 0
 --- !u!114 &3604889924912031078
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -60,10 +62,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 7300000000000000001}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f084eeba3f550f2459207d81ed9dd940, type: 3}
+  m_Script: {fileID: 11500000, guid: 14f06350409f4ba0be8708fedc2f5e07, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhirlwindAudio
-  start: {fileID: 11400000, guid: ad4ee460b594c014d81089ac831ac763, type: 2}
-  spin: {fileID: 11400000, guid: 663342fedede6f64ba93e4ad05511382, type: 2}
-  risePerTurn: 0.5
-  end: {fileID: 11400000, guid: 96729b2c0b2ea4840a439fa53c7fb211, type: 2}
+  start: {fileID: 11400000, guid: a50616b2c3f14b71906dadf7bfff4711, type: 2}
+  spin: {fileID: 11400000, guid: fb8c2fff824040298a508880ee567163, type: 2}

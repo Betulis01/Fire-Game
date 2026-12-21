@@ -101,6 +101,9 @@ public class WeaponUse : MonoBehaviour
     // can walk during windup; once the strike/shot has gone out they're planted for the
     // recovery. Unlocks by itself when the clip ends (IsAttacking goes false).
     bool hitLanded;
+    // True once this swing's strike/shot has gone out (the clip is in its recovery). PlayerAnimator
+    // uses it to let movement cancel the tail of the swing.
+    public bool HitLanded => hitLanded;
     // A spell cast (PlayerAnimator.IsCasting) isn't a swing: a stale hitLanded from the
     // previous swing mustn't plant the player for a whole Whirlwind. A grace-window step
     // also locks it, so walking can't overshoot into the target or cancel the step.

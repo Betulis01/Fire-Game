@@ -50,20 +50,20 @@
    "name": "attack_hack_r",
    "loop": false,
    "source": "se_attack_r/ne_attack_r",
-   "frames": 22,
-   "contact_frame": 15,
+   "frames": 12,
+   "contact_frame": 5,
    "events": [
     {
      "function": "OnAttackChargeReady",
-     "time": 0.5
+     "time": 0.1818
     },
     {
      "function": "OnAttackSwing",
-     "time": 0.5294
+     "time": 0.2273
     },
     {
      "function": "OnAttackHit",
-     "time": 0.7647
+     "time": 0.3182
     }
    ]
   },
@@ -71,20 +71,20 @@
    "name": "attack_slash_l",
    "loop": false,
    "source": "se_attack_l/ne_attack_l (horizontal sweep variant)",
-   "frames": 19,
-   "contact_frame": 13,
+   "frames": 12,
+   "contact_frame": 5,
    "events": [
     {
      "function": "OnAttackChargeReady",
-     "time": 0.4706
+     "time": 0.1818
     },
     {
      "function": "OnAttackSwing",
-     "time": 0.5
+     "time": 0.2273
     },
     {
      "function": "OnAttackHit",
-     "time": 0.7647
+     "time": 0.3182
     }
    ]
   },
@@ -92,22 +92,34 @@
    "name": "attack_slash_r",
    "loop": false,
    "source": "se_attack_r/ne_attack_r (horizontal sweep variant)",
-   "frames": 22,
-   "contact_frame": 15,
+   "frames": 12,
+   "contact_frame": 5,
    "events": [
     {
      "function": "OnAttackChargeReady",
-     "time": 0.4706
+     "time": 0.1818
     },
     {
      "function": "OnAttackSwing",
-     "time": 0.5
+     "time": 0.2273
     },
     {
      "function": "OnAttackHit",
-     "time": 0.7647
+     "time": 0.3182
     }
    ]
+  },
+  {
+   "name": "bladestorm",
+   "loop": true,
+   "frames": 19,
+   "events": [
+    {
+     "function": "OnBladestormHit",
+     "time": 0.5
+    }
+   ],
+   "source": "axe skill: 360 deg root spin with arms out, loops (5 turns per cast)"
   },
   {
    "name": "block",
@@ -135,42 +147,42 @@
   {
    "name": "punch_l",
    "loop": false,
-   "frames": 19,
+   "frames": 12,
    "source": "boxer straight punch (back to front)",
-   "contact_frame": 13,
+   "contact_frame": 5,
    "events": [
     {
      "function": "OnAttackChargeReady",
-     "time": 0.22
+     "time": 0.0909
     },
     {
      "function": "OnAttackSwing",
-     "time": 0.44
+     "time": 0.1818
     },
     {
      "function": "OnAttackHit",
-     "time": 0.7
+     "time": 0.3182
     }
    ]
   },
   {
    "name": "punch_r",
    "loop": false,
-   "frames": 22,
+   "frames": 12,
    "source": "boxer straight punch (back to front)",
-   "contact_frame": 15,
+   "contact_frame": 5,
    "events": [
     {
      "function": "OnAttackChargeReady",
-     "time": 0.24
+     "time": 0.0909
     },
     {
      "function": "OnAttackSwing",
-     "time": 0.45
+     "time": 0.1818
     },
     {
      "function": "OnAttackHit",
-     "time": 0.7
+     "time": 0.3182
     }
    ]
   },
@@ -198,13 +210,13 @@
   },
   {
    "name": "whirlwind",
-   "loop": true,
-   "source": "whirlwind",
-   "frames": 19,
+   "loop": false,
+   "source": "sword skill: ONE quick 360 deg turn (11 f / 0.33 s), arms out, anticipation f2, sweep f3-f7, recover f8-f11",
+   "frames": 11,
    "events": [
     {
      "function": "OnWhirlwindHit",
-     "time": 0.5
+     "time": 0.35
     }
    ]
   }
@@ -291,5 +303,5 @@
   }
  },
  "notes": "Hero character. Rest pose = T-pose (Unity Humanoid). Naked base mesh Player_Body on Player_Rig. grip.L/grip.R: non-deforming, head at palm centre, tail +Z: parent hand items there with zero offset (handle +Z, blade -Y); clips pose the hands so a held tool points correctly (handle perpendicular to forearm). hit: sprite tag is a single 100 ms frame; extended to 10 frames (recoil at f3) so it reads in 3D. roll is in place (2 forward somersaults, f10-55). whirlwind spins the root bone 360 deg per loop (linear keys). attack_*_l clips are mirrors of the _r clips with the se_attack_l timing (18 f). slash = horizontal sweep variant derived from the attack frames. Anim strips were rendered with a temporary proxy axe in grip.R/grip.L. Gear meshes Player_Pants / Player_Bag / Player_Helmet are skinned to the same rig and exported in the FBX; Unity PaperDoll hides them until the matching EquipSlot (Legs / Bag / Head) is worn. Grip aim: idle/run hold tools 45 deg forward-down; attack clips keep the tool pointing upward.",
- "synced_from_blender": "2026-12-18 23:51:19"
+ "synced_from_blender": "2026-12-21 22:39:43"
 }

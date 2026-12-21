@@ -22,7 +22,7 @@ using UnityEngine;
 // the moment the swing ends. Right click cancels, and so does anything that takes the
 // spell's hand away (a set swap, picking up a load, the weapon leaving the hand). The
 // cast and cancel clicks are swallowed through their release, so they never also
-// swing, charge or raise a shield. Spells that aren't aimed (Whirlwind) cast on the key.
+// swing, charge or raise a shield. Spells that aren't aimed (Bladestorm, Whirlwind) cast on the key.
 // Runs before ItemUser (+100), so a click it claims never reaches the hands.
 [RequireComponent(typeof(Hands))]
 public class ActiveSkillSlots : MonoBehaviour
@@ -166,6 +166,7 @@ public class ActiveSkillSlots : MonoBehaviour
     // Animation Events on the player's clips, passed on to the spells.
     public void OnAttackHit() => Relay(nameof(OnAttackHit));
     public void OnWhirlwindHit() => Relay(nameof(OnWhirlwindHit));
+    public void OnBladestormHit() => Relay(nameof(OnBladestormHit));
 
     void Relay(string function)
     {

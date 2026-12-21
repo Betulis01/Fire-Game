@@ -12,7 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 24201f24c8313df4cba2dde16279c865, type: 3}
   m_Name: sfx_sword_swing_heavy
   m_EditorClassIdentifier: Assembly-CSharp::SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 43d1eb943d41b82499b848f29481ac02, type: 3}
+  - {fileID: 8300000, guid: dda0bfa88d5dc1b48a5acf9fba5d8afc, type: 3}
+  - {fileID: 8300000, guid: d005a2a7eacd69b44822ba148a50935d, type: 3}
   selection: 0
   tier: 2
   duckOthers: 0

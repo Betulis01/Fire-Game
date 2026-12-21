@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3f5acf035df73f4a8269163ed4f6e5f, type: 3}
+  m_Name: Sword Skill Tree
+  m_EditorClassIdentifier: Assembly-CSharp::SkillTree
+  weapon: 8
+  displayName: Sword
+  icon: {fileID: 21300000, guid: e2a7741fa480a0746a0752697a28724f, type: 3}
+  nodes:
+  - id: sword_whirlwind
+    displayName: Whirlwind
+    description: 'Spin on the spot in one quick turn, striking the enemies around
+      you with your sword. Rank 1: two targets. Rank 2: three. Rank 3: four.'
+    kind: 1
+    maxRank: 3
+    parents: []
+    size: 1
+    position: {x: 0, y: 0}
+    icon: {fileID: 21300000, guid: b5c59c9ad07a4e94ab9e9c6f4a2d5cd4, type: 3}
+    statsPerRank:
+      strength: 0
+      agility: 0
+      intelligence: 0
+      stamina: 0
+      armor: 0
+      maxHealth: 0
+      coldResistance: 0
+    skill: {fileID: 7300000000000000003, guid: c0244c402a4e4e7abb5b270035c102dc, type: 3}
