@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b66b54fc50f07b849bcd3d2cd740b566, type: 3}
+  m_Name: WoodRack
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: WoodRack
+  displayName: Wood Rack
+  prefab: {fileID: 6245954734722842258, guid: d90768f22d58446fbc220142889b88a3, type: 3}
+  icon: {fileID: 21300000, guid: ddb78e4ae6ea43b580f093d88a6b28cb, type: 3}
+  size: 0
+  handedness: 0
+  sounds: {fileID: 0}

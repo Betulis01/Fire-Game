@@ -1,0 +1,16 @@
+{
+ "clips": [
+  {
+   "name": "idle",
+   "loop": true,
+   "frames": 30
+  },
+  {
+   "name": "log_added",
+   "loop": false,
+   "frames": 14
+  }
+ ],
+ "asset": "WoodRack",
+ "synced_from_blender": "2026-12-21 18:19:04"
+}
