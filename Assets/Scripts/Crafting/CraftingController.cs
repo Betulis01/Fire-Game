@@ -10,8 +10,8 @@ using UnityEngine;
 // the rest -- gear included -- into the bag); a recipe whose output
 // would have nowhere to go isn't crafted. Recipes live in a central RecipeBook.
 // Ingredients also come out of chests: after the hands and bag, from any chest within
-// chestReach of the player (recipes that need no workbench) or of the workbench being
-// used (workbench recipes), so a stocked chest beside the bench is a pantry.
+// chestReach of the player, and of the workbench the player stands at (workbench
+// recipes use only those), so a stocked chest beside the bench is a pantry.
 [RequireComponent(typeof(Hands))]
 public class CraftingController : MonoBehaviour
 {
@@ -19,7 +19,7 @@ public class CraftingController : MonoBehaviour
     public float placeDistance = 1.5f;   // max range from the player a placement ghost can be placed
     public Camera cam;
 
-    [Tooltip("A chest this close to the player (or to the workbench, for workbench recipes) " +
+    [Tooltip("A chest this close to the player, or to the workbench the player is at, " +
              "lends its contents to crafting.")]
     public float chestReach = 3f;
 
@@ -35,23 +35,31 @@ public class CraftingController : MonoBehaviour
         inventory = GetComponent<Inventory>();
     }
 
-    // The chests whose contents `recipe` may use: those within chestReach of the workbench
-    // the player stands at, for a recipe that needs one, else of the player.
+    // The chests whose contents `recipe` may use. Workbench recipes: those within
+    // chestReach of the workbench the player stands at. Every other recipe: those within
+    // chestReach of the player, plus -- standing at a workbench -- the ones beside it.
     List<Chest> ReachableChests(Recipe recipe)
     {
-        var found = new List<Chest>();
-        Vector2 anchor = transform.GroundPos();
-        if ((recipe.requiredStation & StationType.Workbench) != StationType.None)
-            foreach (Station station in FindObjectsByType<Station>(FindObjectsInactive.Exclude))
-                if (station.type == StationType.Workbench &&
-                    Vector2.Distance(transform.GroundPos(), station.transform.GroundPos()) <= station.reach)
-                {
-                    anchor = station.transform.GroundPos();
-                    break;
-                }
+        Vector2 player = transform.GroundPos();
+        bool atBench = false;
+        Vector2 bench = player;
+        foreach (Station station in FindObjectsByType<Station>(FindObjectsInactive.Exclude))
+            if (station.type == StationType.Workbench && Vector2.Distance(player, station.transform.GroundPos()) <= station.reach)
+            {
+                atBench = true;
+                bench = station.transform.GroundPos();
+                break;
+            }
 
+        bool needsBench = (recipe.requiredStation & StationType.Workbench) != StationType.None && atBench;
+        var found = new List<Chest>();
         foreach (Chest chest in Chest.All)
-            if (Vector2.Distance(anchor, chest.transform.GroundPos()) <= chestReach) found.Add(chest);
+        {
+            Vector2 at = chest.transform.GroundPos();
+            bool nearBench = atBench && Vector2.Distance(bench, at) <= chestReach;
+            bool nearPlayer = Vector2.Distance(player, at) <= chestReach;
+            if (needsBench ? nearBench : nearPlayer || nearBench) found.Add(chest);
+        }
         return found;
     }
 
