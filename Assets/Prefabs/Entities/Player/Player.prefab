@@ -341,6 +341,7 @@ MonoBehaviour:
   book: {fileID: 11400000, guid: 55620652be095b6489699074f10190be, type: 2}
   placeDistance: 1
   cam: {fileID: 0}
+  chestReach: 3
   buildPromptPrefab: {fileID: 3129362597859867209, guid: a39d035bab27a7544ba518799e83694f, type: 3}
 --- !u!114 &8953569495229420567
 MonoBehaviour:

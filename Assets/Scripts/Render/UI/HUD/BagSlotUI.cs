@@ -92,6 +92,8 @@ public class BagSlotUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
         }
         else if (tab != null && tab.Inventory != null && BagDrag.ClaimLoadout(out _, out int set, out HandSide side))
             UiSfx.Play(tab.Inventory.UnequipLoadoutTo(set, side, index) ? UiSound.Place : UiSound.Denied);
+        else if (tab != null && tab.Inventory != null && BagDrag.ClaimChest(out Chest chest, out int chestSlot))
+            UiSfx.Play(chest.Withdraw(chestSlot, tab.Inventory) ? UiSound.Place : UiSound.Denied);
     }
 
     // the menu closing mid-drag

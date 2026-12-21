@@ -9,12 +9,19 @@ using UnityEngine;
 // player the way an E press would (Inventory.TryTake: a Big item into a free hand,
 // the rest -- gear included -- into the bag); a recipe whose output
 // would have nowhere to go isn't crafted. Recipes live in a central RecipeBook.
+// Ingredients also come out of chests: after the hands and bag, from any chest within
+// chestReach of the player (recipes that need no workbench) or of the workbench being
+// used (workbench recipes), so a stocked chest beside the bench is a pantry.
 [RequireComponent(typeof(Hands))]
 public class CraftingController : MonoBehaviour
 {
     public RecipeBook book;
     public float placeDistance = 1.5f;   // max range from the player a placement ghost can be placed
     public Camera cam;
+
+    [Tooltip("A chest this close to the player (or to the workbench, for workbench recipes) " +
+             "lends its contents to crafting.")]
+    public float chestReach = 3f;
 
     [Tooltip("World-space prompt used by a placed structure to ask for materials.")]
     public InteractPrompt buildPromptPrefab;
@@ -26,6 +33,26 @@ public class CraftingController : MonoBehaviour
     {
         hands = GetComponent<Hands>();
         inventory = GetComponent<Inventory>();
+    }
+
+    // The chests whose contents `recipe` may use: those within chestReach of the workbench
+    // the player stands at, for a recipe that needs one, else of the player.
+    List<Chest> ReachableChests(Recipe recipe)
+    {
+        var found = new List<Chest>();
+        Vector2 anchor = transform.GroundPos();
+        if ((recipe.requiredStation & StationType.Workbench) != StationType.None)
+            foreach (Station station in FindObjectsByType<Station>(FindObjectsInactive.Exclude))
+                if (station.type == StationType.Workbench &&
+                    Vector2.Distance(transform.GroundPos(), station.transform.GroundPos()) <= station.reach)
+                {
+                    anchor = station.transform.GroundPos();
+                    break;
+                }
+
+        foreach (Chest chest in Chest.All)
+            if (Vector2.Distance(anchor, chest.transform.GroundPos()) <= chestReach) found.Add(chest);
+        return found;
     }
 
     public StationType NearbyStationTypes()
@@ -42,9 +69,9 @@ public class CraftingController : MonoBehaviour
     public bool StationSatisfied(Recipe recipe, StationType stations) =>
         recipe.requiredStation == StationType.None || (stations & recipe.requiredStation) != StationType.None;
 
-    // Whether the player carries enough of every ingredient, in the hands and the
-    // bag together (Instant recipes draw from both; Placeable ones are fed after
-    // placement so this always reads true for them).
+    // Whether the player has enough of every ingredient, in the hands, the bag and the
+    // chests in reach together (Instant recipes draw from all; Placeable ones are fed
+    // after placement so this always reads true for them).
     public bool HasIngredients(Recipe recipe) =>
         recipe.kind == RecipeKind.Placeable || TryMatchIngredients(recipe, out _);
 
@@ -79,7 +106,8 @@ public class CraftingController : MonoBehaviour
 
         foreach (Draw d in draws)
         {
-            if (d.fromBag) inventory.Consume(d.slot, d.amount);
+            if (d.chest != null) d.chest.Consume(d.slot, d.amount);
+            else if (d.fromBag) inventory.Consume(d.slot, d.amount);
             else hands.Consume(d.side, d.amount);
         }
 
@@ -91,16 +119,17 @@ public class CraftingController : MonoBehaviour
         return true;
     }
 
-    // Where an ingredient is drawn from: a hand, or a bag slot.
+    // Where an ingredient is drawn from: a hand, a bag slot, or a chest's slot.
     struct Draw
     {
+        public Chest chest;
         public bool fromBag;
         public HandSide side;
         public int slot;
         public int amount;
     }
 
-    // Find every ingredient in the hands first, then the bag, splitting an amount
+    // Find every ingredient in the hands first, then the bag, then the chests in reach, splitting an amount
     // across as many stacks as it takes. What's left of each stack is tracked, so two
     // ingredients of the same item never count one stack twice.
     bool TryMatchIngredients(Recipe recipe, out List<Draw> draws)
@@ -112,6 +141,14 @@ public class CraftingController : MonoBehaviour
         int capacity = inventory != null ? inventory.Capacity : 0;
         int[] slotLeft = new int[capacity];
         for (int i = 0; i < capacity; i++) slotLeft[i] = inventory.Count(i);
+
+        List<Chest> chests = ReachableChests(recipe);
+        var chestLeft = new int[chests.Count][];
+        for (int c = 0; c < chests.Count; c++)
+        {
+            chestLeft[c] = new int[chests[c].Capacity];
+            for (int i = 0; i < chestLeft[c].Length; i++) chestLeft[c][i] = chests[c].Count(i);
+        }
 
         foreach (Ingredient ingredient in recipe.ingredients)
         {
@@ -139,7 +176,18 @@ public class CraftingController : MonoBehaviour
                 draws.Add(new Draw { fromBag = true, slot = i, amount = take });
             }
 
-            if (remaining > 0) return false;   // not enough of it in hands and bag together
+            for (int c = 0; c < chests.Count && remaining > 0; c++)
+                for (int i = 0; i < chestLeft[c].Length && remaining > 0; i++)
+                {
+                    if (!ingredient.item.Matches(ItemIn(chests[c].Item(i)))) continue;
+                    int take = Mathf.Min(remaining, chestLeft[c][i]);
+                    if (take <= 0) continue;
+                    chestLeft[c][i] -= take;
+                    remaining -= take;
+                    draws.Add(new Draw { chest = chests[c], slot = i, amount = take });
+                }
+
+            if (remaining > 0) return false;   // not enough of it in hands, bag and chests together
         }
 
         return true;
@@ -155,13 +203,13 @@ public class CraftingController : MonoBehaviour
         if (output.IsBig)
         {
             foreach (HandSide side in new[] { HandSide.Left, HandSide.Right })
-                if (!hands.IsHolding(side) || draws.Exists(d => !d.fromBag && d.side == side)) return true;
+                if (!hands.IsHolding(side) || draws.Exists(d => d.chest == null && !d.fromBag && d.side == side)) return true;
             return false;
         }
 
         int[] freed = new int[inventory.Capacity];
         foreach (Draw d in draws)
-            if (d.fromBag) freed[d.slot] += d.amount;
+            if (d.chest == null && d.fromBag) freed[d.slot] += d.amount;
         return inventory.HasRoomFor(output, freed);
     }
 

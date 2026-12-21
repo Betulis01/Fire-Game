@@ -475,6 +475,13 @@ The same fuel and stage set as the campfire (ember, small, medium, roaring), plu
 
 ---
 
+
+### 8.6 Chests (`ChestSmall.prefab`, `ChestBig.prefab`)
+
+| ID | When | Sound | Var | Type | P |
+|---|---|---|---|---|---|
+| `sfx_chest_open` | E opens a chest (`Chest.LidOpened`, as the lid starts to rise) | Wood creak and a hinge groan, stone-cold and stiff. | 2 | 1× | P1 |
+| `sfx_chest_close` | E again, Esc, or walking away (`Chest.LidClosed`, as the lid lands) | Lid thud, with the latch rattling once. | 2 | 1× | P1 |
 ## 9. Environment props
 
 ### 9.1 Trees: Scots Pine (4), Grey Alder (8)

@@ -412,6 +412,58 @@ public class Inventory : MonoBehaviour
         Changed?.Invoke();
     }
 
+    // A slot's whole stack out of the bag (dragged into a chest): the item object and its
+    // count; the slot is empty afterwards. RestoreStack puts back what didn't go.
+    public bool TakeStack(int slot, out GameObject item, out int count)
+    {
+        item = Item(slot);
+        count = Count(slot);
+        if (item == null) return false;
+        slots[slot] = default;
+        Changed?.Invoke();
+        return true;
+    }
+
+    public void RestoreStack(int slot, GameObject item, int count)
+    {
+        if (!InRange(slot) || slots[slot].item != null) slot = Array.FindIndex(slots, s => s.item == null);
+        if (slot < 0) { Place(item, transform.position); return; }
+        Store(slot, item, count);
+        Changed?.Invoke();
+    }
+
+    // Put `count` of `item` (an item object from elsewhere, a chest) into the bag: onto
+    // matching stacks with room first, the rest into an empty slot. Returns how many
+    // didn't fit; the object is only consumed when it returns less than it was given.
+    public int AddStack(GameObject item, int count)
+    {
+        if (item == null || count <= 0 || !item.TryGetComponent(out WorldItem wi) || IsBig(wi)) return count;
+
+        int before = count;
+        if (item.TryGetComponent(out Stackable stack))
+            for (int i = 0; i < slots.Length && count > 0; i++)
+            {
+                if (slots[i].item == null || !SameItem(slots[i].item, item) || slots[i].count >= stack.maxStack) continue;
+                int take = Mathf.Min(count, stack.maxStack - slots[i].count);
+                slots[i].count += take;
+                count -= take;
+            }
+
+        if (count == 0) Destroy(item);   // merged away entirely
+        else
+        {
+            int empty = Array.FindIndex(slots, s => s.item == null);
+            if (empty >= 0)
+            {
+                Store(empty, item, count);
+                count = 0;
+            }
+        }
+
+        if (count < before) Changed?.Invoke();
+        return count;
+    }
+
     // Something swapped out (a loadout item, worn gear) goes back into `slot`, else the
     // first empty slot; only with the bag full does it land at the player's feet.
     void StoreBack(int slot, GameObject item)

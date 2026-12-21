@@ -17,32 +17,35 @@ static class ItemIconRenderer
     [MenuItem("Tools/HUD/Render Item Icons")]
     static void RenderAll()
     {
-        Directory.CreateDirectory(Folder);
         int done = 0;
         foreach (string guid in AssetDatabase.FindAssets("t:ItemDefinition"))
-        {
-            var item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
-            Transform model = item.prefab != null ? RenderUtil.ModelOf(item.prefab) : null;
-            if (model == null) { Debug.LogWarning($"[ItemIcons] {item.name}: no 3D model, icon unchanged.", item); continue; }
-
-            string path = $"{Folder}/{item.name}.png";
-            if (!Render(model.gameObject, path)) { Debug.LogWarning($"[ItemIcons] {item.name}: nothing to draw.", item); continue; }
-
-            AssetDatabase.ImportAsset(path);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            importer.textureType = TextureImporterType.Sprite;
-            importer.spriteImportMode = SpriteImportMode.Single;
-            importer.alphaIsTransparency = true;
-            importer.mipmapEnabled = true;
-            importer.textureCompression = TextureImporterCompression.Uncompressed;
-            importer.SaveAndReimport();
-
-            item.icon = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-            EditorUtility.SetDirty(item);
-            done++;
-        }
+            if (RenderItem(AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid)))) done++;
         AssetDatabase.SaveAssets();
         Debug.Log($"[ItemIcons] Rendered {done} icons into {Folder}.");
+    }
+
+    // One item's icon: photographed from its prefab's model, saved as a sprite and set on the item.
+    internal static bool RenderItem(ItemDefinition item)
+    {
+        Directory.CreateDirectory(Folder);
+        Transform model = item.prefab != null ? RenderUtil.ModelOf(item.prefab) : null;
+        if (model == null) { Debug.LogWarning($"[ItemIcons] {item.name}: no 3D model, icon unchanged.", item); return false; }
+
+        string path = $"{Folder}/{item.name}.png";
+        if (!Render(model.gameObject, path)) { Debug.LogWarning($"[ItemIcons] {item.name}: nothing to draw.", item); return false; }
+
+        AssetDatabase.ImportAsset(path);
+        var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.alphaIsTransparency = true;
+        importer.mipmapEnabled = true;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
+        importer.SaveAndReimport();
+
+        item.icon = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        EditorUtility.SetDirty(item);
+        return true;
     }
 
     static bool Render(GameObject model, string path)

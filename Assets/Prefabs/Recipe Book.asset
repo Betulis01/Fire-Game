@@ -123,3 +123,19 @@ MonoBehaviour:
     requiredStation: 2
     kind: 0
     craftSound: {fileID: 11400000, guid: 2ec9a270f94c0fb419d43cca80c2db46, type: 2}
+  - displayName: Small Chest
+    ingredients:
+    - item: {fileID: 11400000, guid: 838418d2ba9af4148a1d4e15e4b2aff5, type: 2}
+      amount: 4
+    output: {fileID: 11400000, guid: 47208df1bac402e489797f89a682055e, type: 2}
+    requiredStation: 2
+    kind: 1
+    craftSound: {fileID: 0}
+  - displayName: Big Chest
+    ingredients:
+    - item: {fileID: 11400000, guid: 838418d2ba9af4148a1d4e15e4b2aff5, type: 2}
+      amount: 8
+    output: {fileID: 11400000, guid: 87f5b4bd8d447aa428b908d31e9b37d9, type: 2}
+    requiredStation: 2
+    kind: 1
+    craftSound: {fileID: 0}

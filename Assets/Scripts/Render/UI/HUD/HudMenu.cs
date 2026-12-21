@@ -89,6 +89,7 @@ public class HudMenu : MonoBehaviour
     {
         bool was = IsOpen;
         panel.SetActive(false);
+        if (ChestPanelUI.Instance != null) ChestPanelUI.Instance.Close();   // its bag is gone
         if (crafting != null) crafting.LeaveStation();
         if (was) { Closed?.Invoke(); UiSfx.Play(UiSound.Close); }
         // a clicked button stays "selected" otherwise, and Space/Enter would re-press it
@@ -98,7 +99,7 @@ public class HudMenu : MonoBehaviour
     // Close whatever is open; returns whether anything was (Esc handling).
     public bool TryClose()
     {
-        if (!IsOpen && !IsWorkbenchOpen) return false;
+        if (!IsOpen && !IsWorkbenchOpen && !(ChestPanelUI.Instance != null && ChestPanelUI.Instance.IsOpen)) return false;
         CloseAll();
         return true;
     }

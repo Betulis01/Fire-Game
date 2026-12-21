@@ -1,0 +1,26 @@
+{
+ "clips": [
+  {
+   "name": "closing",
+   "loop": false,
+   "frames": 22
+  },
+  {
+   "name": "idle_closed",
+   "loop": true,
+   "frames": 30
+  },
+  {
+   "name": "idle_open",
+   "loop": true,
+   "frames": 30
+  },
+  {
+   "name": "opening",
+   "loop": false,
+   "frames": 27
+  }
+ ],
+ "asset": "ChestBig",
+ "synced_from_blender": "2026-12-21 16:04:19"
+}

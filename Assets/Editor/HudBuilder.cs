@@ -440,6 +440,19 @@ static class HudBuilder
     const int PanelPad = 20;
     const int HeaderHeight = 52;
 
+    // The X in a panel's top-right corner (PanelCloseUI).
+    static void CloseButton(Transform frame, int panelWidth, PanelCloseUI.Target target)
+    {
+        const int size = 26;
+        TabButtonUI x = TabBase("Close Button", frame, "subtab", panelWidth - PanelPad - size, 12);
+        ((RectTransform)x.transform).sizeDelta = new Vector2(size, size);
+        x.GetComponent<Image>().type = Image.Type.Sliced;
+        TMP_Text label = Text("Label", x.transform, "X", 0, (size - Cap(Small)) / 2 - CapTop(Small), size, Small, White,
+                              align: TextAlignmentOptions.Top);
+        label.rectTransform.sizeDelta = new Vector2(size, Small * 2);
+        Wire(x.gameObject.AddComponent<PanelCloseUI>(), ("target", target));
+    }
+
     static void BuildMenu(Transform parent, HudRoot hud, ItemTooltip tooltip)
     {
         RectTransform menu = Child("Menu", parent);
@@ -449,6 +462,7 @@ static class HudBuilder
         frame.type = Image.Type.Sliced;
         frame.rectTransform.sizeDelta = new Vector2(PanelWidth, PanelHeight);
         frame.raycastTarget = true;   // clicks on the panel must not fall through to the world
+        CloseButton(frame.transform, PanelWidth, PanelCloseUI.Target.Menu);
 
         string[] names = { "Character", "Crafting", "Skills" };
         var tabs = new TabButtonUI[names.Length];
@@ -485,17 +499,59 @@ static class HudBuilder
         sFrame.rectTransform.sizeDelta = new Vector2(StationPanelW, StationPanelH);
         sFrame.raycastTarget = true;
         Text("Title", sFrame.transform, "Workbench", PanelPad, 12, StationPanelW - 2 * PanelPad, Big, White, outline: true);
+        CloseButton(sFrame.transform, StationPanelW, PanelCloseUI.Target.Workbench);
         Image sRule = Img("Rule", sFrame.transform, S("ui_pixel"), PanelPad, HeaderHeight - 4);
         sRule.rectTransform.sizeDelta = new Vector2(StationPanelW - 2 * PanelPad, 1);
         sRule.color = Track;
         RectTransform sPage = Box("Crafting Page", sFrame.transform, (StationPanelW - 600) / 2, HeaderHeight + PanelPad, 600, 0);
         CraftingTabUI stationCrafting = BuildCraftingPage(sPage, hud, tooltip);
 
+        BuildChestPanel(menu, hud, tooltip);
+
         HudMenu ui = menu.gameObject.AddComponent<HudMenu>();
         Wire(ui, ("panel", frame.gameObject),
              ("pages", new Object[] { charPage.gameObject, craftPage.gameObject, skillsPage.gameObject }),
              ("tabs", new Object[] { tabs[0], tabs[1], tabs[2] }), ("crafting", crafting),
              ("stationPanel", sFrame.gameObject), ("stationCrafting", stationCrafting));
+    }
+
+    // The open chest's panel, in the workbench panel's place: a title and up to ten bag-style
+    // slots, two rows of five (ChestPanelUI hides the ones past the chest's capacity).
+    const int ChestColumns = 5, ChestMaxSlots = 10;
+
+    static void BuildChestPanel(Transform menu, HudRoot hud, ItemTooltip tooltip)
+    {
+        int width = 2 * PanelPad + ChestColumns * 67 - 3;
+        int height = HeaderHeight + 2 * PanelPad + (ChestMaxSlots / ChestColumns) * 66 - 2;
+        Image frame = Img("Chest Panel", menu, S("tooltip_frame"), PanelX + PanelWidth + 20, PanelY);
+        frame.type = Image.Type.Sliced;
+        frame.rectTransform.sizeDelta = new Vector2(width, height);
+        frame.raycastTarget = true;
+
+        TMP_Text title = Text("Title", frame.transform, "Chest", PanelPad, 12, width - 2 * PanelPad, Big, White, outline: true);
+        CloseButton(frame.transform, width, PanelCloseUI.Target.Chest);
+        Image rule = Img("Rule", frame.transform, S("ui_pixel"), PanelPad, HeaderHeight - 4);
+        rule.rectTransform.sizeDelta = new Vector2(width - 2 * PanelPad, 1);
+        rule.color = Track;
+
+        RectTransform grid = Box("Grid", frame.transform, PanelPad, HeaderHeight + PanelPad - 8, 0, 0);
+        var slots = new Object[ChestMaxSlots];
+        for (int i = 0; i < ChestMaxSlots; i++)
+        {
+            Image box = Img("Slot " + (i + 1), grid, S("slot_64"), i % ChestColumns * 67, i / ChestColumns * 66);
+            box.raycastTarget = true;
+            NoNavigation(box.gameObject.AddComponent<Button>());
+            Wire(box.gameObject.AddComponent<ItemHoverTooltip>(), ("tooltip", tooltip));
+            Image icon = CenteredIcon(box.transform);
+            TMP_Text count = CountText(box.transform);
+            ItemMeterUI meter = ItemMeter(box);
+            ChestSlotUI slot = box.gameObject.AddComponent<ChestSlotUI>();
+            Wire(slot, ("icon", icon), ("countText", count), ("meter", meter));
+            slots[i] = slot;
+        }
+
+        ChestPanelUI ui = menu.gameObject.AddComponent<ChestPanelUI>();
+        Wire(ui, ("root", hud), ("panel", frame.gameObject), ("slots", slots), ("title", title));
     }
 
     // The bag (not in the mockup): the worn bag's slots at the bottom of the Player

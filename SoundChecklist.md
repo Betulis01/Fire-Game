@@ -312,6 +312,11 @@ Every sound event in the game, by `sound.md` section. Tick a box once the event 
 
 - [ ] `sfx_heat_enter` **P2** ×1 — Player enters a HeatSource range from the cold — A soft warm swell in the mix (the wind ducks a little).
 
+
+### 8.6 Chests (`ChestSmall.prefab`, `ChestBig.prefab`)
+
+- [ ] `sfx_chest_open` **P1** ×2 — E opens a chest (Chest.LidOpened, as the lid starts to rise) — Wood creak and a hinge groan, stone-cold and stiff.
+- [ ] `sfx_chest_close` **P1** ×2 — E again, Esc, or walking away (Chest.LidClosed, as the lid lands) — Lid thud, with the latch rattling once.
 ## 09 Environment props  (3/27 done)
 
 ### 9.1 Trees: Scots Pine (4), Grey Alder (8)

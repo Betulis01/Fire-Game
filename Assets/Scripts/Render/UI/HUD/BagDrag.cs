@@ -5,7 +5,9 @@
 // OnEndDrag: Claim takes a bag slot, ClaimLoadout a loadout item, ClaimSkill a spell,
 // each leaving the other kinds alone. An item nobody claimed and released over no UI
 // at all goes into the world at the aimed point (Inventory.DropAt / DropLoadoutAt);
-// a spell dragged off its skill slot that nobody claims leaves the slot empty.
+// a spell dragged off its skill slot that nobody claims leaves the slot empty. A
+// stack dragged out of an open chest (ChestSlotUI) is a drag of its own, claimed with
+// ClaimChest.
 public static class BagDrag
 {
     static Inventory inventory;
@@ -14,16 +16,26 @@ public static class BagDrag
     static int set;
     static HandSide side;
     static IActiveSkill skill;
+    static Chest chest;
+    static int chestSlot = -1;
     static int skillSlot = -1;
     static bool claimed;
 
-    public static bool Active => inventory != null || loadout != null || skill != null;
+    public static bool Active => inventory != null || loadout != null || skill != null || chest != null;
 
     public static void Begin(Inventory inv, int index)
     {
         End();
         inventory = inv;
         slot = index;
+        UiSfx.Play(UiSound.Pickup);
+    }
+
+    public static void BeginChest(Chest from, int index)
+    {
+        End();
+        chest = from;
+        chestSlot = index;
         UiSfx.Play(UiSound.Pickup);
     }
 
@@ -66,6 +78,16 @@ public static class BagDrag
         return true;
     }
 
+    // A target takes a dragged chest stack: the chest and slot it came from.
+    public static bool ClaimChest(out Chest from, out int fromSlot)
+    {
+        from = chest;
+        fromSlot = chestSlot;
+        if (chest == null || claimed) return false;
+        claimed = true;
+        return true;
+    }
+
     // A target takes a dragged loadout item: the loadout slot it came from.
     public static bool ClaimLoadout(out Loadout from, out int fromSet, out HandSide fromSide)
     {
@@ -86,6 +108,8 @@ public static class BagDrag
         loadout = null;
         skill = null;
         skillSlot = -1;
+        chest = null;
+        chestSlot = -1;
         claimed = false;
         return wasClaimed;
     }
