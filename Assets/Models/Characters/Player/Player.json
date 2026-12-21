@@ -68,6 +68,40 @@
    ]
   },
   {
+   "name": "attack_lunge_l",
+   "loop": false,
+   "frames": 14,
+   "source": "sword lunge (3rd click): coil f1-4, thrust f4-6, contact f6, hold f7-9, recover f10-14",
+   "contact_frame": 6,
+   "events": [
+    {
+     "function": "OnAttackSwing",
+     "time": 0.2
+    },
+    {
+     "function": "OnAttackHit",
+     "time": 0.3846
+    }
+   ]
+  },
+  {
+   "name": "attack_lunge_r",
+   "loop": false,
+   "frames": 14,
+   "source": "mirror of attack_lunge_l",
+   "contact_frame": 6,
+   "events": [
+    {
+     "function": "OnAttackSwing",
+     "time": 0.2
+    },
+    {
+     "function": "OnAttackHit",
+     "time": 0.3846
+    }
+   ]
+  },
+  {
    "name": "attack_slash_l",
    "loop": false,
    "source": "se_attack_l/ne_attack_l (horizontal sweep variant)",
@@ -303,5 +337,5 @@
   }
  },
  "notes": "Hero character. Rest pose = T-pose (Unity Humanoid). Naked base mesh Player_Body on Player_Rig. grip.L/grip.R: non-deforming, head at palm centre, tail +Z: parent hand items there with zero offset (handle +Z, blade -Y); clips pose the hands so a held tool points correctly (handle perpendicular to forearm). hit: sprite tag is a single 100 ms frame; extended to 10 frames (recoil at f3) so it reads in 3D. roll is in place (2 forward somersaults, f10-55). whirlwind spins the root bone 360 deg per loop (linear keys). attack_*_l clips are mirrors of the _r clips with the se_attack_l timing (18 f). slash = horizontal sweep variant derived from the attack frames. Anim strips were rendered with a temporary proxy axe in grip.R/grip.L. Gear meshes Player_Pants / Player_Bag / Player_Helmet are skinned to the same rig and exported in the FBX; Unity PaperDoll hides them until the matching EquipSlot (Legs / Bag / Head) is worn. Grip aim: idle/run hold tools 45 deg forward-down; attack clips keep the tool pointing upward.",
- "synced_from_blender": "2026-12-21 22:39:43"
+ "synced_from_blender": "2026-12-21 23:54:33"
 }

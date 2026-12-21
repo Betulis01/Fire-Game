@@ -383,6 +383,8 @@ static class HudBuilder
     const int RingThickness = 10;
     const int RingX = 48, RingY = 892;   // top-left of the ring, mockup pixels
     const int HealthWidth = 180, HealthHeight = 10;
+    const int ThermoW = 28, ThermoH = 52;   // the thermometer in the ring's middle
+    const int ArrowW = 20, ArrowH = 12;     // trend arrows above the ring
 
     static void BuildStats(Transform parent, HudRoot hud)
     {
@@ -413,7 +415,31 @@ static class HudBuilder
                                lineY + HealthHeight / 2 - CapTop(Small) - Cap(Small) / 2, 120, Small, Light, outline: true);
 
         Wire(stats.gameObject.AddComponent<PlayerStatsUI>(), ("root", hud), ("healthFill", healthFill), ("healthText", health));
-        Wire(stats.gameObject.AddComponent<WarmthRingUI>(), ("root", hud), ("ringFill", ringFill));
+        // thermometer in the ring's middle, trend arrows above it (WarmthRingUI)
+        int thermoX = RingX + RingSize / 2 - ThermoW / 2, thermoY = RingY + RingSize / 2 - ThermoH / 2;
+        Image thermoBack = Img("Thermometer Back", stats, ThermometerSprite(false), thermoX, thermoY);
+        Image thermoFill = Img("Thermometer Fill", stats, ThermometerSprite(true), thermoX, thermoY);
+        thermoBack.rectTransform.sizeDelta = thermoFill.rectTransform.sizeDelta = new Vector2(ThermoW, ThermoH);
+        thermoBack.color = Light;
+        thermoFill.color = Ember;
+        thermoFill.type = Image.Type.Filled;
+        thermoFill.fillMethod = Image.FillMethod.Vertical;
+        thermoFill.fillOrigin = (int)Image.OriginVertical.Bottom;
+        thermoFill.fillAmount = 1f;
+
+        Sprite arrowUp = ArrowSprite(true), arrowDown = ArrowSprite(false);
+        var arrows = new Image[3];
+        for (int i = 0; i < arrows.Length; i++)
+        {
+            arrows[i] = Img($"Trend Arrow {i + 1}", stats, arrowUp, RingX + RingSize / 2 - ArrowW / 2,
+                            RingY - 8 - ArrowH - i * (ArrowH + 3));   // stacked upward from the ring
+            arrows[i].rectTransform.sizeDelta = new Vector2(ArrowW, ArrowH);
+            arrows[i].enabled = false;
+        }
+
+        Wire(stats.gameObject.AddComponent<WarmthRingUI>(), ("root", hud), ("ringFill", ringFill),
+             ("thermoFill", thermoFill), ("arrows", arrows.Cast<Object>().ToArray()),
+             ("arrowUp", arrowUp), ("arrowDown", arrowDown));
 
         // the day clock, top right
         const int clockRight = 1872;
@@ -430,6 +456,88 @@ static class HudBuilder
         TMP_Text nightfall = Text("Nightfall", stats, "", clockRight - 260, 86, 260, Small, Light, outline: true,
                                   align: TextAlignmentOptions.TopRight);
         Wire(stats.gameObject.AddComponent<DayClockUI>(), ("timeText", time), ("nightfallText", nightfall), ("dayFill", dayFill));
+    }
+
+    // --- procedural HUD glyphs (the thermometer, the trend arrows): each is a signed-distance
+    // shape drawn at 4x and filtered down, saved next to the ring sprites and reused. White,
+    // tinted by the Image. Delete the PNG to redraw one after changing its shape here. ---
+
+    static float SdSegment(float px, float py, float ax, float ay, float bx, float by, float r)
+    {
+        float pax = px - ax, pay = py - ay, bax = bx - ax, bay = by - ay;
+        float h = Mathf.Clamp01((pax * bax + pay * bay) / (bax * bax + bay * bay));
+        float dx = pax - bax * h, dy = pay - bay * h;
+        return Mathf.Sqrt(dx * dx + dy * dy) - r;
+    }
+
+    // A tube with a round top and a bulb at the bottom, in a ThermoW x ThermoH box.
+    static float SdThermometer(float x, float y)
+    {
+        float tube = SdSegment(x, y, 14f, 7f, 14f, 40f, 5.5f);
+        float bx = x - 14f, by = y - 40f;
+        return Mathf.Min(tube, Mathf.Sqrt(bx * bx + by * by) - 11f);
+    }
+
+    // A triangle pointing up in an ArrowW x ArrowH box (y down); down is the same mirrored.
+    static float SdArrow(float x, float y, bool up)
+    {
+        if (!up) y = ArrowH - y;
+        float[] t = { ArrowW / 2f, 0.5f, ArrowW - 0.5f, ArrowH - 0.5f, 0.5f, ArrowH - 0.5f };
+        float cx = (t[0] + t[2] + t[4]) / 3f, cy = (t[1] + t[3] + t[5]) / 3f;
+        float d = float.MinValue;
+        for (int i = 0; i < 3; i++)
+        {
+            float px = t[i * 2], py = t[i * 2 + 1], qx = t[(i + 1) % 3 * 2], qy = t[(i + 1) % 3 * 2 + 1];
+            float nx = qy - py, ny = -(qx - px), len = Mathf.Sqrt(nx * nx + ny * ny);
+            nx /= len; ny /= len;
+            if (nx * ((px + qx) / 2f - cx) + ny * ((py + qy) / 2f - cy) < 0f) { nx = -nx; ny = -ny; }
+            d = Mathf.Max(d, nx * (x - px) + ny * (y - py));
+        }
+        return d;
+    }
+
+    static Sprite ThermometerSprite(bool mercury) =>
+        Glyph(mercury ? "thermo_fill" : "thermo_back", ThermoW, ThermoH, SdThermometer, mercury ? 4f : 2.5f, outline: !mercury);
+
+    static Sprite ArrowSprite(bool up) =>
+        Glyph(up ? "arrow_up" : "arrow_down", ArrowW, ArrowH, (x, y) => SdArrow(x, y, up), 0f, outline: false);
+
+    // sdf(x, y): distance in px from the shape's edge (negative inside), y down from the top.
+    // outline: a band `inset` px wide inside the edge; otherwise the shape shrunk by `inset`.
+    static Sprite Glyph(string name, int w, int h, System.Func<float, float, float> sdf, float inset, bool outline)
+    {
+        string path = $"{RingDir}{name}_{w}x{h}.png";
+        Sprite existing = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        if (existing != null) return existing;
+
+        System.IO.Directory.CreateDirectory(RingDir);
+        const int s = 4;
+        var tex = new Texture2D(w * s, h * s, TextureFormat.RGBA32, false);
+        var px = new Color[w * s * h * s];
+        for (int y = 0; y < h * s; y++)
+            for (int x = 0; x < w * s; x++)
+            {
+                float d = sdf((x + 0.5f) / s, h - (y + 0.5f) / s);   // texture rows run bottom-up
+                float a = outline
+                    ? Mathf.Clamp01(0.5f - d * s) * (1f - Mathf.Clamp01(0.5f - (d + inset) * s))
+                    : Mathf.Clamp01(0.5f - (d + inset) * s);
+                px[y * w * s + x] = new Color(1f, 1f, 1f, a);
+            }
+        tex.SetPixels(px);
+        System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+
+        AssetDatabase.ImportAsset(path);
+        var ti = (TextureImporter)AssetImporter.GetAtPath(path);
+        ti.textureType = TextureImporterType.Sprite;
+        ti.spriteImportMode = SpriteImportMode.Single;
+        ti.spritePixelsPerUnit = s;
+        ti.filterMode = FilterMode.Bilinear;
+        ti.mipmapEnabled = true;
+        ti.alphaIsTransparency = true;
+        ti.textureCompression = TextureImporterCompression.Uncompressed;
+        ti.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
     // A ring sprite (a circle outline, smooth-filtered), generated on first use into

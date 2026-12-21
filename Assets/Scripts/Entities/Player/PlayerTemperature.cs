@@ -45,6 +45,22 @@ public class PlayerTemperature : MonoBehaviour
 
     float ColdResistance => stats != null ? stats.ColdResistance : 0f;
 
+    // Where warmth is heading right now, in warmth per second before the 0..max clamp:
+    // positive = warming (near a heat source), negative = cooling. The same maths as
+    // Update, for the HUD's trend arrows.
+    public float WarmthRate
+    {
+        get
+        {
+            float temp = Temp;
+            if (temp > comfortTemperature)
+                return (temp - comfortTemperature) * warmRate * (1f + StatFormulas.ColdWarmBonus(ColdResistance));
+            float drain = (comfortTemperature - temp) * coldRate;
+            if (currentWarmth > 0f) drain *= 1f - StatFormulas.ColdDrainReduction(ColdResistance);
+            return -drain;
+        }
+    }
+
     void Awake()
     {
         currentWarmth = maxWarmth;

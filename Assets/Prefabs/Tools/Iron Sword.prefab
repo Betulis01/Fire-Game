@@ -80,8 +80,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tool
   kind: 8
-  minDamage: 4
-  maxDamage: 6
+  minDamage: 9
+  maxDamage: 16
   range: 0.6
   arcAngle: 90
   lungeBuffer: 0.4
@@ -185,11 +185,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 206d4899719e8914e844a5aece100318, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeldSwingAnimation
-  frames:
-  - {fileID: 3309143266069918331, guid: e8b5adfefa10cbb48aa9ca8ca188869e, type: 3}
-  - {fileID: 3298667782626398811, guid: e8b5adfefa10cbb48aa9ca8ca188869e, type: 3}
-  - {fileID: -5030411921556340242, guid: e8b5adfefa10cbb48aa9ca8ca188869e, type: 3}
-  frameTime: 0.05
   trails: []
   swingState: swing
 --- !u!114 &3930939731358632385

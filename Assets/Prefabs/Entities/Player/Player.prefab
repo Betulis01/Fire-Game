@@ -372,6 +372,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemUser
   comboWindow: 0.6
+  bufferWindow: 0.25
 --- !u!114 &4627091580194470113
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -417,6 +418,7 @@ MonoBehaviour:
   blockHitDuration: 0.4
   locomotionFade: 0.1
   attackFade: 0.04
+  moveCancelAt: 0.6
 --- !u!114 &5908559995381518829
 MonoBehaviour:
   m_ObjectHideFlags: 0

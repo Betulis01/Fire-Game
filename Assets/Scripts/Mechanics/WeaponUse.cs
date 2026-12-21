@@ -40,6 +40,31 @@ public class WeaponUse : MonoBehaviour
              "Event at its contact frame calling OnAttackHit. Defaults to one here.")]
     public PlayerAnimator animator;
 
+    [Header("Sword Lunge (every Nth chained sword swing)")]
+    [Tooltip("Every Nth sword swing in an unbroken chain is a lunge: a fast, deep thrust with extra reach and damage.")]
+    [SerializeField] bool lungeEnabled = true;
+
+    [Tooltip("Sword swings in a row needed for the lunge (the Nth one lunges).")]
+    [SerializeField, Min(2)] int lungeEvery = 3;
+
+    [Tooltip("Seconds from one sword swing starting to the next click that still continues the chain.")]
+    [SerializeField, Min(0.1f)] float lungeChainWindow = 0.9f;
+
+    [Tooltip("Strike reach of the lunge, as a multiple of the sword's range.")]
+    [SerializeField, Min(1f)] float lungeReach = 1.5f;
+
+    [Tooltip("Widest the lunge's strike cone can be, in degrees (a thrust is narrow).")]
+    [SerializeField, Range(10f, 180f)] float lungeArc = 50f;
+
+    [Tooltip("Damage multiplier of the lunge over a normal light swing.")]
+    [SerializeField, Min(0f)] float lungeDamage = 1.5f;
+
+    [Tooltip("How far the lunge carries the player forward when no target pulls them in (capped by a target in the way).")]
+    [SerializeField, Min(0f)] float lungeTravel = 0.8f;
+
+    int swordChain;
+    float lastSwordSwing = float.NegativeInfinity;
+
     AttackLunge lunge;
     Hands hands;
     Loadout loadout;
@@ -56,7 +81,7 @@ public class WeaponUse : MonoBehaviour
     // `dir` is latched at the swing frame (aimed = true) so the swing effect, lunge,
     // clip facing and the hit all share one direction. `stepTarget` is the target the
     // swing stepped in to reach (lunge grace window), which the hit commits to.
-    struct Swing { public Tool tool; public HandSide side; public HandSide button; public MeleeWeapon melee; public RangedWeapon ranged; public bool armed; public bool heavy; public float chargeFraction; public Vector2 dir; public bool aimed; public GameObject stepTarget; }
+    struct Swing { public Tool tool; public HandSide side; public HandSide button; public MeleeWeapon melee; public RangedWeapon ranged; public bool armed; public bool heavy; public float chargeFraction; public Vector2 dir; public bool aimed; public GameObject stepTarget; public bool lunge; }
     Swing pending;
 
     // How far inside the reach a grace-window step lands the target, so the last sliver
@@ -177,7 +202,7 @@ public class WeaponUse : MonoBehaviour
 
         melee = pending.melee;
         tool = pending.tool;
-        shape = GetStrike(tool, pending.heavy);
+        shape = PendingStrike();
         dir = pending.aimed ? pending.dir : AimDirection(Origin);
         return true;
     }
@@ -276,10 +301,11 @@ public class WeaponUse : MonoBehaviour
         if (melee == null && ranged == null) return false;
 
         hitLanded = false;
+        bool lungeSwing = UpdateLungeChain(side, tool, melee);
 
         // Arm the strike/shot; it lands when the clip's Animation Event fires. Whether
         // this resolves light or heavy is decided later (OnAttackChargeReady / Update).
-        pending = new Swing { tool = tool, side = side, button = button, melee = melee, ranged = ranged, armed = true, heavy = false };
+        pending = new Swing { tool = tool, side = side, button = button, melee = melee, ranged = ranged, armed = true, heavy = false, lunge = lungeSwing };
         charging = true;
         chargePaused = false;
         chargeReadyRaised = false;
@@ -288,8 +314,36 @@ public class WeaponUse : MonoBehaviour
 
         // Same aim source OnAttackHit uses to land the hit, so the swing animation
         // always faces the direction the hit will actually land in.
-        if (animator != null) animator.PlayAttack(side, ChargeFailsafeCeiling, AimDirection(Origin), tool.AttackStyle);
+        if (animator != null) animator.PlayAttack(side, ChargeFailsafeCeiling, AimDirection(Origin), lungeSwing ? "lunge" : tool.AttackStyle);
         return true;
+    }
+
+    // Counts sword swings in a chain (each starting within lungeChainWindow of the last). The
+    // lungeEvery-th one is the lunge. Anything else (another weapon, a bow, a pause) breaks the chain.
+    bool UpdateLungeChain(HandSide side, Tool tool, MeleeWeapon melee)
+    {
+        if (!lungeEnabled || melee == null || tool.kind != ToolKind.Sword)
+        {
+            swordChain = 0;
+            return false;
+        }
+        swordChain = Time.time - lastSwordSwing <= lungeChainWindow ? swordChain + 1 : 1;
+        lastSwordSwing = Time.time;
+        if (swordChain < lungeEvery) return false;
+        swordChain = 0;
+        return animator != null && animator.HasAttack(side, "lunge");
+    }
+
+    // The armed swing's strike cone: the tool's, widened in reach and narrowed in arc for a lunge.
+    StrikeShape PendingStrike()
+    {
+        StrikeShape shape = GetStrike(pending.tool, pending.heavy);
+        if (pending.lunge)
+        {
+            shape.range *= lungeReach;
+            shape.arcAngle = Mathf.Min(shape.arcAngle, lungeArc);
+        }
+        return shape;
     }
 
     // Called by an Animation Event on each *_attack clip, at the "charge hold" frame --
@@ -307,7 +361,7 @@ public class WeaponUse : MonoBehaviour
 
     void ResolveCharge(bool heavy, float fraction)
     {
-        pending.heavy = heavy;
+        pending.heavy = heavy && !pending.lunge;
         pending.chargeFraction = fraction;
         charging = false;
         if (chargePaused && animator != null) animator.ResumeAttack();
@@ -337,9 +391,11 @@ public class WeaponUse : MonoBehaviour
         // Left-hand swings sweep the opposite way (mirrorSweep) for directional art;
         // the effect follows the swing origin so it moves with the player, and is
         // fitted to the strike cone's rim.
-        pending.tool.SpawnSwingEffect(Origin, dir, pending.side == HandSide.Left,
-                                      aimOrigin != null ? aimOrigin : transform, pending.heavy,
-                                      GetStrike(pending.tool, pending.heavy).range);
+        // (a lunge is a thrust: the sweeping slash effect would not fit it)
+        if (!pending.lunge)
+            pending.tool.SpawnSwingEffect(Origin, dir, pending.side == HandSide.Left,
+                                          aimOrigin != null ? aimOrigin : transform, pending.heavy,
+                                          GetStrike(pending.tool, pending.heavy).range);
 
         // The held item's own sprite loops its swing frames until the attack ends
         // or it leaves the hand (dropped/swapped mid-swing).
@@ -359,7 +415,7 @@ public class WeaponUse : MonoBehaviour
         if (lunge != null && pending.melee != null)
         {
             GameObject highlighted = preview != null ? preview.Primary : null;
-            Vector2 step = SelectWithLunge(pending.melee, pending.tool, GetStrike(pending.tool, pending.heavy), dir,
+            Vector2 step = SelectWithLunge(pending.melee, pending.tool, PendingStrike(), dir,
                                            highlighted, float.PositiveInfinity, stepTargets);
             float seconds = animator != null ? animator.SecondsUntilEvent(nameof(OnAttackHit)) : -1f;
             if (lunge.BeginStep(step, seconds > 0f ? seconds : FallbackStepSeconds))
@@ -369,7 +425,26 @@ public class WeaponUse : MonoBehaviour
                 return;
             }
         }
+        if (pending.lunge && lunge != null)
+        {
+            BeginLungeTravel(dir);
+            return;
+        }
         if (lunge != null && lunge.Begin(dir, lungeSpeed, lungeDuration, lungeCurve))
+            HitResolution.NotifySwing(gameObject);
+    }
+
+    // The lunge's own carry-forward when no target pulled the player in: lungeTravel along the
+    // aim over the thrust, stopping short of the highlighted target so it never runs into it.
+    void BeginLungeTravel(Vector2 dir)
+    {
+        float travel = lungeTravel;
+        GameObject primary = preview != null ? preview.Primary : null;
+        if (primary != null)
+            travel = Mathf.Min(travel, Mathf.Max(0f, Vector2.Distance(primary.transform.GroundPos(), Origin) - 0.6f));
+        if (travel <= 0.01f || dir.sqrMagnitude < 1e-6f) return;
+        float seconds = animator != null ? animator.SecondsUntilEvent(nameof(OnAttackHit)) : -1f;
+        if (lunge.BeginStep(dir.normalized * travel, seconds > 0f ? seconds : FallbackStepSeconds))
             HitResolution.NotifySwing(gameObject);
     }
 
@@ -385,6 +460,7 @@ public class WeaponUse : MonoBehaviour
         if (!pending.aimed && animator != null) animator.RetargetAttack(pending.side, dir);
 
         AttackData attack = pending.tool.GetAttack(pending.heavy, stats);
+        if (pending.lunge) attack = attack.Scaled(lungeDamage);
 
         if (pending.melee != null)
         {
@@ -392,7 +468,7 @@ public class WeaponUse : MonoBehaviour
             // primary, if it's still in the cone; otherwise the closest to the aim wins.
             GameObject committed = pending.stepTarget != null ? pending.stepTarget
                                  : preview != null ? preview.Primary : null;
-            TargetQuery query = pending.melee.Query(gameObject, origin, dir, GetStrike(pending.tool, pending.heavy),
+            TargetQuery query = pending.melee.Query(gameObject, origin, dir, PendingStrike(),
                                                     pending.tool.kind, TargetScoring.AimAngle,
                                                     committed, float.PositiveInfinity);
             // a connecting swing sticks on its contact frame for a beat (Tool.impactHold)

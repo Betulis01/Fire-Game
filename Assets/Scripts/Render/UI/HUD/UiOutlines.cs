@@ -47,6 +47,8 @@ public static class UiOutlines
     static void Picture(Image image)
     {
         if (System.Array.IndexOf(Overlays, image.name) >= 0 || image.name == "Border") return;
+        // the warmth ring's thermometer and trend arrows are drawn clean, with no black outline
+        if (image.name.StartsWith("Thermometer") || image.name.StartsWith("Trend Arrow")) return;
         // full-screen backdrops have no edge to outline, and click catchers aren't seen
         RectTransform rt = image.rectTransform;
         if (rt.anchorMin == Vector2.zero && rt.anchorMax == Vector2.one) return;

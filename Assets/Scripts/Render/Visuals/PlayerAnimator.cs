@@ -223,6 +223,14 @@ public class PlayerAnimator : MonoBehaviour, IHitReactor
             ?? $"attack_hack_{hand}";
     }
 
+    // Whether the controller has the `attack_<style>_<hand>` clip (e.g. "lunge"), so a caller
+    // can fall back to a normal swing instead of arming one that would never play.
+    public bool HasAttack(HandSide side, string style)
+    {
+        if (animator == null && !ResolveAnimator()) return false;
+        return HasState($"attack_{style}_{(side == HandSide.Left ? "l" : "r")}");
+    }
+
     // Play the attack clip for the hand. `duration` is only the failsafe ceiling; the
     // clip finishing ends the attack, and its Animation Events drive the hit
     // (WeaponUse.OnAttackHit). `cast` plays it for a spell instead (AxeThrowSkill).
