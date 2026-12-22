@@ -1,12 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Owns a hittable entity's highlight, which two systems want to show:
-//   - melee targeting (TargetPreview): tinted primary (gold) / secondary (cyan) colour
-//   - interaction focus (Highlightable): the authored interact colour
-// Targeting wins; with neither, nothing shows. Highlightable routes through
-// SetInteract when this is present, so the two never fight over the renderers.
-// A pickup item shows PickupColor (green) for both.
+// The glow on an entity the player is focused on for interaction (Highlightable) or
+// about to pick up (PlayerInteractor). Melee targeting doesn't use it: TargetPreview
+// circles its targets on the ground instead.
+// A pickup item shows PickupColor (green).
 //
 // 3D: the target's model renderers glow in the colour -- _EmissionColor raised by
 // `emission` and _BaseColor lifted toward it by `tint` -- through per-material
@@ -38,8 +36,6 @@ public class TargetHighlight : MonoBehaviour
 
     MaterialPropertyBlock mpb;
     Renderer[] lit = System.Array.Empty<Renderer>();
-    Color tintColor;
-    bool targeted;
     bool interact;
     bool pickup;
     bool applied;
@@ -78,20 +74,6 @@ public class TargetHighlight : MonoBehaviour
         return list.ToArray();
     }
 
-    // Melee targeting: show tinted as a primary / secondary target.
-    public void SetTarget(Color color)
-    {
-        tintColor = color;
-        targeted = true;
-        Refresh();
-    }
-
-    public void ClearTarget()
-    {
-        targeted = false;
-        Refresh();
-    }
-
     // Interaction focus (Highlightable).
     public void SetInteract(bool on)
     {
@@ -101,13 +83,13 @@ public class TargetHighlight : MonoBehaviour
 
     void Refresh()
     {
-        bool on = targeted || interact;
+        bool on = interact;
         enabled = on;
         if (on) Apply(1f);
         else if (applied) Restore();
     }
 
-    Color Current => pickup ? PickupColor : targeted ? tintColor : interactColor;
+    Color Current => pickup ? PickupColor : interactColor;
 
     // Re-applied every frame while shown: other effects (hit flash, occluder fade) may
     // rewrite the blocks, and the glow pulses.
@@ -119,7 +101,7 @@ public class TargetHighlight : MonoBehaviour
 
     void OnDisable()
     {
-        if (applied && !(targeted || interact)) Restore();
+        if (applied && !interact) Restore();
     }
 
     void OnDestroy()

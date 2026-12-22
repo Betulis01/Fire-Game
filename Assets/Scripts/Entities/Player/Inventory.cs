@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // What the player carries in the worn bag: Capacity slots (the worn Bag's capacity;
-// the player starts with the 2-slot Pouch), each holding one stack -- a real item
+// the player starts with the 4-slot Pouch), each holding one stack -- a real item
 // object plus a count, kept as an inactive child of the player like worn gear. The
 // bag takes Small items only (ItemSize); gear sits in it one per slot.
 //

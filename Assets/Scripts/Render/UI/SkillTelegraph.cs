@@ -3,19 +3,18 @@ using UnityEngine;
 
 // The ground telegraph of an aimed spell -- armed, or mid-cast while it still chooses
 // its target (ActiveSkillSlots.TryGetAiming): its shape (ActiveSkill.TryGetAim) laid
-// flat from the swing origin along the aim -- a cone's wedge, or a lane -- plus a ring
-// under the target it would hit (TargetPreview's primary while it previews the spell).
-// Both are pixel textures built at runtime at the art's PPU (a translucent fill inside a
-// 1 px rim), cached per size, drawn on flat quads lying on the ground (XZ, y =
+// flat from the swing origin along the aim -- a cone's wedge, or a lane. The target it
+// would hit is circled by TargetPreview.
+// The shapes are pixel textures built at runtime at the art's PPU (a translucent fill
+// inside a 1 px rim), cached per size, drawn on flat quads lying on the ground (XZ, y =
 // GroundQuad.Height) and yawed with Ground.GroundAngleToRotation. Sits on the player next
-// to AimIndicator; the renderers live on objects of their own, unparented, so the
-// player's model rotation can't tilt them. Runs after TargetPreview, so the ring sits on
-// this frame's target.
+// to AimIndicator; the renderer lives on an object of its own, unparented, so the
+// player's model rotation can't tilt it.
 [DefaultExecutionOrder(100)]
 [RequireComponent(typeof(ActiveSkillSlots))]
 public class SkillTelegraph : MonoBehaviour
 {
-    [Tooltip("Render queue offset of the shape (the ring draws one above).")]
+    [Tooltip("Render queue offset of the shape.")]
     [SerializeField] int sortingOrder = 0;
     [Tooltip("Optional unlit transparent material for the telegraphs. Defaults to Sprites/Default.")]
     [SerializeField] Material material;
@@ -26,19 +25,10 @@ public class SkillTelegraph : MonoBehaviour
     [SerializeField] Color shapeFill = new(1f, 0.8f, 0f, 0.12f);
     [SerializeField] Color shapeRim = new(1f, 0.8f, 0f, 0.55f);
 
-    [Header("Target ring")]
-    [SerializeField] Color ringFill = new(1f, 0.8f, 0f, 0.15f);
-    [SerializeField] Color ringRim = new(1f, 0.8f, 0f, 1f);
-    [Tooltip("World units the ring reaches past each side of the target's hurt collider.")]
-    [SerializeField] float ringPadding = 0.15f;
-    [SerializeField] float minRingWidth = 0.5f;
-
     ActiveSkillSlots skills;
-    TargetPreview preview;
     WeaponUse weaponUse;
     Camera cam;
     Flat shape;
-    Flat ring;
 
     // a pixel texture on a ground quad, with its own material (per texture)
     sealed class Shape
@@ -64,15 +54,12 @@ public class SkillTelegraph : MonoBehaviour
     }
 
     readonly Dictionary<(int length, int arc, bool lane, int width), Shape> shapeCache = new();
-    readonly Dictionary<(int w, int h), Shape> ringCache = new();
 
     void Awake()
     {
         skills = GetComponent<ActiveSkillSlots>();
-        preview = GetComponent<TargetPreview>();
         weaponUse = GetComponent<WeaponUse>();
         shape = MakeRenderer("Skill Telegraph", sortingOrder);
-        ring = MakeRenderer("Skill Target Ring", sortingOrder + 1);
     }
 
     Flat MakeRenderer(string name, int order)
@@ -84,15 +71,12 @@ public class SkillTelegraph : MonoBehaviour
     void OnDisable()
     {
         if (shape != null && shape.renderer != null) shape.enabled = false;
-        if (ring != null && ring.renderer != null) ring.enabled = false;
     }
 
     void OnDestroy()
     {
         if (shape != null && shape.renderer != null) Destroy(shape.renderer.gameObject);
-        if (ring != null && ring.renderer != null) Destroy(ring.renderer.gameObject);
         foreach (Shape s in shapeCache.Values) Release(s);
-        foreach (Shape s in ringCache.Values) Release(s);
     }
 
     static void Release(Shape s)
@@ -111,7 +95,7 @@ public class SkillTelegraph : MonoBehaviour
         bool aiming = playing && skills.TryGetAiming(out ActiveSkill skill, out HandSide side) && skill.TryGetAim(side, out aim);
         if (!aiming)
         {
-            shape.enabled = ring.enabled = false;
+            shape.enabled = false;
             return;
         }
 
@@ -122,18 +106,6 @@ public class SkillTelegraph : MonoBehaviour
         shape.Show(ShapeSprite(aim));
         shape.transform.SetPositionAndRotation(origin.ToWorld(GroundQuad.Height), Ground.GroundAngleToRotation(Ground.Angle(dir)));
         shape.enabled = true;
-
-        Hurtbox target = preview != null && preview.PreviewingSkill ? preview.PrimaryHurtbox : null;
-        if (target == null || target.HurtCollider == null || target.Owner == null)
-        {
-            ring.enabled = false;
-            return;
-        }
-        float width = Mathf.Max(minRingWidth, Mathf.Max(target.HurtCollider.bounds.size.x, target.HurtCollider.bounds.size.z) + 2f * ringPadding);
-        ring.Show(RingSprite(width));
-        ring.transform.SetPositionAndRotation(target.Owner.transform.GroundPos().ToWorld(GroundQuad.Height + 0.005f),
-                                              Quaternion.identity);
-        ring.enabled = true;
     }
 
     Shape ShapeSprite(in SkillAim aim)
@@ -175,29 +147,6 @@ public class SkillTelegraph : MonoBehaviour
         var inside = new bool[length * width];
         for (int i = 0; i < inside.Length; i++) inside[i] = true;
         return Paint(inside, length, width, new Vector2(0f, 0.5f), shapeFill, shapeRim);
-    }
-
-    // A circle `worldWidth` across, lying on the ground (the 3D camera's perspective
-    // does the flattening the 2D ellipse faked); odd sizes so it centres on a pixel.
-    Shape RingSprite(float worldWidth)
-    {
-        int w = Mathf.Max(3, Mathf.RoundToInt(worldWidth * pixelsPerUnit)) | 1;
-        int h = w;
-        if (ringCache.TryGetValue((w, h), out Shape sprite) && sprite != null) return sprite;
-
-        float a = w * 0.5f, b = h * 0.5f;
-        var inside = new bool[w * h];
-        for (int y = 0; y < h; y++)
-        {
-            for (int x = 0; x < w; x++)
-            {
-                float u = (x + 0.5f - a) / a, v = (y + 0.5f - b) / b;
-                inside[y * w + x] = u * u + v * v <= 1f;
-            }
-        }
-        sprite = Paint(inside, w, h, new Vector2(0.5f, 0.5f), ringFill, ringRim);
-        ringCache[(w, h)] = sprite;
-        return sprite;
     }
 
     // `fill` inside the shape, `rim` on its edge: inside pixels with a 4-neighbour out.

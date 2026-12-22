@@ -100,7 +100,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c841cdba6a664080b319924746043b0e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Bag
-  capacity: 2
+  capacity: 4
 --- !u!114 &6770761373884510609
 MonoBehaviour:
   m_ObjectHideFlags: 0

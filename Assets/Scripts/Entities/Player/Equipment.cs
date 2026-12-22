@@ -13,7 +13,7 @@ using UnityEngine;
 // IStatSource the worn items' stats count toward the wearer's CharacterStats.
 public class Equipment : MonoBehaviour, IStatSource
 {
-    [Tooltip("Gear prefabs spawned and worn at the start (the 2-slot Pouch).")]
+    [Tooltip("Gear prefabs spawned and worn at the start (the 4-slot Pouch).")]
     [SerializeField] GameObject[] startingGear;
 
     readonly GameObject[] worn = new GameObject[Enum.GetValues(typeof(EquipSlot)).Length];

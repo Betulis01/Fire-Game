@@ -72,10 +72,12 @@ namespace FireGame3D.EditorTools
             int i = 0;
             foreach (AnimationClip clip in clips.OrderBy(c => c.name))
             {
-                AnimatorState st = sm.AddState(clip.name, new Vector3(300f, 60f * i++, 0f));
+                // the player's fist clips are punch_l/_r; PlayerAnimator wants attack_<style>_<hand>
+                string name = e.asset == "Player" && clip.name.StartsWith("punch_", StringComparison.Ordinal) ? "attack_" + clip.name : clip.name;
+                AnimatorState st = sm.AddState(name, new Vector3(300f, 60f * i++, 0f));
                 st.motion = clip;
                 st.writeDefaultValues = true;
-                states[clip.name] = st;
+                states[name] = st;
             }
             // the player's backwards run (PlayerAnimator plays it while aiming against the move direction)
             if (e.asset == "Player" && states.TryGetValue("run", out AnimatorState run))

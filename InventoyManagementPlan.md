@@ -23,7 +23,7 @@ The hands' three old jobs are split into three places (built; see **DONE**):
 | | **Loadouts** (Player tab, action bar) | **Bag** (Player tab) | **Hands** |
 |---|---|---|---|
 | Holds | weapons, tools, shield, torch | small items (sticks, berries, sap, rocks) **and** gear (tools, weapons, armour); 1 slot each | big items: **logs and stone** |
-| Capacity | 2 sets × (Main Hand + Off Hand); one-handed items fit either, the shield only the Off Hand, and a two-handed tool (bow, pickaxe) fills a set | 2 slots (the starting Pouch); the crafted Small Bag gives 6 | **one big item per hand** (2 per trip) |
+| Capacity | 2 sets × (Main Hand + Off Hand); one-handed items fit either, the shield only the Off Hand, and a two-handed tool (bow, pickaxe) fills a set | 4 slots (the starting Pouch); the crafted Small Bag gives 6 | **one big item per hand** (2 per trip) |
 | Changes | on purpose: Hold E, the Player tab, drag, scroll / Tab swap | E; walking over an item tops up a stack the bag already has | constantly, in the world |
 
 The player is always in one of two states:
@@ -213,7 +213,7 @@ The old setup was clunky in five ways, all fixed by Phases 1–7:
 - **Rock:** a new Small item (stacks to 8) that Stone Ore drops alongside Stone. The Stone Axe and Stone Pickaxe take 1 Wood + 2 Rock, so no instant recipe needs more Big items than two hands hold. Campfire and Furnace still take Stone, delivered to their build sites.
 - **Hands** (`Hands`) carry Big items only, one per hand. They draw the active loadout while empty and stow it while carrying.
 - **Loadout** (`Loadout`): sets A and B × Main Hand (left click) and Off Hand (right click), for tools, weapons, shields and torches.
-- **Starting bag:** the player starts wearing the 2-slot **Pouch** (`Equipment.startingGear`); the Small Bag (6 slots) is crafted from 4 Sticks at the Workbench.
+- **Starting bag:** the player starts wearing the 4-slot **Pouch** (`Equipment.startingGear`); the Small Bag (6 slots) is crafted from 4 Sticks at the Workbench.
 - **Bag** (`Inventory`):
   - auto-pickup only tops up a stack the bag already has;
   - bags are only ever swapped, never taken off; the contents carry over, and a smaller bag spills what no longer fits.
