@@ -185,11 +185,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 206d4899719e8914e844a5aece100318, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeldSwingAnimation
-  frames:
-  - {fileID: -4579878281794012560, guid: d0a95c03502712742a1c1b84e1d830ed, type: 3}
-  - {fileID: -1115293830277600180, guid: d0a95c03502712742a1c1b84e1d830ed, type: 3}
-  - {fileID: -8392825186088011902, guid: d0a95c03502712742a1c1b84e1d830ed, type: 3}
-  frameTime: 0.05
   trails: []
   swingState: swing
 --- !u!114 &3901541871203880505

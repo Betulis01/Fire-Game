@@ -47,10 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhirlwindSkill
   state: whirlwind
   radius: 1.2
-  targetsByRank:
-  - 2
-  - 3
-  - 4
+  targetsByRank: 020000000300000004000000
   damageMultiplier: 1
   cooldown: 0
 --- !u!114 &3604889924912031078

@@ -32,7 +32,7 @@ MonoBehaviour:
   layers: []
   startDelay: 0
   startDelayJitter: 0
-  brief: 'When: Warmth goes from freezing back above 0, near a HeatSource
+  brief: 'When: Warmth recovers above 44 % after the screen has frosted (PlayerFrost.Recovered)
 
     Long
     relieved exhale.'

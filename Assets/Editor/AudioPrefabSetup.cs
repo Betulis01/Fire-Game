@@ -49,7 +49,8 @@ public static class AudioPrefabSetup
                  ("hurtBurn", "sfx_player_hurt_burn"), ("death", "sfx_player_death"), ("heal", "sfx_player_heal"),
                  ("knockback", "sfx_player_knockback"), ("freezeStart", "sfx_player_freeze_start"),
                  ("freezingLoop", "sfx_player_freezing_loop"), ("coldTick", "sfx_player_cold_tick"),
-                 ("warmRelief", "sfx_player_warm_relief"), ("heartbeatLoop", "sfx_player_lowhealth_loop"),
+                 ("warmRelief", "sfx_player_warm_relief"),
+                 ("frostCreep", "sfx_player_frost_creep"), ("coldFirst", "sfx_player_cold_40"), ("coldSecond", "sfx_player_cold_20"), ("heartbeatLoop", "sfx_player_lowhealth_loop"),
                  ("xpGain", "sfx_player_xp_gain"), ("levelUp", "sfx_player_levelup"), ("weaponLevelUp", "sfx_weapon_levelup"),
                  ("killConfirm", "sfx_combat_kill"), ("buffStart", "sfx_player_buff_start"), ("buffEnd", "sfx_player_buff_end"));
             SetRef(Add<FootstepAudio>(root), "profile", Footsteps("Player"), false);

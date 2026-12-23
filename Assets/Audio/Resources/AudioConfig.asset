@@ -52,6 +52,7 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   panWidth: 0.55
+  listenerHeightPerHalfWidth: 1
   cullDb: -40
   loopReleaseRadii: 1.2
   groundSounds: {fileID: 11400000, guid: 2f8e4bc2f1dab044d9a3dbd5e9e54807, type: 2}
@@ -60,6 +61,17 @@ MonoBehaviour:
   ui: {fileID: 11400000, guid: 4681a051ba638d941ba8ff8823ff1603, type: 2}
   ambience: {fileID: 11400000, guid: 77d15f6426adc7c4ebb5eb0f453c077c, type: 2}
   music: {fileID: 11400000, guid: ea7ed42d79bcb114bb9ec3e0a7f1cf79, type: 2}
+  masterTrimDb: 0
+  musicTrimDb: -8
+  ambienceTrimDb: -10
+  sfxTrimDb: 0
+  uiTrimDb: -6
+  duckGroups:
+  - World
+  - Creatures
+  duckDb: -3
+  duckAttack: 0.05
+  duckRelease: 0.6
   heatCutoffParam: AmbienceHeatCutoff
   lowHealthCutoffParam: SfxLowHealthCutoff
   freezeCutoffParam: WorldFreezeCutoff

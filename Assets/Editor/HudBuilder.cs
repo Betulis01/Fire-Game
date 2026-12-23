@@ -234,6 +234,7 @@ static class HudBuilder
             if (!player.TryGetComponent(out PlayerExperience _)) player.AddComponent<PlayerExperience>();
             if (!player.TryGetComponent(out ActiveSkillSlots _)) player.AddComponent<ActiveSkillSlots>();
             if (!player.TryGetComponent(out Inventory _)) player.AddComponent<Inventory>();
+            if (!player.TryGetComponent(out PlayerFrost _)) player.AddComponent<PlayerFrost>();
             if (!player.TryGetComponent(out WeaponExperience wx)) wx = player.AddComponent<WeaponExperience>();
             Wire(wx, ("trees", new Object[] { axeTree, swordTree }));   // its spells come from the tree's nodes
             PrefabUtility.SaveAsPrefabAsset(player, PlayerPrefabPath);
@@ -250,6 +251,7 @@ static class HudBuilder
         Stretch((RectTransform)root.transform);
         HudRoot hud = root.AddComponent<HudRoot>();
 
+        BuildFrost(root.transform, hud);        // screen frost, under everything
         BuildNameplates(root.transform, hud);   // first: under the rest of the HUD
         BuildCombatText(root.transform);        // over the plates
         BuildPrompts(root.transform);           // interact prompts, over the numbers
@@ -264,6 +266,19 @@ static class HudBuilder
         tooltip.transform.SetAsLastSibling();   // drawn over everything
         dragIcon.transform.SetAsLastSibling();  // ...except the item being dragged
         return root;
+    }
+
+    // --- screen frost when cold (not in the mockup): a full-screen image behind the HUD ---
+
+    static void BuildFrost(Transform parent, HudRoot hud)
+    {
+        RectTransform rt = Child("Frost", parent);
+        Stretch(rt);
+        Image image = rt.gameObject.AddComponent<Image>();
+        image.raycastTarget = false;
+        var shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/Shaders/FrostOverlay.shader");
+        if (shader == null) Debug.LogError("[HudBuilder] Assets/Shaders/FrostOverlay.shader is missing.");
+        Wire(rt.gameObject.AddComponent<FrostOverlayUI>(), ("root", hud), ("shader", shader));
     }
 
     // --- enemy health plates (not in the mockup): the player's health bar look, small,
@@ -398,7 +413,7 @@ static class HudBuilder
         ringFill.type = Image.Type.Filled;
         ringFill.fillMethod = Image.FillMethod.Radial360;
         ringFill.fillOrigin = (int)Image.Origin360.Top;
-        ringFill.fillClockwise = true;
+        ringFill.fillClockwise = false;   // the arc runs CCW from the top, so it drains clockwise
         ringFill.fillAmount = 1f;
 
         // health: a bar under the ring with the numbers beside it
@@ -441,21 +456,11 @@ static class HudBuilder
              ("thermoFill", thermoFill), ("arrows", arrows.Cast<Object>().ToArray()),
              ("arrowUp", arrowUp), ("arrowDown", arrowDown));
 
-        // the day clock, top right
+        // the day clock, top right (just the time: no day bar or nightfall line)
         const int clockRight = 1872;
         TMP_Text time = Text("Clock", stats, "16:00", clockRight - 200, 36, 200, Big, White, outline: true,
                              align: TextAlignmentOptions.TopRight);
-        Image dayBack = Img("Day Back", stats, S("ui_pixel"), clockRight - 200, 76);
-        dayBack.rectTransform.sizeDelta = new Vector2(200, 2);
-        dayBack.color = Track;
-        Image dayFill = Img("Day Fill", stats, S("ui_pixel"), clockRight - 200, 76);
-        dayFill.rectTransform.sizeDelta = new Vector2(200, 2);
-        dayFill.color = Ember;
-        dayFill.type = Image.Type.Filled;
-        dayFill.fillMethod = Image.FillMethod.Horizontal;
-        TMP_Text nightfall = Text("Nightfall", stats, "", clockRight - 260, 86, 260, Small, Light, outline: true,
-                                  align: TextAlignmentOptions.TopRight);
-        Wire(stats.gameObject.AddComponent<DayClockUI>(), ("timeText", time), ("nightfallText", nightfall), ("dayFill", dayFill));
+        Wire(stats.gameObject.AddComponent<DayClockUI>(), ("timeText", time));
     }
 
     // --- procedural HUD glyphs (the thermometer, the trend arrows): each is a signed-distance
@@ -541,10 +546,13 @@ static class HudBuilder
     }
 
     // A ring sprite (a circle outline, smooth-filtered), generated on first use into
-    // Sprites/UI/HUD/Rings and reused afterwards.
+    // Sprites/UI/HUD/Rings and reused afterwards. It is cut into quarters by gaps at 12, 3, 6
+    // and 9 o'clock (RingGap px wide), so a glance tells how much is left.
+    const float RingGap = 3f;
+
     static Sprite Ring(string name, int size, int thickness, Color color)
     {
-        string path = $"{RingDir}{name}_{size}_{thickness}_{ColorUtility.ToHtmlStringRGBA(color)}.png";
+        string path = $"{RingDir}{name}_{size}_{thickness}_q{RingGap}_{ColorUtility.ToHtmlStringRGBA(color)}.png";
         Sprite existing = AssetDatabase.LoadAssetAtPath<Sprite>(path);
         if (existing != null) return existing;
 
@@ -552,12 +560,16 @@ static class HudBuilder
         int res = size * 4;   // drawn large and filtered down, so the ring's edge is smooth
         var tex = new Texture2D(res, res, TextureFormat.RGBA32, false);
         float c = (res - 1) / 2f, outer = res / 2f - 2f, inner = outer - thickness * 4f;
+        float halfGap = RingGap * 4f / 2f;
         var px = new Color[res * res];
         for (int y = 0; y < res; y++)
             for (int x = 0; x < res; x++)
             {
                 float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c));
                 float a = Mathf.Clamp01(outer - d + 0.5f) * Mathf.Clamp01(d - inner + 0.5f);
+                // the quarter gaps: straight bands along the two axes through the centre
+                a *= Mathf.Min(Mathf.Clamp01(Mathf.Abs(x - c) - halfGap + 0.5f),
+                               Mathf.Clamp01(Mathf.Abs(y - c) - halfGap + 0.5f));
                 px[y * res + x] = new Color(color.r, color.g, color.b, color.a * a);
             }
         tex.SetPixels(px);

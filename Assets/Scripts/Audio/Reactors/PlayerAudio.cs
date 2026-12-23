@@ -28,6 +28,11 @@ public class PlayerAudio : MonoBehaviour, IKillReactor
     [Min(0f)] public float coldTickInterval = 1.5f;
     public SoundEvent warmRelief;
 
+    [Header("Screen frost (PlayerFrost)")]
+    public SoundEvent frostCreep;
+    public SoundEvent coldFirst;
+    public SoundEvent coldSecond;
+
     [Header("Low health")]
     public SoundEvent heartbeatLoop;
     [Range(0f, 1f)] public float lowHealth = 0.25f;
@@ -44,6 +49,7 @@ public class PlayerAudio : MonoBehaviour, IKillReactor
 
     Health health;
     PlayerTemperature temperature;
+    PlayerFrost frost;
     Knockback push;
     PlayerExperience experience;
     WeaponExperience weaponXp;
@@ -57,6 +63,7 @@ public class PlayerAudio : MonoBehaviour, IKillReactor
     {
         health = GetComponent<Health>();
         temperature = GetComponent<PlayerTemperature>();
+        frost = GetComponent<PlayerFrost>();
         push = GetComponent<Knockback>();
         experience = GetComponent<PlayerExperience>();
         weaponXp = GetComponent<WeaponExperience>();
@@ -67,6 +74,7 @@ public class PlayerAudio : MonoBehaviour, IKillReactor
     {
         if (health != null) { health.Damaged += OnDamaged; health.Died += OnDied; health.Healed += OnHealed; }
         if (temperature != null) temperature.FreezingChanged += OnFreezing;
+        if (frost != null) { frost.Advanced += OnFrostAdvanced; frost.ColdFirst += OnColdFirst; frost.ColdSecond += OnColdSecond; frost.Recovered += OnRecovered; }
         if (push != null) push.Applied += OnPushed;
         if (experience != null) { experience.Awarded += OnXp; experience.LeveledUp += OnLevelUp; }
         if (weaponXp != null) weaponXp.LeveledUp += OnWeaponLevelUp;
@@ -77,6 +85,7 @@ public class PlayerAudio : MonoBehaviour, IKillReactor
     {
         if (health != null) { health.Damaged -= OnDamaged; health.Died -= OnDied; health.Healed -= OnHealed; }
         if (temperature != null) temperature.FreezingChanged -= OnFreezing;
+        if (frost != null) { frost.Advanced -= OnFrostAdvanced; frost.ColdFirst -= OnColdFirst; frost.ColdSecond -= OnColdSecond; frost.Recovered -= OnRecovered; }
         if (push != null) push.Applied -= OnPushed;
         if (experience != null) { experience.Awarded -= OnXp; experience.LeveledUp -= OnLevelUp; }
         if (weaponXp != null) weaponXp.LeveledUp -= OnWeaponLevelUp;
@@ -139,9 +148,18 @@ public class PlayerAudio : MonoBehaviour, IKillReactor
         else
         {
             freezing.Stop(1f);
-            if (health == null || !health.IsDead) Sfx.Play(warmRelief, transform);
         }
     }
+
+    bool Alive => health == null || !health.IsDead;
+
+    void OnFrostAdvanced() { if (Alive) Sfx.Play2D(frostCreep); }
+
+    void OnColdFirst() { if (Alive) Sfx.Play(coldFirst, transform); }
+
+    void OnColdSecond() { if (Alive) Sfx.Play(coldSecond, transform); }
+
+    void OnRecovered() { if (Alive) Sfx.Play(warmRelief, transform); }
 
     void OnXp(int amount, Vector3 at)
     {

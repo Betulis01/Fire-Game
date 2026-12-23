@@ -80,7 +80,10 @@ Movement is one speed (`PlayerController.speed`), scaled down by cold, carrying,
 | `sfx_player_freeze_start` | `PlayerTemperature.IsFreezing` turns true (warmth hits 0) | Sharp shiver gasp plus a frost "crackle" sweep. The warning that health is now draining. | 2 | 1× | P1 |
 | `sfx_player_freezing_loop` | While `IsFreezing` | Chattering teeth and shaky breath, quiet under everything else. | 1 | loop | P2 |
 | `sfx_player_cold_tick` | `PlayerTemperature.ColdOverflow` (cold damage reaching health) | Tiny ice crack plus a small grunt. Throttle it to at most one per ~1.5 s. | 3 | 1× | P2 |
-| `sfx_player_warm_relief` | Warmth goes from freezing back above 0, near a `HeatSource` | Long relieved exhale. | 2 | 1× | P2 |
+| `sfx_player_warm_relief` | Warmth recovers above 44 % after the screen has frosted (`PlayerFrost.Recovered`) | Long relieved exhale. | 2 | 1× | P2 |
+| `sfx_player_frost_creep` | The screen frost creeps a step further (`PlayerFrost.Advanced`), first at 40 % warmth | Short, dry ice crackle. | 3 | 1× | P2 |
+| `sfx_player_cold_40` | Warmth drops below 40 % (`PlayerFrost.ColdFirst`) | The player reacting to the cold. | 2 | 1× | P2 |
+| `sfx_player_cold_20` | Warmth drops below 20 % (`PlayerFrost.ColdSecond`) | The player, clearly worse. | 2 | 1× | P2 |
 | `sfx_player_breath_cold` | Idle in the cold (`PlayerTemperature.Temp` below a threshold), every few seconds | Soft visible-breath exhale. Pairs with a breath puff VFX later. | 3 | 1× | P3 |
 | `sfx_player_lowhealth_loop` | Health below ~25 % | Muffled heartbeat that speeds up as health drops. | 1 | layer | P2 |
 | `sfx_player_heal` | `Health.Healed` (food) | Soft warm swell. Combat text shows the number; this is the feel. | 2 | 1× | P2 |

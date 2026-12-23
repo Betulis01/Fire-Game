@@ -245,3 +245,6 @@ sfx_sword_swing_03.wav,K,,CC0,,from WEAPPole_Whoosh Wood Spear 03_KRST.wav
 sfx_sword_swing_heavy_01.wav,K,,CC0,,from WEAPPole_Whoosh Wood Spear 01_KRST.wav
 sfx_sword_swing_heavy_02.wav,K,,CC0,,from WEAPPole_Whoosh Wood Spear 02_KRST.wav
 sfx_sword_swing_heavy_03.wav,K,,CC0,,from WEAPPole_Whoosh Wood Spear 03_KRST.wav
+sfx_player_frost_creep_01.wav,generated placeholder (frost effect),Fire Game,own,,replace with real ice crackle
+sfx_player_frost_creep_02.wav,generated placeholder (frost effect),Fire Game,own,,replace with real ice crackle
+sfx_player_frost_creep_03.wav,generated placeholder (frost effect),Fire Game,own,,replace with real ice crackle

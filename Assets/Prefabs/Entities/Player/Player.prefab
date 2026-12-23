@@ -195,6 +195,7 @@ GameObject:
   - component: {fileID: 3901082386094498049}
   - component: {fileID: 19498507278005673}
   - component: {fileID: 1075476677436636718}
+  - component: {fileID: 1103469789950378048}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -400,6 +401,13 @@ MonoBehaviour:
   cam: {fileID: 0}
   aimOrigin: {fileID: 4399285440080382326}
   animator: {fileID: 4782380961119324567}
+  lungeEnabled: 1
+  lungeEvery: 3
+  lungeChainWindow: 0.9
+  lungeReach: 1.5
+  lungeArc: 50
+  lungeDamage: 1.5
+  lungeTravel: 0.8
 --- !u!114 &4782380961119324567
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -547,10 +555,6 @@ MonoBehaviour:
   pixelsPerUnit: 32
   shapeFill: {r: 1, g: 0.8, b: 0, a: 0.12}
   shapeRim: {r: 1, g: 0.8, b: 0, a: 0.55}
-  ringFill: {r: 1, g: 0.8, b: 0, a: 0.15}
-  ringRim: {r: 1, g: 0.8, b: 0, a: 1}
-  ringPadding: 0.15
-  minRingWidth: 0.5
 --- !u!114 &-7315947511421571028
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -744,6 +748,11 @@ MonoBehaviour:
   primaryColor: {r: 0.9137255, g: 0.63529414, b: 0.29411766, a: 1}
   secondaryColor: {r: 0.9137255, g: 0.63529414, b: 0.29411766, a: 0.5}
   stickyDegrees: 5
+  ringPadding: 0.15
+  minRingWidth: 0.5
+  ringThickness: 0.035
+  ringSides: 10
+  ringRoughness: 0.08
 --- !u!114 &7318264051932774411
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -879,6 +888,9 @@ MonoBehaviour:
   coldTick: {fileID: 11400000, guid: bb47b84cab044d34d9b755d786687999, type: 2}
   coldTickInterval: 1.5
   warmRelief: {fileID: 11400000, guid: 5f852ce188c692c428fa0ddcf48b1d75, type: 2}
+  frostCreep: {fileID: 11400000, guid: 15621a26ad3d14544bec4ae5e2474030, type: 2}
+  coldFirst: {fileID: 11400000, guid: 786e95479c7d3de488f6a10f12f11138, type: 2}
+  coldSecond: {fileID: 11400000, guid: e389fbcb5dc5fc248b08fcc212760d41, type: 2}
   heartbeatLoop: {fileID: 11400000, guid: c94a902cd747325489ede7fe74b70a2f, type: 2}
   lowHealth: 0.25
   xpGain: {fileID: 11400000, guid: e925f452ce710834e820a9affe57c45d, type: 2}
@@ -987,6 +999,23 @@ MonoBehaviour:
   gripL: {fileID: 1708008975376636558}
   lightAnchor: {fileID: 0}
   turnSpeed: 900
+--- !u!114 &1103469789950378048
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4381895908916503135}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32c1691b035d6ac49a738b1652dc9765, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerFrost
+  startWarmth: 0.25
+  endWarmth: 0.29
+  secondWarmth: 0.12
+  freezeSpeed: 0.35
+  thawSpeed: 0.7
 --- !u!1 &5500000000000000020
 GameObject:
   m_ObjectHideFlags: 0

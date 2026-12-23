@@ -35,7 +35,10 @@ MonoBehaviour:
   layers: []
   startDelay: 0
   startDelayJitter: 0
-  brief: 'Chest: the lid creaks up as it opens (Chest.LidOpened).'
+  brief: 'When: E opens a chest (Chest.LidOpened, as the lid starts to rise)
+
+    Wood
+    creak and a hinge groan, stone-cold and stiff.'
   catalogPriority: P1
-  catalogSection: 8.6 Chests
+  catalogSection: 8.6 Chests (`ChestSmall.prefab`, `ChestBig.prefab`)
   catalogVariants: 2

@@ -56,16 +56,16 @@ public static class MenuAudioSetup
 
         var section = new GameObject(SectionName, typeof(RectTransform), typeof(Image));
         Undo.RegisterCreatedObjectUndo(section, "Audio Settings");
-        RectTransform rt = Rect(section, pausePanel.transform, new Vector2(0f, 60f), new Vector2(440f, 300f));
+        RectTransform rt = Rect(section, pausePanel.transform, new Vector2(0f, 75f), new Vector2(440f, 330f));
         section.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.55f);
 
-        Text(section.transform, "Title", "Audio", like, 26, TextAlignmentOptions.Center, new Vector2(0f, 120f), new Vector2(400f, 36f));
+        Text(section.transform, "Title", "Audio", like, 26, TextAlignmentOptions.Center, new Vector2(0f, 135f), new Vector2(400f, 36f));
 
         var resources = new DefaultControls.Resources();
         var sliders = new Slider[Labels.Length];
         for (int i = 0; i < Labels.Length; i++)
         {
-            float y = 76f - i * 38f;
+            float y = 91f - i * 38f;
             Text(section.transform, Labels[i] + " Label", Labels[i], like, 20, TextAlignmentOptions.Right, new Vector2(-105f, y), new Vector2(150f, 30f));
 
             GameObject slider = DefaultControls.CreateSlider(resources);
@@ -80,11 +80,20 @@ public static class MenuAudioSetup
 
         GameObject toggle = DefaultControls.CreateToggle(resources);
         toggle.name = "Mute Unfocused Toggle";
-        Rect(toggle, section.transform, new Vector2(-60f, -118f), new Vector2(24f, 24f));
+        Rect(toggle, section.transform, new Vector2(-60f, -103f), new Vector2(24f, 24f));
         // the default label is legacy Text; use the menu's own font instead
         Transform legacy = toggle.transform.Find("Label");
         if (legacy != null) Object.DestroyImmediate(legacy.gameObject);
-        Text(section.transform, "Mute Label", "Mute when unfocused", like, 18, TextAlignmentOptions.Left, new Vector2(70f, -118f), new Vector2(240f, 28f));
+        Text(section.transform, "Mute Label", "Mute when unfocused", like, 18, TextAlignmentOptions.Left, new Vector2(70f, -103f), new Vector2(240f, 28f));
+
+        // not audio, but the pause panel's settings live here: Full or Reduced screen frost
+        GameObject frost = DefaultControls.CreateToggle(resources);
+        frost.name = "Reduced Frost Toggle";
+        Rect(frost, section.transform, new Vector2(-60f, -135f), new Vector2(24f, 24f));
+        Transform frostLegacy = frost.transform.Find("Label");
+        if (frostLegacy != null) Object.DestroyImmediate(frostLegacy.gameObject);
+        Text(section.transform, "Frost Label", "Reduced frost", like, 18, TextAlignmentOptions.Left, new Vector2(70f, -135f), new Vector2(240f, 28f));
+        frost.AddComponent<FrostSettingToggle>();
 
         AudioSettingsPanel panel = section.AddComponent<AudioSettingsPanel>();
         var so = new SerializedObject(panel);

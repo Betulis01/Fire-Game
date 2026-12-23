@@ -52,7 +52,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.49319835
+  m_Radius: 0.49319834
   m_Center: {x: -0.007884324, y: 0.49319834, z: 0}
 --- !u!54 &8438794859373840677
 Rigidbody:
@@ -394,7 +394,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.38216007166666666
+  m_Radius: 0.38216007
   m_Center: {x: 0.13538301, y: 0.24252611, z: 0.3501007}
 --- !u!1001 &8981729956528295143
 PrefabInstance:

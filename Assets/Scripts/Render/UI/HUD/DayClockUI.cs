@@ -4,7 +4,8 @@ using UnityEngine.UI;
 
 // Top-right game clock: the time of day (DayNightCycle.Hour) as HH:MM, a thin bar of how
 // far the day has run toward nightfall, and a line under it -- the game time left until
-// night, or "Night" while it lasts.
+// night, or "Night" while it lasts. Each part is optional: the HUD currently wires only the
+// clock text.
 public class DayClockUI : MonoBehaviour
 {
     [SerializeField] TMP_Text timeText;
@@ -23,8 +24,9 @@ public class DayClockUI : MonoBehaviour
         if (minuteOfDay == shownMinute) return;
         shownMinute = minuteOfDay;
 
-        timeText.text = $"{minuteOfDay / 60 % 24:00}:{minuteOfDay % 60:00}";
-        dayFill.fillAmount = Mathf.Clamp01(hour / Mathf.Max(0.01f, cycle.nightHour));
+        if (timeText != null) timeText.text = $"{minuteOfDay / 60 % 24:00}:{minuteOfDay % 60:00}";
+        if (dayFill != null) dayFill.fillAmount = Mathf.Clamp01(hour / Mathf.Max(0.01f, cycle.nightHour));
+        if (nightfallText == null) return;
 
         if (cycle.IsNight)
         {

@@ -35,7 +35,10 @@ MonoBehaviour:
   layers: []
   startDelay: 0
   startDelayJitter: 0
-  brief: 'Chest: the lid thuds down as it lands closed (Chest.LidClosed).'
+  brief: 'When: E again, Esc, or walking away (Chest.LidClosed, as the lid lands)
+
+    Lid
+    thud, with the latch rattling once.'
   catalogPriority: P1
-  catalogSection: 8.6 Chests
+  catalogSection: 8.6 Chests (`ChestSmall.prefab`, `ChestBig.prefab`)
   catalogVariants: 2
