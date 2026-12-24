@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-// Outlines for every model under Assets/Models (but effects and ground tiles), at import:
+// Outlines for every model under Assets/Models (but effects), at import:
 //  - each mesh's smoothed normal (the average over every vertex at the same position) is baked
 //    into its tangents, which the outline shader pushes the hull out along, so a hard edge
 //    doesn't split the outline open (the models use no normal maps, so the tangents are free;
@@ -21,8 +21,7 @@ sealed class ModelOutlineImport : AssetPostprocessor
     static bool Outlined(string path)
     {
         if (!path.StartsWith(Root) || !path.EndsWith(".fbx", System.StringComparison.OrdinalIgnoreCase)) return false;
-        if (path.StartsWith(Root + "Effects/")) return false;
-        return !System.IO.Path.GetFileName(path).StartsWith("GroundTile_");
+        return !path.StartsWith(Root + "Effects/");
     }
 
     void OnPostprocessModel(GameObject root)

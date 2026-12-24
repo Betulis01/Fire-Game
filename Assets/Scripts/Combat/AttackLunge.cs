@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// 3D: velocity is in ground coordinates (world X, world Z); the body moves on the
-// XZ plane through Ground's Rigidbody helpers.
+// 3D: velocity is in ground coordinates (world X, world Z); GroundBody carries the
+// body over the terrain.
 //
 // One-shot forward push for an attack's windup, structurally parallel to Knockback
 // (same Velocity/SelfMove fold-in contract) but purpose-built for a single eased
@@ -11,7 +11,7 @@ using UnityEngine;
 // AttackRecoil/HitStopOnHit use) -- the usual case, the push runs during the windup --
 // whatever velocity the curve left is smoothed down to zero over `smoothTime`
 // (SmoothDamp) instead of being cut off dead. One that already connected cuts to
-// zero that frame. A mover that owns rb.MovePosition (e.g. PlayerController) sets
+// zero that frame. A mover (e.g. PlayerController) sets
 // SelfMove = false and folds Velocity into its own move, same as Knockback.
 //
 // BeginStep() is the measured variant (WeaponUse's lunge grace window): it travels
@@ -30,7 +30,7 @@ public class AttackLunge : MonoBehaviour, IAttackReactor
     public bool IsStepping => stepping;
     public Vector2 Velocity => velocity;
 
-    Rigidbody rb;
+    GroundBody body;
     Vector2 dir;
     float speed = 1;
     float duration;
@@ -46,7 +46,7 @@ public class AttackLunge : MonoBehaviour, IAttackReactor
     float stepDuration;
     float stepT;
 
-    void Awake() => rb = GetComponent<Rigidbody>();
+    void Start() => body = GroundBody.On(gameObject);
 
     // Start a lunge along `dir` at `speed`, easing out over `duration` seconds
     // via `curve` (evaluated 0..1, expected to run from 1 down to 0). Returns
@@ -106,7 +106,7 @@ public class AttackLunge : MonoBehaviour, IAttackReactor
             float next = Mathf.Min(stepT + dt, stepDuration);
             velocity = stepOffset * ((StepProgress(next) - StepProgress(stepT)) / dt);
             stepT = next;
-            if (SelfMove) rb.MoveGroundPosition(rb.GroundPosition() + velocity * dt);
+            if (SelfMove) body.Push(velocity);
             return;
         }
 
@@ -114,7 +114,7 @@ public class AttackLunge : MonoBehaviour, IAttackReactor
         {
             velocity = Vector3.SmoothDamp(velocity, Vector2.zero, ref smoothVel, smoothTime);
             if (velocity.sqrMagnitude < 0.0001f) { velocity = Vector2.zero; easingOut = false; }
-            if (SelfMove) rb.MoveGroundPosition(rb.GroundPosition() + velocity * Time.fixedDeltaTime);
+            if (SelfMove) body.Push(velocity);
             return;
         }
 
@@ -136,7 +136,7 @@ public class AttackLunge : MonoBehaviour, IAttackReactor
         }
 
         velocity = dir * speed * curve.Evaluate(t / duration);
-        if (SelfMove) rb.MoveGroundPosition(rb.GroundPosition() + velocity * Time.fixedDeltaTime);
+        if (SelfMove) body.Push(velocity);
 
         t += Time.fixedDeltaTime;
     }

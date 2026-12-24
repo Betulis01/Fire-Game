@@ -1,18 +1,17 @@
 using UnityEngine;
 
 // 3D: moves on the XZ ground plane. Input Move (x, y) maps to ground (x, z): W = +Z,
-// away from the camera. The Rigidbody is converter-set (no gravity, Y frozen, rotation
-// frozen, interpolated). Facing is the aim's (PlayerAnimator drives ModelRig.SetFacing);
+// away from the camera. It only works out the horizontal velocity: GroundBody carries it
+// over the terrain (slopes, ledges, falling, WorldBounds). Facing is the aim's (PlayerAnimator drives ModelRig.SetFacing);
 // only without a PlayerAnimator does this face the move direction itself.
 [RequireComponent(typeof(Hands), typeof(PlayerTemperature))]
 [RequireComponent(typeof(Rigidbody))]
 public class PlayerController : MonoBehaviour
 {
-    Collider bodyCollider;
     ModelRig rig;
     bool driveFacing;
     PlayerTemperature body;
-    Rigidbody rb;
+    GroundBody mover;
     Knockback knockback;
     AttackLunge lunge;
     WeaponUse weaponUse;
@@ -43,13 +42,12 @@ public class PlayerController : MonoBehaviour
     void Start()
     {
         body = GetComponent<PlayerTemperature>();
-        rb = GetComponent<Rigidbody>();
-        bodyCollider = FindBodyCollider(gameObject);
+        mover = GroundBody.On(gameObject);
         rig = GetComponent<ModelRig>();
         driveFacing = rig != null && GetComponent<PlayerAnimator>() == null;
 
-        // We own the player's single MovePosition, so fold knockback in here rather
-        // than letting it move the body separately (two MovePosition calls conflict).
+        // Fold knockback in here rather than letting it push the body itself, so it
+        // composes with the rest of this step.
         knockback = GetComponent<Knockback>();
         if (knockback != null) knockback.SelfMove = false;
 
@@ -100,17 +98,11 @@ public class PlayerController : MonoBehaviour
             // released: ease the last velocity down to zero instead of cutting dead
             moveVelocity = Vector2.SmoothDamp(moveVelocity, Vector2.zero, ref moveSmoothVel, Mathf.Max(stopSmoothTime, slip));
         }
-        Vector2 velocity = moveVelocity;
+        mover.Walk(moveVelocity);
 
         // add any active knockback/lunge (each decays itself); composes with input in one move
-        if (knockback != null) velocity += knockback.Velocity;
-        if (lunge != null) velocity += lunge.Velocity;
-
-        // move through the physics engine so colliders stop us against trees, etc.
-        Vector2 newPos = rb.GroundPosition() + velocity * Time.fixedDeltaTime;
-        if (WorldBounds.Instance != null)
-            newPos = WorldBounds.Instance.ClampPoint(newPos, GroundExtents(bodyCollider));
-        rb.MoveGroundPosition(newPos);
+        if (knockback != null) mover.Push(knockback.Velocity);
+        if (lunge != null) mover.Push(lunge.Velocity);
 
         if (driveFacing && moveVelocity.sqrMagnitude > 0.01f) rig.SetFacing(moveVelocity);
     }

@@ -5,16 +5,58 @@ using UnityEngine;
 /// 3D conversion core. The game world is the XZ plane (Y up). Gameplay code keeps working in
 /// "ground coordinates" (Vector2 g = (worldX, worldZ)), exactly like the old 2D world (x, y).
 /// Use these helpers at every boundary between gameplay maths and Transforms / physics.
+///
+/// The ground itself is whatever solid collider sits on the "Ground" layer (the Terrain, later
+/// bridges or cave floors). TrySample / HeightAt / OnGround read its real height; the queries
+/// below are centred on it.
 /// </summary>
 public static class Ground
 {
-    /// <summary>Height of the 3D query volume used for "circle" overlaps on the ground plane.</summary>
+    /// <summary>How far above the ground a "circle" overlap reaches (half as far below it).</summary>
     public const float QueryHeight = 4f;
+
+    /// <summary>How far above a point TrySample starts looking down: enough for feet that have sunk
+    /// into a slope a little, too little to find the floor above.</summary>
+    public const float ProbeUp = 1f;
+
+    const float SkyHeight = 500f;      // above any ground: where a "top surface" ray starts
+    const float ProbeLength = 1000f;
+
+    static int _mask;
+
+    /// <summary>The "Ground" layer: every solid collider something can stand on.</summary>
+    public static int Mask => _mask != 0 ? _mask : _mask = LayerMask.GetMask("Ground");
+
+    // ----- the ground's height --------------------------------------------------------------------
+    /// <summary>The ground under a world position: point, normal and collider. Looks down from just
+    /// above `near`, so it finds the floor something stands on and not a roof or bridge over it.
+    /// A position that is under the ground (spawned at y 0 inside a hill) gets the top surface.</summary>
+    public static bool TrySample(Vector3 near, out RaycastHit hit) =>
+        Probe(near + Vector3.up * ProbeUp, out hit) || TrySample(near.ToGround(), out hit);
+
+    /// <summary>The top ground surface at a ground point.</summary>
+    public static bool TrySample(Vector2 g, out RaycastHit hit) => Probe(new Vector3(g.x, SkyHeight, g.y), out hit);
+
+    static bool Probe(Vector3 from, out RaycastHit hit) =>
+        Physics.Raycast(from, Vector3.down, out hit, ProbeLength, Mask, QueryTriggerInteraction.Ignore);
+
+    /// <summary>Height of the ground under a world position (its own height where there is none).</summary>
+    public static float HeightAt(Vector3 near) => TrySample(near, out RaycastHit hit) ? hit.point.y : near.y;
+
+    /// <summary>Height of the top ground surface at a ground point (0 where there is none).</summary>
+    public static float HeightAt(Vector2 g) => TrySample(g, out RaycastHit hit) ? hit.point.y : 0f;
+
+    /// <summary>Ground coords -> the world position on the ground there, `lift` above it.</summary>
+    public static Vector3 OnGround(this Vector2 g, float lift = 0f) => g.ToWorld(HeightAt(g) + lift);
+
+    /// <summary>A world position moved down (or up) onto the ground under it, `lift` above it.</summary>
+    public static Vector3 OnGround(this Vector3 near, float lift = 0f) => new Vector3(near.x, HeightAt(near) + lift, near.z);
 
     // ----- conversions --------------------------------------------------------------------------
     /// <summary>World position -> ground coords (x, z).</summary>
     public static Vector2 ToGround(this Vector3 w) => new Vector2(w.x, w.z);
-    /// <summary>Ground coords -> world position at height y (default 0).</summary>
+    /// <summary>Ground coords -> world position at world height y (default 0). To put something on
+    /// the ground use OnGround: the ground isn't at 0 everywhere.</summary>
     public static Vector3 ToWorld(this Vector2 g, float y = 0f) => new Vector3(g.x, y, g.y);
     /// <summary>Ground direction -> world direction (y = 0).</summary>
     public static Vector3 ToWorldDir(this Vector2 d) => new Vector3(d.x, 0f, d.y);
@@ -41,19 +83,22 @@ public static class Ground
     /// rotation around world +Y so that local +X points along the ground direction of angleDeg.</summary>
     public static Quaternion GroundAngleToRotation(float angleDeg) => Quaternion.Euler(0f, -angleDeg, 0f);
 
-    // ----- rigidbody ----------------------------------------------------------------------------
-    public static void MoveGroundPosition(this Rigidbody rb, Vector2 g) => rb.MovePosition(new Vector3(g.x, rb.position.y, g.y));
-    public static Vector2 GroundPosition(this Rigidbody rb) => new Vector2(rb.position.x, rb.position.z);
-
     // ----- physics queries (replacements for Physics2D) -------------------------------------------
     static readonly Collider[] _buf = new Collider[128];
+
+    // The upright capsule an overlap at `center` checks, around the ground's height there.
+    static void Column(Vector2 center, out Vector3 a, out Vector3 b)
+    {
+        float y = HeightAt(center);
+        a = new Vector3(center.x, y - QueryHeight * 0.5f, center.y);
+        b = new Vector3(center.x, y + QueryHeight, center.y);
+    }
 
     /// <summary>Physics2D.OverlapCircleAll replacement: vertical capsule through the ground circle.</summary>
     public static Collider[] OverlapCircleAll(Vector2 center, float radius, int layerMask = Physics.DefaultRaycastLayers,
         QueryTriggerInteraction triggers = QueryTriggerInteraction.Collide)
     {
-        Vector3 a = new Vector3(center.x, -QueryHeight * 0.5f, center.y);
-        Vector3 b = new Vector3(center.x, QueryHeight, center.y);
+        Column(center, out Vector3 a, out Vector3 b);
         return Physics.OverlapCapsule(a, b, radius, layerMask, triggers);
     }
 
@@ -62,8 +107,7 @@ public static class Ground
         QueryTriggerInteraction triggers = QueryTriggerInteraction.Collide)
     {
         results.Clear();
-        Vector3 a = new Vector3(center.x, -QueryHeight * 0.5f, center.y);
-        Vector3 b = new Vector3(center.x, QueryHeight, center.y);
+        Column(center, out Vector3 a, out Vector3 b);
         int n = Physics.OverlapCapsuleNonAlloc(a, b, radius, _buf, layerMask, triggers);
         for (int i = 0; i < n; i++) results.Add(_buf[i]);
         return n;
@@ -80,11 +124,11 @@ public static class Ground
     /// <summary>Physics2D.OverlapPoint replacement.</summary>
     public static Collider[] OverlapPointAll(Vector2 p, int layerMask = Physics.DefaultRaycastLayers) => OverlapCircleAll(p, 0.01f, layerMask);
 
-    /// <summary>Physics2D.Raycast replacement along the ground plane, at height 0.5.</summary>
+    /// <summary>Physics2D.Raycast replacement: a level ray 0.5 above the ground at `origin`.</summary>
     public static bool Raycast(Vector2 origin, Vector2 dir, out RaycastHit hit, float distance, int layerMask = Physics.DefaultRaycastLayers,
         QueryTriggerInteraction triggers = QueryTriggerInteraction.Ignore)
     {
-        return Physics.Raycast(new Vector3(origin.x, 0.5f, origin.y), new Vector3(dir.x, 0f, dir.y).normalized, out hit, distance, layerMask, triggers);
+        return Physics.Raycast(origin.OnGround(0.5f), new Vector3(dir.x, 0f, dir.y).normalized, out hit, distance, layerMask, triggers);
     }
 
     /// <summary>Closest point on a collider in ground coords (Collider2D.ClosestPoint replacement).</summary>
@@ -95,13 +139,18 @@ public static class Ground
     }
 
     // ----- mouse / screen -----------------------------------------------------------------------
-    /// <summary>Camera.ScreenToWorldPoint replacement: where a screen point hits the ground plane (y = 0).</summary>
-    public static Vector2 ScreenToGround(Camera cam, Vector2 screen, float planeY = 0f)
+    /// <summary>The world point on the ground under a screen point. Past the ground's edge (or with no
+    /// ground in the scene) it falls back to the flat plane at `planeY`.</summary>
+    public static Vector3 ScreenToGroundPoint(Camera cam, Vector2 screen, float planeY = 0f)
     {
-        if (cam == null) return Vector2.zero;
+        if (cam == null) return Vector3.zero;
         Ray r = cam.ScreenPointToRay(screen);
+        if (Physics.Raycast(r, out RaycastHit hit, ProbeLength, Mask, QueryTriggerInteraction.Ignore)) return hit.point;
         var plane = new Plane(Vector3.up, new Vector3(0, planeY, 0));
-        if (plane.Raycast(r, out float t)) return r.GetPoint(t).ToGround();
-        return r.origin.ToGround();
+        return plane.Raycast(r, out float t) ? r.GetPoint(t) : new Vector3(r.origin.x, planeY, r.origin.z);
     }
+
+    /// <summary>Same, in ground coords (Camera.ScreenToWorldPoint replacement).</summary>
+    public static Vector2 ScreenToGround(Camera cam, Vector2 screen, float planeY = 0f) =>
+        ScreenToGroundPoint(cam, screen, planeY).ToGround();
 }

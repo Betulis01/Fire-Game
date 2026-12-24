@@ -1,8 +1,7 @@
 using System;
 using UnityEngine;
 
-// What an entity stands on (TerrainMap.At): the base ground everywhere (Snow), or the
-// Ground Detail patch under the feet. Not "Terrain", which is Unity's own class.
+// What an entity stands on (TerrainMap.At): the terrain layer painted under the feet. Not "Terrain", which is Unity's own class.
 public enum GroundType { Snow, Grass, Ice, Stone, Dirt }
 
 // How a ground type moves whoever stands on it (TerrainMap's table, read through

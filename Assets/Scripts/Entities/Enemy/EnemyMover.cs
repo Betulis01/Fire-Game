@@ -1,16 +1,15 @@
 using UnityEngine;
 
-// 3D: moves on the XZ ground plane through the Rigidbody (converter-set: no gravity,
-// Y + rotation frozen). Facing comes from EnemyAnimator (ModelRig.SetFacing); only
+// 3D: turns the brain's direction into a horizontal velocity; GroundBody carries it over
+// the terrain (slopes, ledges, falling, WorldBounds). Facing comes from EnemyAnimator (ModelRig.SetFacing); only
 // without an EnemyAnimator does this face the move direction itself.
 [RequireComponent(typeof(Rigidbody), typeof(EnemyBrain))]
 public class EnemyMover : MonoBehaviour
 {
     public float speed = 3f;
 
-    Rigidbody rb;
+    GroundBody mover;
     EnemyBrain brain;
-    Collider bodyCollider;
     ModelRig rig;
     bool driveFacing;
     Knockback knockback;
@@ -20,14 +19,13 @@ public class EnemyMover : MonoBehaviour
 
     void Start()
     {
-        rb = GetComponent<Rigidbody>();
+        mover = GroundBody.On(gameObject);
         brain = GetComponent<EnemyBrain>();
-        bodyCollider = PlayerController.FindBodyCollider(gameObject);
         rig = GetComponent<ModelRig>();
         driveFacing = rig != null && GetComponent<EnemyAnimator>() == null;
 
-        // Same reasoning as PlayerController: we own the single MovePosition call,
-        // so fold knockback in here rather than letting it move the body separately.
+        // Same reasoning as PlayerController: fold knockback in here rather than letting
+        // it push the body itself.
         knockback = GetComponent<Knockback>();
         if (knockback != null) knockback.SelfMove = false;
 
@@ -47,13 +45,8 @@ public class EnemyMover : MonoBehaviour
             moveSmoothVel = Vector2.zero;
         }
 
-        Vector2 velocity = moveVelocity;
-        if (knockback != null) velocity += knockback.Velocity;
-
-        Vector2 newPos = rb.GroundPosition() + velocity * Time.fixedDeltaTime;
-        if (WorldBounds.Instance != null)
-            newPos = WorldBounds.Instance.ClampPoint(newPos, PlayerController.GroundExtents(bodyCollider));
-        rb.MoveGroundPosition(newPos);
+        mover.Walk(moveVelocity);
+        if (knockback != null) mover.Push(knockback.Velocity);
 
         if (driveFacing && moveVelocity.sqrMagnitude > 0.01f) rig.SetFacing(moveVelocity);
     }

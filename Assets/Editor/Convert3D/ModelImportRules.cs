@@ -17,7 +17,7 @@ namespace FireGame3D.EditorTools
     ///    The .json manifest only seeds events/loop for clips Unity hasn't seen yet
     ///    (Tools > Fire Game 3D > Reset Animation Events from .json forces the .json back in).
     ///  - materials embedded in the FBX (URP Lit via material description), _EMISSION enabled
-    ///  - effect/ground-tile renderers cast no shadows
+    ///  - effect renderers cast no shadows
     /// </summary>
     internal sealed class FireGameModelPostprocessor : AssetPostprocessor
     {
@@ -59,8 +59,7 @@ namespace FireGame3D.EditorTools
             if (!Ours(assetPath)) return;
             ModelEntry e = ModelCatalog.FromFbx(assetPath);
             if (e == null) return;
-            bool noShadows = e.category == "Effects" || e.asset.StartsWith("GroundTile_");
-            if (!noShadows) return;
+            if (e.category != "Effects") return;
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
                 r.shadowCastingMode = ShadowCastingMode.Off;
         }
