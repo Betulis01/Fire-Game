@@ -480,8 +480,8 @@ public class WeaponUse : MonoBehaviour
         else if (pending.ranged != null)
         {
             RangedWeapon ranged = pending.ranged;
-            // 3D: projectiles fly at ~0.5 units above the ground, facing the shot
-            Projectile arrow = Instantiate(ranged.projectilePrefab, (origin + dir * ranged.spawnOffset).ToWorld(0.5f), Ground.FacingRotation(dir));
+            Vector3 muzzle = (origin + dir * ranged.spawnOffset).ToWorld(transform.position.y);   // Launch lifts it to its flight height
+            Projectile arrow = Instantiate(ranged.projectilePrefab, muzzle, Ground.FacingRotation(dir));
             float speed = ranged.GetSpeed(pending.chargeFraction);
             float range = ranged.GetRange(pending.chargeFraction, pending.tool.range);
             arrow.Launch(attack, gameObject, dir, speed, range);

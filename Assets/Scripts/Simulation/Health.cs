@@ -20,7 +20,7 @@ public class Health : MonoBehaviour, IHitReactor
 
     protected virtual void Awake() => current = maxHealth;
 
-    public void TakeDamage(float amount, DamageType type = DamageType.Combat, Vector2? point = null,
+    public void TakeDamage(float amount, DamageType type = DamageType.Combat, Vector3? point = null,
                            GameObject attacker = null, ToolKind kind = ToolKind.None, bool crit = false)
     {
         if (amount <= 0f || IsDead) return;

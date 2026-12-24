@@ -40,14 +40,14 @@ public class CraftingController : MonoBehaviour
     // chestReach of the player, plus -- standing at a workbench -- the ones beside it.
     List<Chest> ReachableChests(Recipe recipe)
     {
-        Vector2 player = transform.GroundPos();
+        Vector3 player = transform.position;
         bool atBench = false;
-        Vector2 bench = player;
+        Vector3 bench = player;
         foreach (Station station in FindObjectsByType<Station>(FindObjectsInactive.Exclude))
-            if (station.type == StationType.Workbench && Vector2.Distance(player, station.transform.GroundPos()) <= station.reach)
+            if (station.type == StationType.Workbench && Ground.Near(player, station.transform.position, station.reach))
             {
                 atBench = true;
-                bench = station.transform.GroundPos();
+                bench = station.transform.position;
                 break;
             }
 
@@ -55,9 +55,9 @@ public class CraftingController : MonoBehaviour
         var found = new List<Chest>();
         foreach (Chest chest in Chest.All)
         {
-            Vector2 at = chest.transform.GroundPos();
-            bool nearBench = atBench && Vector2.Distance(bench, at) <= chestReach;
-            bool nearPlayer = Vector2.Distance(player, at) <= chestReach;
+            Vector3 at = chest.transform.position;
+            bool nearBench = atBench && Ground.Near(bench, at, chestReach);
+            bool nearPlayer = Ground.Near(player, at, chestReach);
             if (needsBench ? nearBench : nearPlayer || nearBench) found.Add(chest);
         }
         return found;
@@ -67,10 +67,7 @@ public class CraftingController : MonoBehaviour
     {
         StationType types = StationType.None;
         foreach (Station station in FindObjectsByType<Station>(FindObjectsInactive.Exclude))
-        {
-            float distance = Vector2.Distance(transform.GroundPos(), station.transform.GroundPos());
-            if (distance <= station.reach) types |= station.type;
-        }
+            if (Ground.Near(transform.position, station.transform.position, station.reach)) types |= station.type;
         return types;
     }
 
@@ -160,7 +157,7 @@ public class CraftingController : MonoBehaviour
             else hands.Consume(d.side, d.amount);
         }
 
-        GameObject output = Instantiate(recipe.output.prefab, transform.GroundPos().ToWorld(), Quaternion.identity);
+        GameObject output = Instantiate(recipe.output.prefab, transform.position, Quaternion.identity);
         // checked above, so this only misses if something changed in between; then
         // the output simply lies at the player's feet
         if (inventory != null) inventory.TryTake(output.GetComponent<WorldItem>());

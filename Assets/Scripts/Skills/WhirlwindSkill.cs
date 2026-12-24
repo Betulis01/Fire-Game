@@ -84,6 +84,6 @@ public class WhirlwindSkill : ActiveSkill
     void OnDrawGizmosSelected()
     {
         Gizmos.color = new Color(0.95f, 0.75f, 0.35f);
-        Gizmos.DrawWireSphere(user != null ? Origin.ToWorld() : transform.position, radius);
+        Gizmos.DrawWireSphere(user != null ? Origin.ToWorld(user.transform.position.y) : transform.position, radius);
     }
 }

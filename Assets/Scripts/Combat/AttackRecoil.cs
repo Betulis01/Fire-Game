@@ -18,7 +18,7 @@ public class AttackRecoil : MonoBehaviour, IAttackReactor
     public void OnDealtHit(in HitInfo hit)
     {
         if (knockback == null || hit.selfKnockback <= 0f) return;
-        Vector2 recoilDir = transform.GroundPos() - hit.point;   // back from the strike
+        Vector2 recoilDir = transform.GroundPos() - hit.point.ToGround();   // back from the strike
         knockback.Apply(recoilDir, hit.selfKnockback * multiplier);
     }
 }

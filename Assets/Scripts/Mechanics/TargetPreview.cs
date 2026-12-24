@@ -177,18 +177,22 @@ public class TargetPreview : MonoBehaviour
             ring.SetPosition(i, new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, 0f));
         }
 
-        ring.transform.position = target.Owner.transform.GroundPos().ToWorld(GroundQuad.Height);
+        Vector3 feet = target.Owner.transform.position, normal = Vector3.up;
+        if (Ground.TrySample(feet, out RaycastHit hit)) { feet = hit.point; normal = hit.normal; }
+        ring.transform.SetPositionAndRotation(feet + normal * GroundQuad.Height, Ground.Tilt(normal) * FlatOnGround);
         ring.widthMultiplier = ringThickness;
         ring.startColor = ring.endColor = color;
         ring.enabled = true;
     }
 
-    // Unparented, its local XY plane laid flat on the ground.
+    // Its local XY plane laid flat.
+    static readonly Quaternion FlatOnGround = Quaternion.Euler(90f, 0f, 0f);
+
+    // Unparented; ShowRing lays it on the ground.
     LineRenderer MakeRing()
     {
         if (ringMaterial == null) ringMaterial = GroundQuad.MakeMaterial(Texture2D.whiteTexture);
         var go = new GameObject("Target Ring");
-        go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
         var ring = go.AddComponent<LineRenderer>();
         ring.sharedMaterial = ringMaterial;
         ring.useWorldSpace = false;

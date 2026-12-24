@@ -299,12 +299,11 @@ public class UserInput : MonoBehaviour
     // Mouse/pointer position in screen space (0 if no pointer device is present).
     public Vector2 PointerScreen => pointAction != null ? pointAction.ReadValue<Vector2>() : Vector2.zero;
 
-    // Mouse/pointer position projected onto the ground plane (y = 0) through the given
-    // camera, as a world point (x, 0, z).
+    // The world point on the ground under the mouse/pointer, through the given camera.
     public Vector3 PointerWorld(Camera cam)
     {
         if (cam == null) return Vector3.zero;
-        return PointerGround(cam).ToWorld(0f);
+        return Ground.ScreenToGroundPoint(cam, PointerScreen);
     }
 
     // Mouse/pointer position on the ground plane, in ground coords (worldX, worldZ).
@@ -360,12 +359,9 @@ public class UserInput : MonoBehaviour
         return origin + aim * dist;
     }
 
-    // Same point as a WORLD position on the ground (x, 0, z). Used to place ghosts
-    // (drop preview, build placement) under the cursor within a range.
-    public Vector3 AimPoint(Vector2 origin, Camera cam, float maxDistance) =>
-        AimGroundPoint(origin, cam, maxDistance).ToWorld(0f);
-
-    // World-position overload (e.g. transform.position): flattened to ground coords.
-    public Vector3 AimPoint(Vector3 worldOrigin, Camera cam, float maxDistance) =>
-        AimPoint(worldOrigin.ToGround(), cam, maxDistance);
+    // Same point as a WORLD position on the ground, from a world position (the player's feet).
+    // Used to place ghosts (drop preview, build placement) and throws under the cursor within
+    // a range; a cliff face stops it at the foot (Ground.Reach).
+    public Vector3 AimPoint(Vector3 origin, Camera cam, float maxDistance) =>
+        Ground.Reach(origin, AimGroundPoint(origin.ToGround(), cam, maxDistance).ToWorld(origin.y));
 }

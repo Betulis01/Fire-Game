@@ -93,14 +93,14 @@ public class EnemyBrain : MonoBehaviour, IHitReactor
         }
         if (player == null) return;
 
-        if (Vector2.Distance(transform.GroundPos(), player.GroundPos()) <= detectionRadius)
+        if (Vector3.Distance(transform.position, player.position) <= detectionRadius)
             Aggro(player);
     }
 
     void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.cyan;
-        Gizmos.DrawWireSphere(transform.position, detectionRadius);   // sphere: its XZ outline is the ground circle
+        Gizmos.DrawWireSphere(transform.position, detectionRadius);
     }
 
     public void OnHit(in HitInfo hit)

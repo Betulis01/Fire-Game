@@ -367,7 +367,7 @@ public class Inventory : MonoBehaviour
     public Vector3 WorldDropPoint()
     {
         float range = TryGetComponent(out PlayerInteractor interactor) ? interactor.maxDropDistance : 1.5f;
-        return UserInput.Instance.AimPoint(transform.GroundPos(), hands.cam, range);   // world point on the ground
+        return UserInput.Instance.AimPoint(transform.position, hands.cam, range);   // world point on the ground
     }
 
     // A loadout item dragged off the HUD into the world: into a receiver whose zone
@@ -492,7 +492,7 @@ public class Inventory : MonoBehaviour
     // An item the player has let go of (a bag taken off), set down at their feet.
     public void PutDown(GameObject item) => Place(item, transform.position);
 
-    // Items rest on the ground at pos's ground point (WorldItem.RestOnGround).
+    // Items rest on the ground at pos (WorldItem.RestOnGround).
     static void Place(GameObject item, Vector3 pos)
     {
         item.transform.SetParent(null);

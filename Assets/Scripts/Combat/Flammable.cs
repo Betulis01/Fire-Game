@@ -99,17 +99,14 @@ public class Flammable : MonoBehaviour, IHitReactor
         {
             tickTimer += tickInterval;
             Ticked?.Invoke();
-            health.TakeDamage(tickDamage, DamageType.Fire, Center);
+            health.TakeDamage(tickDamage, DamageType.Fire, WorldCenter);
             if (health.IsDead) return;
         }
 
         if (remaining <= 0f) Extinguish();
     }
 
-    // Ground point of the burn (for the damage's contact point).
-    Vector2 Center => WorldCenter.ToGround();
-
-    // 3D position of the fire VFX: the offset (x sideways, y as height) from the feet,
+    // 3D position of the fire VFX (and the burn damage's contact point): the offset (x sideways, y as height) from the feet,
     // else the middle of the hurt collider's volume.
     Vector3 WorldCenter => effectOffset != Vector2.zero || hurtbox == null || hurtbox.HurtCollider == null
         ? new Vector3(transform.position.x + effectOffset.x, transform.position.y + effectOffset.y, transform.position.z)

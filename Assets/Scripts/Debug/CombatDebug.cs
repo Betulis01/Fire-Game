@@ -63,6 +63,7 @@ public class CombatDebug : MonoBehaviour
         // idle, each melee hand's (TargetPreview highlights from one of them).
         foreach (WeaponUse user in FindObjectsByType<WeaponUse>(FindObjectsSortMode.None))
         {
+            level = user.transform.position.y;
             if (user.IsSwingArmed)
             {
                 if (user.TryGetArmedMeleePreview(out _, out _, out StrikeShape armed, out Vector2 armedDir))
@@ -84,6 +85,7 @@ public class CombatDebug : MonoBehaviour
             Vector2 aimDir = enemy.PreviewAimDir;
             if (aimDir.sqrMagnitude < 1e-6f) aimDir = new Vector2(1f, -1f).normalized;   // never aimed yet: default facing
             StrikeShape shape = enemy.Strike;
+            level = enemy.transform.position.y;
 
             DrawCircle(origin, enemy.attackRange, EnemyRangeColor);
             DrawCircle(origin, shape.range, RangeColor);
@@ -94,7 +96,10 @@ public class CombatDebug : MonoBehaviour
         // (Editor-only, needs the object selected), so it's otherwise invisible in
         // this GL-based overlay unlike everything else here.
         foreach (EnemyBrain brain in FindObjectsByType<EnemyBrain>(FindObjectsSortMode.None))
+        {
+            level = brain.transform.position.y;
             DrawCircle(brain.transform.GroundPos(), brain.detectionRadius, DetectionColor);
+        }
 
         // Every other physics collider in the scene -- blockers, interaction zones,
         // deposit zones, world bounds, anything not already drawn as a Hurtbox above.
@@ -113,6 +118,7 @@ public class CombatDebug : MonoBehaviour
     void DrawCollider(Collider col, Color color)
     {
         if (col == null || !col.enabled) return;
+        level = col.bounds.min.y;
 
         Vector3 s = col.transform.lossyScale;
         float horiz = Mathf.Max(Mathf.Abs(s.x), Mathf.Abs(s.z));
@@ -184,15 +190,16 @@ public class CombatDebug : MonoBehaviour
         if (arcAngle < 360f) Line(prev.x, prev.y, apex.x, apex.y);
     }
 
-    // A line on the ground plane between two ground points (x, z), lifted a hair so
-    // it doesn't z-fight the ground (ZTest is off anyway).
+    // A level line between two ground points (x, z) at the height of the feet of whatever
+    // is being drawn, lifted a hair so it doesn't z-fight the ground (ZTest is off anyway).
     void Line(float x0, float y0, float x1, float y1)
     {
-        GL.Vertex3(x0, GroundLift, y0);
-        GL.Vertex3(x1, GroundLift, y1);
+        GL.Vertex3(x0, level + GroundLift, y0);
+        GL.Vertex3(x1, level + GroundLift, y1);
     }
 
     const float GroundLift = 0.02f;
+    float level;
 
     void EnsureMaterial()
     {

@@ -35,6 +35,8 @@ public class MeleeWeapon : MonoBehaviour
         scoring = scoring,
         preferred = preferred,
         preferredBias = preferredBias,
+        feet = owner.transform.position.y,
+        maxHeight = Ground.ReachHeight,
     };
 
     // Land a swing: each target resolves its own damage from `attack`; the
@@ -47,14 +49,17 @@ public class MeleeWeapon : MonoBehaviour
         if (targets.Count == 0) return default;
 
         int glances = 0;
+        Vector3 first = default;
         for (int i = 0; i < targets.Count; i++)
         {
-            HitResolution.Deliver(targets[i].hurtbox, query.owner, attack, targets[i].point,
+            Vector3 contact = HitResolution.ContactPoint(targets[i].hurtbox, targets[i].point, query.owner);
+            if (i == 0) first = contact;
+            HitResolution.Deliver(targets[i].hurtbox, query.owner, attack, contact,
                                   i == 0, query.shape.secondaryDamage, query.shape.secondaryCritFactor);
             if (targets[i].glancing) glances++;
         }
 
-        HitResolution.NotifyAttacker(query.owner, attack, targets[0].point);
+        HitResolution.NotifyAttacker(query.owner, attack, first);
         return new StrikeResult { hits = targets.Count, glances = glances };
     }
 }

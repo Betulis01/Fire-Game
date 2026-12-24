@@ -6,8 +6,8 @@ using UnityEngine;
 // throw, ThrownItem).
 // Purely visual: all behaviours and colliders on the clone are disabled, mirroring
 // PlacementGhost, but this one is driven externally rather than reading input.
-// 3D: a translucent copy of the item's model resting on the ground (y 0) at the aim
-// point (GhostVisual).
+// 3D: a translucent copy of the item's model on the ground at the aim point, laid along
+// the slope (GhostVisual).
 public class DropGhost : MonoBehaviour
 {
     GhostVisual visual;
@@ -36,8 +36,12 @@ public class DropGhost : MonoBehaviour
         visual = new GhostVisual(gameObject, 0.5f);
     }
 
-    // `worldPos`: a world position (or ground point x, z); the ghost rests on the ground.
-    public void MoveTo(Vector3 worldPos) => transform.position = new Vector3(worldPos.x, 0f, worldPos.z);
+    // `worldPos`: the landing spot on the ground.
+    public void MoveTo(Vector3 worldPos)
+    {
+        Quaternion tilt = Ground.TrySample(worldPos, out RaycastHit hit) ? Ground.Tilt(hit.normal) : Quaternion.identity;
+        transform.SetPositionAndRotation(worldPos, tilt);
+    }
 
     public void Dismiss() => Destroy(gameObject);
 

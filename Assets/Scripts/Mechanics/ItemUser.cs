@@ -89,7 +89,7 @@ public class ItemUser : MonoBehaviour
         {
             if (button != HandSide.Left) return true;
             UserInput.Instance.ConsumeUse(button);
-            hands.DropLoad(transform.position.Flat());
+            hands.DropLoad(transform.position);
             return true;
         }
 

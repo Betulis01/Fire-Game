@@ -6,8 +6,7 @@ using UnityEngine;
 // root next to Health/Knockback; Hurtbox fans landed hits out to every IHitReactor
 // there, so melee strikes and projectiles both arrive with no extra wiring.
 // 3D: the VFX is a 3D effect prefab (HitSpark_*, BloodHit). It spawns at the contact
-// point (ground coords) lifted to the middle of the body's height, or -- atSpriteCentre
-// -- at the middle of the model. Spawned unrotated, unless the HitEffect is alignToHit
+// point, or -- atSpriteCentre -- at the middle of the model. Spawned unrotated, unless the HitEffect is alignToHit
 // (a blood spray): then its +Z is turned along the hit, away from the attacker.
 // sortWithBody parents it to the entity so it rides along with knockback (depth
 // sorting itself is automatic in 3D).
@@ -15,13 +14,10 @@ public class SurfaceHitEffect : MonoBehaviour, IHitReactor
 {
     public HitEffect hitEffect;
 
-    [Tooltip("The body's renderers: where an atSpriteCentre effect spawns (their centre) " +
-             "and how high a contact-point effect sits. Empty = the model's renderers " +
+    [Tooltip("The body's renderers: where an atSpriteCentre effect spawns (their centre). " +
+             "Empty = the model's renderers " +
              "(ModelRig.Renderers, else every mesh renderer under this object).")]
     public Renderer[] bodySprites;
-
-    [Tooltip("Height of a contact-point effect when the body has no renderers to measure.")]
-    public float fallbackHeight = 0.45f;
 
     void Awake()
     {
@@ -59,15 +55,9 @@ public class SurfaceHitEffect : MonoBehaviour, IHitReactor
         }
     }
 
-    // The middle of the model as it stands right now, else the contact point lifted
-    // to the body's mid height.
-    Vector3 SpawnPoint(in HitInfo hit)
-    {
-        bool hasArt = TryBodyBounds(out Bounds art);
-        if (hitEffect.atSpriteCentre && hasArt) return art.center;
-        float y = hasArt ? art.center.y : transform.position.y + fallbackHeight;
-        return hit.point.ToWorld(y);
-    }
+    // The middle of the model as it stands right now, else the contact point.
+    Vector3 SpawnPoint(in HitInfo hit) =>
+        hitEffect.atSpriteCentre && TryBodyBounds(out Bounds art) ? art.center : hit.point;
 
     bool TryBodyBounds(out Bounds bounds)
     {

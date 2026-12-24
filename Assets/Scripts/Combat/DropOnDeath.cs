@@ -27,8 +27,7 @@ public class DropOnDeath : MonoBehaviour
             if (drop.prefab == null) continue;
             for (int i = 0; i < drop.count; i++)
             {
-                Vector2 off = UnityEngine.Random.insideUnitCircle * scatterRadius;
-                Instantiate(drop.prefab, (transform.GroundPos() + off).ToWorld(), Quaternion.identity);   // items rest on the ground (y 0)
+                WorldItem.Scatter(drop.prefab, transform.position, scatterRadius);
                 spawned++;
             }
         }

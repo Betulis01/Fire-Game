@@ -19,6 +19,9 @@ public static class Ground
     /// into a slope a little, too little to find the floor above.</summary>
     public const float ProbeUp = 1f;
 
+    /// <summary>Furthest up or down something counts as "beside" something else (see Near).</summary>
+    public const float ReachHeight = 1.2f;
+
     const float SkyHeight = 500f;      // above any ground: where a "top surface" ray starts
     const float ProbeLength = 1000f;
 
@@ -51,6 +54,29 @@ public static class Ground
 
     /// <summary>A world position moved down (or up) onto the ground under it, `lift` above it.</summary>
     public static Vector3 OnGround(this Vector3 near, float lift = 0f) => new Vector3(near.x, HeightAt(near) + lift, near.z);
+
+    /// <summary>The tilt that lays something upright onto ground with this normal.</summary>
+    public static Quaternion Tilt(Vector3 normal) => Quaternion.FromToRotation(Vector3.up, normal);
+
+    /// <summary>Where something let go of at `from` can come to lie toward `to`: the ground at `to`,
+    /// or, when that's more than `maxUp` above `from` (a cliff in the way) or off the map, the
+    /// nearest ground before it.</summary>
+    public static Vector3 Reach(Vector3 from, Vector3 to, float maxUp = ProbeUp)
+    {
+        const int steps = 8;
+        for (int i = 0; i <= steps; i++)
+        {
+            Vector3 p = Vector3.Lerp(to, from, (float)i / steps);
+            p.y = from.y;
+            if (TrySample(p, out RaycastHit hit) && hit.point.y <= from.y + maxUp) return hit.point;
+        }
+        return from;
+    }
+
+    /// <summary>Whether two positions are within `radius` of each other over the ground, and at about
+    /// the same height (not one on a cliff above the other).</summary>
+    public static bool Near(Vector3 a, Vector3 b, float radius, float height = ReachHeight) =>
+        Mathf.Abs(a.y - b.y) <= height && (a.ToGround() - b.ToGround()).sqrMagnitude <= radius * radius;
 
     // ----- conversions --------------------------------------------------------------------------
     /// <summary>World position -> ground coords (x, z).</summary>
@@ -109,6 +135,17 @@ public static class Ground
         results.Clear();
         Column(center, out Vector3 a, out Vector3 b);
         int n = Physics.OverlapCapsuleNonAlloc(a, b, radius, _buf, layerMask, triggers);
+        for (int i = 0; i < n; i++) results.Add(_buf[i]);
+        return n;
+    }
+
+    /// <summary>Same around a world position: everything within `radius` of it over the ground, from
+    /// `below` under it to `above` over it.</summary>
+    public static int OverlapColumn(Vector3 center, float radius, float below, float above, List<Collider> results,
+        int layerMask = Physics.DefaultRaycastLayers, QueryTriggerInteraction triggers = QueryTriggerInteraction.Collide)
+    {
+        results.Clear();
+        int n = Physics.OverlapCapsuleNonAlloc(center + Vector3.down * below, center + Vector3.up * above, radius, _buf, layerMask, triggers);
         for (int i = 0; i < n; i++) results.Add(_buf[i]);
         return n;
     }

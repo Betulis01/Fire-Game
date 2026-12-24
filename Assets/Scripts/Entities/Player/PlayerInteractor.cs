@@ -137,11 +137,11 @@ public class PlayerInteractor : MonoBehaviour
         // watching its bars.
         bool carrying = hands.TryGetLastFilled(out HandSide side);
         WorldItem held = carrying ? hands.Held(side).GetComponent<WorldItem>() : null;
-        ItemReceiver inZone = ItemReceiver.FindInZone(transform.position.Flat(), held);
+        ItemReceiver inZone = ItemReceiver.FindInZone(transform.position, held);
 
         // The prompt can advertise more than we can deposit into right now: a placed
         // build site shows what it still needs even when the player is empty-handed.
-        ItemReceiver promptZone = ItemReceiver.FindPromptTarget(transform.position.Flat(), held);
+        ItemReceiver promptZone = ItemReceiver.FindPromptTarget(transform.position, held);
         UpdateReceiverPrompt(promptZone, held);
 
         // Light the interact overlay on whatever is currently showing a prompt.
@@ -229,8 +229,8 @@ public class PlayerInteractor : MonoBehaviour
             DropGhostShown?.Invoke();
         }
 
-        // a world point on the ground (y = 0)
-        Vector3 target = UserInput.Instance.AimPoint(transform.GroundPos(), hands.cam, throwRange);
+        // a world point on the ground
+        Vector3 target = UserInput.Instance.AimPoint(transform.position, hands.cam, throwRange);
         if (dropGhost != null) dropGhost.MoveTo(target);
 
         // LMB also commits a throw; claim the press so it doesn't put the load down too
@@ -256,10 +256,10 @@ public class PlayerInteractor : MonoBehaviour
         item.SetActive(true);
         wi.SetHeld(true);   // pickup collider off in the air; landing puts it back in the world
 
-        Vector3 feet = transform.position.Flat();
-        float middle = body != null ? Mathf.Max(0f, body.bounds.center.y) : 0.45f;
-        Vector3 land = feet + (Random.insideUnitCircle.normalized * fumbleDistance).ToWorldDir();
-        ThrownItem.Launch(item, feet, land, fumbleDuration, fumbleHop, middle, deposit: false);
+        Vector3 feet = transform.position;
+        float middle = body != null ? Mathf.Max(0f, body.bounds.center.y - feet.y) : 0.45f;
+        Vector3 land = Ground.Reach(feet, feet + (Random.insideUnitCircle.normalized * fumbleDistance).ToWorldDir());
+        ThrownItem.Launch(item, feet + Vector3.up * middle, land, fumbleDuration, fumbleHop, deposit: false);
         Fumbled?.Invoke(wi);
         return true;
     }
@@ -268,9 +268,7 @@ public class PlayerInteractor : MonoBehaviour
     {
         GameObject item = hands.Release(side);
         if (item == null) return;
-        // from the hand: its ground point, starting at the hand's height
-        Vector3 from = item.transform.position;
-        ThrownItem.Launch(item, from.Flat(), target, throwDuration, throwArc, Mathf.Max(0f, from.y));
+        ThrownItem.Launch(item, item.transform.position, target, throwDuration, throwArc);   // from the hand
     }
 
     void CancelQ()

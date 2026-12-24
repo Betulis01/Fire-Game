@@ -106,7 +106,7 @@ public abstract class ItemProcessor : MonoBehaviour
         {
             if (!OutputItem.IsBig && !inventory.HasRoomFor(OutputItem, null)) break;
 
-            GameObject item = Instantiate(OutputItem.prefab, transform.position.Flat(), Quaternion.identity);
+            GameObject item = Instantiate(OutputItem.prefab, transform.position, Quaternion.identity);
             if (!inventory.TryTake(item.GetComponent<WorldItem>()))
             {
                 Destroy(item);

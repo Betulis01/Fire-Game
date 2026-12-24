@@ -6,8 +6,10 @@ using UnityEngine;
 // key, via CancelActive -- GameStateManager / HudMenu own those keys). Once placed
 // it adds a BuildRequirement that waits for materials dropped on top of it and
 // calls back into Complete() to turn the ghost into the real, opaque structure.
-// 3D: the ghost is the structure's own model made translucent (GhostVisual), resting
-// on the ground (y 0) at the aim point; its colliders and physics are off until built.
+// 3D: the ghost is the structure's own model made translucent (GhostVisual), standing
+// upright on the ground at the aim point. It's red, and can't be placed, where the ground
+// under it is too uneven (a slope, a ledge). Its base sits at the lowest ground under it, so
+// no side floats; its colliders and physics are off until built.
 public class PlacementGhost : MonoBehaviour
 {
     public static bool AnyActive { get; private set; }
@@ -18,6 +20,9 @@ public class PlacementGhost : MonoBehaviour
     public static bool Following => active != null;
 
     const int RotationSteps = 16;   // headings the scroll wheel turns a ghost through
+
+    const float FootRadius = 0.4f;      // how far around its middle the ground must be even
+    const float MaxUnevenness = 0.25f;  // highest minus lowest ground there (about a 17 degree slope)
 
     Recipe recipe;
     Transform follow;
@@ -80,8 +85,9 @@ public class PlacementGhost : MonoBehaviour
     {
         if (placed) return;
 
-        Vector3 aim = UserInput.Instance.AimPoint(follow.GroundPos(), cam, distance);
-        transform.position = new Vector3(aim.x, 0f, aim.z);   // world point; rests on the ground
+        bool fits = Stand(UserInput.Instance.AimPoint(follow.position, cam, distance), out Vector3 stand);
+        transform.position = stand;
+        visual.SetBlocked(!fits);
 
         // scroll up turns it right (clockwise seen from above), down turns it left
         int scroll = UserInput.Instance.HandScrollStep;
@@ -91,8 +97,26 @@ public class PlacementGhost : MonoBehaviour
         if (UserInput.Instance.UseLeft)
         {
             UserInput.Instance.ConsumeUse(HandSide.Left);
-            Place();
+            if (fits) Place();
         }
+    }
+
+    // Where a structure at this ground point stands, and whether the ground is even enough.
+    static bool Stand(Vector3 at, out Vector3 stand)
+    {
+        float low = at.y, high = at.y;
+        bool ground = true;
+        for (int i = 0; i < 8; i++)
+        {
+            float a = i * Mathf.PI / 4f;
+            Vector3 p = at + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * FootRadius;
+            if (!Ground.TrySample(p, out RaycastHit hit)) { ground = false; continue; }
+            low = Mathf.Min(low, hit.point.y);
+            high = Mathf.Max(high, hit.point.y);
+        }
+        bool fits = ground && high - low <= MaxUnevenness;
+        stand = fits ? new Vector3(at.x, low, at.z) : at;
+        return fits;
     }
 
     // Cancel the ghost that's still following the cursor. Returns whether there was

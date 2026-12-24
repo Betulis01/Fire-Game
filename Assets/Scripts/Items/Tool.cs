@@ -139,17 +139,18 @@ public class Tool : MonoBehaviour
         if (prefab == null) return;
 
         // 3D: `origin`/`dir` are ground coords; the effect prefab (SwingArc_*) is spawned
-        // on the ground plane (y 0) and carries its own height.
+        // on the ground under the wielder and carries its own height.
+        float level = anchor != null ? anchor.position.y : transform.position.y;
         if (prefab.TryGetComponent(out ISwingEffectAnchor _))
         {
-            GameObject effect = Instantiate(prefab, origin.ToWorld(), Ground.FacingRotation(dir));
+            GameObject effect = Instantiate(prefab, origin.ToWorld(level).OnGround(), Ground.FacingRotation(dir));
             effect.GetComponent<ISwingEffectAnchor>().Orient(dir, mirrorSweep, anchor, reach);
             return;
         }
 
         // Legacy art: yawed so its local +X runs along the aim (+ the angle offset).
         float angle = Ground.Angle(dir);
-        Instantiate(prefab, (origin + dir * reach).ToWorld(), Ground.GroundAngleToRotation(angle + angleOffset));
+        Instantiate(prefab, (origin + dir * reach).ToWorld(level).OnGround(), Ground.GroundAngleToRotation(angle + angleOffset));
     }
 }
 

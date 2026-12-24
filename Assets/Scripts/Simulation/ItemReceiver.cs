@@ -65,17 +65,14 @@ public abstract class ItemReceiver : MonoBehaviour
     }
 
     // 3D: a world point is in the zone when its ground point (x, z) lies inside a zone
-    // collider's footprint -- tested at the collider's own height, so the point's Y
-    // (a hand, a thrown item in the air, the ground) doesn't matter.
-    public bool IsInZone(Vector3 worldPos) => IsInZone(worldPos.ToGround());
-
-    // Same, for a ground point (worldX, worldZ).
-    public bool IsInZone(Vector2 groundPos)
+    // collider's footprint, at about this receiver's height (not up on a cliff beside it).
+    public bool IsInZone(Vector3 worldPos)
     {
+        if (Mathf.Abs(worldPos.y - transform.position.y) > Ground.ReachHeight) return false;
         foreach (Collider c in zones)
         {
             if (c == null || !c.enabled || !c.gameObject.activeInHierarchy) continue;
-            Vector3 p = new Vector3(groundPos.x, c.bounds.center.y, groundPos.y);
+            Vector3 p = new Vector3(worldPos.x, c.bounds.center.y, worldPos.z);
             if ((c.ClosestPoint(p) - p).sqrMagnitude < 1e-6f) return true;
         }
         return false;
@@ -104,10 +101,7 @@ public abstract class ItemReceiver : MonoBehaviour
     protected abstract string PromptLabel(WorldItem held);
 
     // The enabled receiver whose zone contains pos and that accepts item, or null.
-    public static ItemReceiver FindInZone(Vector3 pos, WorldItem item) => FindInZone(pos.ToGround(), item);
-
-    // Ground-point (worldX, worldZ) overload.
-    public static ItemReceiver FindInZone(Vector2 pos, WorldItem item)
+    public static ItemReceiver FindInZone(Vector3 pos, WorldItem item)
     {
         if (item == null) return null;
         foreach (ItemReceiver r in All)
@@ -119,10 +113,7 @@ public abstract class ItemReceiver : MonoBehaviour
     // held item (so the label offers a deposit action), else one that advertises
     // even empty-handed (a build site listing what it still needs). Display only —
     // deposits still go through FindInZone, which requires a held, accepted item.
-    public static ItemReceiver FindPromptTarget(Vector3 pos, WorldItem held) => FindPromptTarget(pos.ToGround(), held);
-
-    // Ground-point (worldX, worldZ) overload.
-    public static ItemReceiver FindPromptTarget(Vector2 pos, WorldItem held)
+    public static ItemReceiver FindPromptTarget(Vector3 pos, WorldItem held)
     {
         ItemReceiver deposit = FindInZone(pos, held);
         if (deposit != null) return deposit;

@@ -3,6 +3,8 @@ using UnityEngine;
 
 // 3D: all of this is flat maths in ground coordinates (world X, world Z); colliders
 // are measured through Ground.ClosestGroundPoint on a horizontal slice of the volume.
+// Height only decides who counts at all: a target whose feet are more than
+// TargetQuery.maxHeight above or below the wielder's is out of reach (up on a ledge).
 
 // How a swing ranks the targets inside its cone when picking the primary.
 //   AimAngle: smallest angle off the aim (the player's soft-targeting), then nearest.
@@ -34,6 +36,10 @@ public struct TargetQuery
     public GameObject preferred;
     public float preferredBias;
 
+    // The wielder's feet (world Y), and how far above or below them a target may stand.
+    public float feet;
+    public float maxHeight;
+
     // Only characters are candidates (Hurtbox.IsCharacter): skills never strike
     // resources -- not even glancing -- while weapon swings still chop and mine.
     public bool charactersOnly;
@@ -46,7 +52,7 @@ public struct TargetQuery
 public struct StrikeTarget
 {
     public Hurtbox hurtbox;
-    public Vector2 point;
+    public Vector2 point;   // ground coords; HitResolution.ContactPoint gives it its height
     public bool glancing;
 }
 
@@ -173,9 +179,9 @@ public static class MeleeTargeting
         candidates.Clear();
 
         // 3D: a vertical capsule through the ground circle, triggers included (hurt
-        // regions are triggers); the cone itself stays flat on the ground plane.
+        // regions are triggers); the cone itself stays flat.
         float reach = q.shape.range + Mathf.Max(0f, q.lungeBuffer);
-        Ground.OverlapCircle(q.origin, reach, overlap, q.targetLayers, QueryTriggerInteraction.Collide);
+        Ground.OverlapColumn(q.origin.ToWorld(q.feet), reach, q.maxHeight + 1f, q.maxHeight + 1f, overlap, q.targetLayers);
 
         float half = q.shape.arcAngle * 0.5f;
         foreach (Collider col in overlap)
@@ -183,6 +189,7 @@ public static class MeleeTargeting
             // only a hurt region counts (not an entity's blocker on the same layer)
             if (!Hurtbox.TryGet(col, out Hurtbox hb) || hb.Owner == q.owner || !hb.CanBeHit) continue;
             if (q.charactersOnly && !hb.IsCharacter) continue;
+            if (Mathf.Abs(hb.Owner.transform.position.y - q.feet) > q.maxHeight) continue;
             if (hb.Health == null || hb.Health.IsDead || Contains(hb.Health)) continue;
             if (!InCone(col, q, reach, half, out Vector2 point, out float angle, out float distance)) continue;
 

@@ -195,7 +195,7 @@ public class Hands : MonoBehaviour
     public void Drop(HandSide side)
     {
         Vector2 aim = UserInput.Instance.AimDirection(transform.GroundPos(), cam);
-        DropAt(side, (transform.GroundPos() + aim * 0.5f).ToWorld());
+        DropAt(side, Ground.Reach(transform.position, transform.position + (aim * 0.5f).ToWorldDir()));
     }
 
     // Drop a hand's item at an explicit world position (e.g. a ghost-aimed drop); it

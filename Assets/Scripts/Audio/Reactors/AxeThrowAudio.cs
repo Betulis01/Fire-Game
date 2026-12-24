@@ -54,7 +54,7 @@ public class AxeThrowAudio : MonoBehaviour
         if (spinLoop != null) spin = Sfx.PlayLoop(spinLoop, flying.transform);
     }
 
-    void OnStuck(Vector2 point)
+    void OnStuck(Vector3 point)
     {
         Sfx.Play(stick, point);
         spin.SetVolume(0f, 0.05f);   // no spin while it hangs in the target

@@ -49,13 +49,13 @@ public class ProjectileAudio : MonoBehaviour
         if (topSpeed > 0f) flight.SetVolume(speed / topSpeed, 0.05f);
     }
 
-    void OnHit(Vector2 point)
+    void OnHit(Vector3 point)
     {
         flight.Stop(0.03f);
         Sfx.Play(hit, point);
     }
 
-    void OnExpired(Vector2 point)
+    void OnExpired(Vector3 point)
     {
         flight.Stop(0.05f);
         Sfx.Play(drop, point);

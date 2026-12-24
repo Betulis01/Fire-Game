@@ -89,6 +89,6 @@ public class BladestormSkill : ActiveSkill
     void OnDrawGizmosSelected()
     {
         Gizmos.color = new Color(0.66f, 0.42f, 0.95f);
-        Gizmos.DrawWireSphere(user != null ? Origin.ToWorld() : transform.position, radius);
+        Gizmos.DrawWireSphere(user != null ? Origin.ToWorld(user.transform.position.y) : transform.position, radius);
     }
 }

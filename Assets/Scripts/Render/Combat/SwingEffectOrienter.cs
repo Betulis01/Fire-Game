@@ -3,7 +3,7 @@ using UnityEngine;
 // Fits a 3D swing arc (Models/Effects/SwingArc_*) to the strike cone. The arc model is
 // authored around the character: its root at the character origin on the ground, the
 // ribbon sweeping in front (model +Z) at `arcRadius`. So the effect sits at the
-// wielder's ground position (the cone's apex), turned about Y to face the aim, and is
+// wielder's feet (the cone's apex), turned to face the aim and laid along the slope, and is
 // scaled uniformly so its radius matches the swing's reach (the cone's rim). It
 // follows the wielder (the anchor) while it plays.
 //
@@ -28,7 +28,7 @@ public class SwingEffectOrienter : MonoBehaviour, ISwingEffectAnchor
     public Vector2 scaleClamp = new(0.4f, 3f);
 
     Transform anchor;
-    Vector2 apex;     // spawn point (ground coords) when there's no anchor to follow
+    Vector3 apex;     // spawn point when there's no anchor to follow
     Vector2 dir = Vector2.up;
     Vector3 baseScale;
     bool oriented;
@@ -40,11 +40,10 @@ public class SwingEffectOrienter : MonoBehaviour, ISwingEffectAnchor
         if (!oriented) baseScale = transform.localScale;
         oriented = true;
         this.anchor = anchor;
-        apex = anchor != null ? anchor.GroundPos() : transform.GroundPos();
+        apex = transform.position;
         dir = aimDir.sqrMagnitude > 1e-6f ? aimDir.normalized : Vector2.up;
 
         bool mirror = mirrorSweep && mirrorForOffHand;
-        transform.rotation = Ground.FacingRotation(dir);   // arc models sweep along +Z (forward)
 
         float k = arcRadius > 0f && reach > 0f ? Mathf.Clamp(reach / arcRadius, scaleClamp.x, scaleClamp.y) : 1f;
         Vector3 s = baseScale * k;
@@ -63,7 +62,10 @@ public class SwingEffectOrienter : MonoBehaviour, ISwingEffectAnchor
 
     void Follow()
     {
-        Vector2 from = anchor != null ? anchor.GroundPos() : apex;
-        transform.position = from.ToWorld(height);
+        Vector3 from = anchor != null ? anchor.position : apex;
+        Quaternion facing = Ground.FacingRotation(dir);   // arc models sweep along +Z (forward)
+        if (Ground.TrySample(from, out RaycastHit hit))
+            transform.SetPositionAndRotation(hit.point + hit.normal * height, Ground.Tilt(hit.normal) * facing);
+        else transform.SetPositionAndRotation(from, facing);
     }
 }

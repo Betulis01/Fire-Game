@@ -5,7 +5,7 @@ using UnityEngine;
 // of its decal model variants (decalPrefabs, e.g. Models/Effects/BloodDecal_Ground_A..D,
 // spawned as a child; or, with none set, one of the prefab's own child models), with
 // a random yaw and a slight size change, so a handful of splats never repeat visibly.
-// It is pressed onto the ground (Y = groundHeight). It stays for good; the oldest
+// It is pressed onto the ground under it, along the slope. It stays for good; the oldest
 // ones are cleared once more than maxAlive exist.
 public class GroundSplatter : MonoBehaviour
 {
@@ -20,10 +20,12 @@ public class GroundSplatter : MonoBehaviour
     [Tooltip("Decal models, one picked per splatter (BloodDecal_Ground_A..D). Empty = pick among this prefab's child models.")]
     [SerializeField] GameObject[] decalPrefabs;
 
-    [Tooltip("World height of the decal's origin (the decal models already float a few mm).")]
+    [Tooltip("Height of the decal's origin above the ground (the decal models already float a few mm).")]
     [SerializeField] float groundHeight = 0f;
 
     static readonly Queue<GroundSplatter> alive = new();
+
+    float yaw;
 
     void Awake()
     {
@@ -51,7 +53,7 @@ public class GroundSplatter : MonoBehaviour
         foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-        transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+        yaw = Random.Range(0f, 360f);
         transform.localScale *= Random.Range(scaleRange.x, scaleRange.y);
         Settle();
 
@@ -68,7 +70,9 @@ public class GroundSplatter : MonoBehaviour
 
     void Settle()
     {
-        Vector3 p = transform.position;
-        transform.position = new Vector3(p.x, groundHeight, p.z);
+        Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
+        if (Ground.TrySample(transform.position, out RaycastHit hit))
+            transform.SetPositionAndRotation(hit.point + hit.normal * groundHeight, Ground.Tilt(hit.normal) * turn);
+        else transform.rotation = turn;
     }
 }

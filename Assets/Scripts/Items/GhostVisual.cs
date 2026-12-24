@@ -18,6 +18,8 @@ public class GhostVisual
     readonly List<ShadowCastingMode> shadowModes = new();
     readonly List<Renderer> hidden = new();
     readonly List<Material> instances = new();
+    readonly List<Color> colors = new();   // each instance's own colour, for SetBlocked
+    bool blocked;
 
     public GhostVisual(GameObject root, float alpha)
     {
@@ -40,6 +42,7 @@ public class GhostVisual
                 if (mats[i] == null) continue;
                 ghost[i] = MakeTransparent(mats[i]);
                 instances.Add(ghost[i]);
+                colors.Add(ghost[i].HasProperty(BaseColorId) ? ghost[i].GetColor(BaseColorId) : Color.white);
             }
             r.sharedMaterials = ghost;
             r.shadowCastingMode = ShadowCastingMode.Off;
@@ -54,6 +57,21 @@ public class GhostVisual
             if (m == null) continue;
             if (m.HasProperty(BaseColorId)) { Color c = m.GetColor(BaseColorId); c.a = alpha; m.SetColor(BaseColorId, c); }
             if (m.HasProperty(ColorId)) { Color c = m.GetColor(ColorId); c.a = alpha; m.SetColor(ColorId, c); }
+        }
+    }
+
+    // Red while it can't go where it is.
+    public void SetBlocked(bool on)
+    {
+        if (on == blocked) return;
+        blocked = on;
+        for (int i = 0; i < instances.Count; i++)
+        {
+            Material m = instances[i];
+            if (m == null || !m.HasProperty(BaseColorId)) continue;
+            Color c = on ? Color.Lerp(colors[i], new Color(1f, 0.15f, 0.1f), 0.75f) : colors[i];
+            c.a = m.GetColor(BaseColorId).a;
+            m.SetColor(BaseColorId, c);
         }
     }
 
@@ -81,6 +99,7 @@ public class GhostVisual
         foreach (Material m in instances)
             if (m != null) Object.Destroy(m);
         instances.Clear();
+        colors.Clear();
     }
 
     // A transparent copy of a URP Lit / Unlit (or similar) material.

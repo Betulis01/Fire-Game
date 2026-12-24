@@ -13,13 +13,13 @@ public readonly struct HitInfo
     public readonly bool isCrit;
     public readonly bool isPrimary;           // the swing's primary target (single-target procs key off this)
     public readonly ToolKind kind;
-    public readonly Vector2 point;            // contact point on the victim, ground coords (world X, Z)
+    public readonly Vector3 point;            // contact point on the victim, in the world
     public readonly Vector2 direction;        // unit ground vector, attacker -> victim
     public readonly float targetKnockback;    // shove for the victim
     public readonly float selfKnockback;      // recoil for the attacker
 
     public HitInfo(GameObject attacker, GameObject victim, in AttackData attack,
-                   Vector2 point, Vector2 direction, float damage = 0f, bool isCrit = false, bool isPrimary = true)
+                   Vector3 point, Vector2 direction, float damage = 0f, bool isCrit = false, bool isPrimary = true)
     {
         this.attacker = attacker;
         this.victim = victim;

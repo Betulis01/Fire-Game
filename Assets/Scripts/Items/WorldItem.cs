@@ -93,15 +93,31 @@ public class WorldItem : MonoBehaviour
             : heading;
     }
 
-    // Put the item at a ground point in its rest pose, lifted so its lowest visible point
-    // touches the ground (y 0) -- the pivot is the grip, not the bottom.
-    public static void RestOnGround(GameObject item, Vector3 groundPoint, float yaw)
+    // Put the item on the ground at (or under) `near` in its rest pose, laid along the slope,
+    // lifted so its lowest visible point touches the ground -- the pivot is the grip, not the
+    // bottom.
+    public static void RestOnGround(GameObject item, Vector3 near, float yaw)
     {
-        item.transform.SetPositionAndRotation(new Vector3(groundPoint.x, 0f, groundPoint.z), RestRotation(item, yaw));
-        item.transform.position += Vector3.up * (0f - LowestPoint(item));
+        Vector3 floor = near, normal = Vector3.up;
+        if (Ground.TrySample(near, out RaycastHit hit)) { floor = hit.point; normal = hit.normal; }
+
+        // measured lying flat, then tilted about the spot it touches
+        Quaternion rest = RestRotation(item, yaw);
+        item.transform.SetPositionAndRotation(floor, rest);
+        float lift = floor.y - LowestPoint(item);
+        item.transform.SetPositionAndRotation(floor + normal * lift, Ground.Tilt(normal) * rest);
     }
 
-    static float LowestPoint(GameObject item)
+    // Loot: a new `prefab` lying on the ground somewhere within `radius` of `centre`, never up
+    // a cliff beside it.
+    public static GameObject Scatter(GameObject prefab, Vector3 centre, float radius)
+    {
+        Vector3 spot = Ground.Reach(centre, centre + (Random.insideUnitCircle * radius).ToWorldDir());
+        Quaternion tilt = Ground.TrySample(spot, out RaycastHit hit) ? Ground.Tilt(hit.normal) : Quaternion.identity;
+        return Instantiate(prefab, spot, tilt);
+    }
+
+    public static float LowestPoint(GameObject item)
     {
         float min = float.PositiveInfinity;
         foreach (Renderer r in item.GetComponentsInChildren<Renderer>(false))

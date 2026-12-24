@@ -50,6 +50,8 @@ public class AxeThrowSkill : ActiveSkill, IHandLock
     [Tooltip("Camera trauma on the catch.")]
     [SerializeField] float catchShake = 0.06f;
 
+    const float ThrowHeight = 4f;   // how far up or down a cliff it can be thrown at someone
+
     Tool tool;             // the axe being thrown or in flight; null otherwise
     HandSide side;
     bool winding;          // the throw clip plays, the axe not yet let go
@@ -110,6 +112,7 @@ public class AxeThrowSkill : ActiveSkill, IHandLock
         StrikeShape cone = new(flight.range, aimArc, TargetCount);
         TargetQuery query = melee.Query(user, Origin, dir, cone, axe.kind, TargetScoring.AimAngle, preferred, bias);
         query.charactersOnly = true;
+        query.maxHeight = ThrowHeight;
         MeleeTargeting.Select(query, into);
     }
 
@@ -259,6 +262,6 @@ public class AxeThrowSkill : ActiveSkill, IHandLock
     void OnDrawGizmosSelected()
     {
         Gizmos.color = new Color(0.95f, 0.6f, 0.3f);
-        Gizmos.DrawWireSphere(user != null ? Origin.ToWorld() : transform.position, flight.range);
+        Gizmos.DrawWireSphere(user != null ? Origin.ToWorld(user.transform.position.y) : transform.position, flight.range);
     }
 }

@@ -66,7 +66,7 @@ public class Harvestable : Interactable
     {
         if (!CanInteract(player)) return false;
 
-        WorldItem yield = Instantiate(item.prefab, transform.position.Flat(), Quaternion.identity).GetComponent<WorldItem>();
+        WorldItem yield = Instantiate(item.prefab, transform.position, Quaternion.identity).GetComponent<WorldItem>();
         bool taken = player.TryGetComponent(out Inventory inventory) && inventory.TryTake(yield);
         if (!taken && !(player.TryGetComponent(out PlayerInteractor interactor) && interactor.Fumble(yield)))
         {

@@ -19,6 +19,8 @@ public class EnemySpawner : MonoBehaviour
     [Tooltip("Seconds between spawns as fuel approaches empty.")]
     public float maxSpawnInterval = 15f;
 
+    const float MaxSpawnSlope = 35f;   // degrees
+
     public static int maxConcurrentEnemies = 50;
     static int activeCount;
 
@@ -51,11 +53,9 @@ public class EnemySpawner : MonoBehaviour
     void Spawn()
     {
         GameObject prefab = enemyPrefabs[Random.Range(0, enemyPrefabs.Length)];
-        Vector2 pos = RandomPointInRing();
-        if (WorldBounds.Instance != null) pos = WorldBounds.Instance.ClampPoint(pos);
+        if (!TryFindSpot(out Vector3 spot)) return;   // nowhere to stand this time
 
-        // ground coords -> world: spawned on the ground (y = 0), random facing
-        GameObject enemy = Instantiate(prefab, pos.ToWorld(0f), Quaternion.identity);
+        GameObject enemy = Instantiate(prefab, spot, Quaternion.identity);
         activeCount++;
 
         // release the cap slot exactly once, whether the enemy dies or despawns
@@ -72,6 +72,21 @@ public class EnemySpawner : MonoBehaviour
 
         EnemyDespawner despawner = enemy.GetComponent<EnemyDespawner>();
         if (despawner != null) despawner.Despawned += () => release();
+    }
+
+    // A random point in the ring, on the ground, where it's level enough to stand.
+    bool TryFindSpot(out Vector3 spot)
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            Vector2 pos = RandomPointInRing();
+            if (WorldBounds.Instance != null) pos = WorldBounds.Instance.ClampPoint(pos);
+            if (!Ground.TrySample(pos, out RaycastHit hit) || Vector3.Angle(hit.normal, Vector3.up) > MaxSpawnSlope) continue;
+            spot = hit.point;
+            return true;
+        }
+        spot = default;
+        return false;
     }
 
     Vector2 RandomPointInRing()

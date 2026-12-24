@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The axe in flight from AxeThrowSkill, spawned from the Thrown Axe prefab
-// (Prefabs/Skills). 3D: this root moves over the ground plane at the height of the
-// hand it left; its `spin` child turns end over end (around the horizontal axis across
+// (Prefabs/Skills). 3D: this root flies at the height of the hand it left above whoever's
+// feet it's heading for, up or down a cliff and over a hill in between; its `spin` child turns end over end (around the horizontal axis across
 // the throw), carrying the axe's model -- `model` when set, else a visual copy of the
 // thrown item's own meshes -- offset so it spins about its middle, not the grip it's
 // pivoted on. Real-time lighting casts its shadow (the old sprite `art`/`shadow` are
 // unused and hidden). Add trails or particles to the prefab freely: under `spin` they
-// turn with the axe, under the root they only follow it. All flight maths runs in
-// ground coordinates (world X, world Z). It flies out and comes back the same way:
+// turn with the axe, under the root they only follow it. The curves run in
+// ground coordinates (world X, world Z); the height eases along them. It flies out and comes back the same way:
 //   Out   -- a quadratic Bezier to its current target's hurt collider, swung out to
 //            the side opposite the return (so out and back trace a loop), its end
 //            re-aimed every frame so a moving target still gets hit; it passes
@@ -70,10 +70,13 @@ public class ThrownAxe : MonoBehaviour
 
     // For the audio layer (on the Thrown Axe prefab): sinking into its target, and
     // heading home -- ripped out of the target (true) or a miss turning back (false).
-    public event Action<Vector2> Stuck;
+    public event Action<Vector3> Stuck;
     public event Action<bool> Returning;
 
-    float height;
+    const float Clearance = 0.15f;   // it never dips closer to the ground than this
+
+    float height;        // of the hand, above the feet
+    float outFromY, outToY, backFromY;
     Phase phase;
     Vector2 dir;
     Vector2 outFrom;
@@ -81,7 +84,7 @@ public class ThrownAxe : MonoBehaviour
     float outT;
     bool lost;           // the target died or got away: the curve's end stays put
     float stuckUntil;
-    Vector2 stuckOffset;
+    Vector3 stuckOffset;
     Vector2 backFrom;
     float backT;
     Vector3 spinAxis;    // world axis it turns about: across the throw, so it goes end over end
@@ -126,9 +129,17 @@ public class ThrownAxe : MonoBehaviour
         axe.spinAxis = Vector3.Cross(Vector3.up, axe.dir.ToWorldDir()).normalized;
         axe.outFrom = centre.ToGround();
         axe.outTo = axe.target != null ? axe.target.HurtCollider.ClosestGroundPoint(axe.outFrom) : axe.outFrom + axe.dir * cfg.range;
-        axe.Place(axe.outFrom);
+        axe.outFromY = axe.HandY;
+        axe.outToY = axe.target != null ? axe.TargetY : Ground.HeightAt(axe.outTo.ToWorld(axe.HandY - height)) + height;
+        axe.Place(axe.outFrom, axe.outFromY);
         return axe;
     }
+
+    // World height of the hand it belongs to (steady: not bobbing with the animation).
+    float HandY => (owner != null ? owner.transform.position.y : 0f) + height;
+
+    // World height it flies at its target.
+    float TargetY => target.Owner.transform.position.y + height;
 
     void Update()
     {
@@ -152,7 +163,7 @@ public class ThrownAxe : MonoBehaviour
             {
                 Vector2 at = target.HurtCollider.ClosestGroundPoint(transform.GroundPos());
                 if (Vector2.Distance(outFrom, at) > cfg.range * 1.5f) lost = true;
-                else outTo = at;
+                else { outTo = at; outToY = TargetY; }
             }
         }
         bool chasing = target != null && !lost;
@@ -164,12 +175,12 @@ public class ThrownAxe : MonoBehaviour
         outT = Mathf.Min(1f, outT + cfg.outSpeed * slow * dt / Length(outFrom, control, outTo));
         Vector2 pos = Bezier(outFrom, control, outTo, outT);
         Spin(dt);
-        Place(pos);
+        Place(pos, Mathf.Lerp(outFromY, outToY, outT));
 
         if (chasing)
         {
             Vector2 contact = target.HurtCollider.ClosestGroundPoint(pos);
-            if (outT >= 1f || Vector2.Distance(pos, contact) <= HitRadius) Hit(contact);
+            if (outT >= 1f || Vector2.Distance(pos, contact) <= HitRadius) Hit(contact.ToWorld(transform.position.y));
             return;
         }
 
@@ -178,13 +189,13 @@ public class ThrownAxe : MonoBehaviour
         if (outT >= 1f) TurnBack();
     }
 
-    void Hit(Vector2 point)
+    void Hit(Vector3 point)
     {
         HitResolution.Deliver(target, owner, attack, point);
         HitResolution.NotifyAttacker(owner, attack, point);
 
-        Place(point);
-        stuckOffset = point - target.Owner.transform.GroundPos();
+        transform.position = point;
+        stuckOffset = point - target.Owner.transform.position;
         stuckUntil = Time.time + cfg.stickTime;
         phase = Phase.Stuck;
         Stuck?.Invoke(point);
@@ -196,7 +207,7 @@ public class ThrownAxe : MonoBehaviour
         if (target != null && target.Owner != null)
         {
             at = target.Owner.transform.GroundPos();
-            Place(at + stuckOffset);
+            transform.position = target.Owner.transform.position + stuckOffset;
         }
         if (Time.time < stuckUntil) return;
         if (!HopOn(at)) TurnBack();
@@ -231,6 +242,8 @@ public class ThrownAxe : MonoBehaviour
         outFrom = transform.GroundPos();
         outT = 0f;
         outTo = next.HurtCollider.ClosestGroundPoint(outFrom);
+        outFromY = transform.position.y;
+        outToY = TargetY;
         curveSide = -curveSide;   // zigzag: each hop bows the other way
         phase = Phase.Out;
         return true;
@@ -240,6 +253,7 @@ public class ThrownAxe : MonoBehaviour
     {
         bool fromTarget = phase == Phase.Stuck;
         backFrom = transform.GroundPos();
+        backFromY = transform.position.y;
         backT = 0f;
         phase = Phase.Back;
         Returning?.Invoke(fromTarget);
@@ -263,7 +277,7 @@ public class ThrownAxe : MonoBehaviour
         float settle = Mathf.InverseLerp(1f - SettleFraction, 1f, backT);
         if (settle > 0f && held != null)
             spin.rotation = Quaternion.Slerp(spin.rotation, held.rotation, settle);
-        Place(pos);
+        Place(pos, Mathf.Lerp(backFromY, HandY, backT));
 
         if (backT >= 1f) Catch();
     }
@@ -300,8 +314,13 @@ public class ThrownAxe : MonoBehaviour
         spin.rotation = Quaternion.AngleAxis(cfg.spinSpeed * dt, spinAxis) * spin.rotation;
     }
 
-    // Move to ground point `pos`, at hand height.
-    void Place(Vector2 pos) => transform.position = pos.ToWorld(height);
+    // Move to ground point `pos` at world height `y`, or just over the ground where that's higher.
+    void Place(Vector2 pos, float y)
+    {
+        Vector3 at = pos.ToWorld(y);
+        if (Ground.TrySample(at, out RaycastHit hit)) at.y = Mathf.Max(y, hit.point.y + Clearance);
+        transform.position = at;
+    }
 
     // ----- 3D visual ----------------------------------------------------------------
 

@@ -95,6 +95,7 @@ public class EnemyAttacker : MonoBehaviour
 
         Vector2 toTarget = target.GroundPos() - Origin;
         if (toTarget.magnitude > attackRange) return;
+        if (Mathf.Abs(target.position.y - transform.position.y) > Ground.ReachHeight) return;   // up on a ledge, or below it
 
         aimDir = toTarget.normalized;
         swingTarget = target;
