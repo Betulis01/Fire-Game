@@ -59,7 +59,7 @@ public static class RenderUtil
         var list = new List<Renderer>();
         if (go == null) return list.ToArray();
         foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
-            if (r is MeshRenderer || r is SkinnedMeshRenderer) list.Add(r);
+            if ((r is MeshRenderer || r is SkinnedMeshRenderer) && !OutlineHull.Is(r)) list.Add(r);
         return list.ToArray();
     }
 

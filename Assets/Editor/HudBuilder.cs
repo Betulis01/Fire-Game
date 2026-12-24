@@ -651,7 +651,7 @@ static class HudBuilder
         BuildSkillsPage(skillsPage, hud);
 
         // the workbench's own panel, to the right of the menu panel
-        const int StationPanelW = 640, StationPanelH = 480;
+        const int StationPanelW = 640, StationPanelH = 480 + BagHeader;
         Image sFrame = Img("Workbench Panel", menu, S("tooltip_frame"), PanelX + PanelWidth + 20, PanelY);
         sFrame.type = Image.Type.Sliced;
         sFrame.rectTransform.sizeDelta = new Vector2(StationPanelW, StationPanelH);
@@ -718,11 +718,14 @@ static class HudBuilder
     const int BagColumns = 3;
     const int BagSlots = 6;
     const int BagY = 296;
+    const int BagHeader = 24;   // the "Bag" heading over the slots, and the gap under it
 
     static void BuildBag(RectTransform page, HudRoot hud, ItemTooltip tooltip, int y = BagY)
     {
         RectTransform bag = Box("Bag", page, 0, y, 0, 0);
-        RectTransform grid = Box("Grid", bag, 0, 0, 0, 0);
+        RectTransform grid = Box("Grid", bag, 0, BagHeader, 0, 0);
+        // in the grid, so it hides with the slots when no bag is worn
+        Text("Header", grid, "Bag", 0, -BagHeader - CapTop(Small), 200, Small, Light, outline: true);
         var slots = new Object[BagSlots];
         for (int i = 0; i < BagSlots; i++)
             slots[i] = BagSlot("Slot " + (i + 1), grid, i % BagColumns * 67, i / BagColumns * 66, tooltip);
@@ -908,7 +911,7 @@ static class HudBuilder
         NoNavigation(cellImage.gameObject.AddComponent<Button>());
         cellImage.gameObject.AddComponent<CanvasGroup>();
         BlueprintCellUI cell = cellImage.gameObject.AddComponent<BlueprintCellUI>();
-        Wire(cell, ("icon", CenteredIcon(cellImage.transform)));
+        Wire(cell, ("icon", CenteredIcon(cellImage.transform)), ("selectedMark", SelectedBorder(cellImage.transform, 64, 64)));
         cellImage.gameObject.SetActive(false);
 
         // hovered blueprint: name at mockup 933,113, ingredients listed under it
@@ -926,10 +929,26 @@ static class HudBuilder
         row.gameObject.SetActive(false);
         details.gameObject.SetActive(false);
 
+        // under the ingredients, at the bottom of the grid's height: the crafting-time bar
+        // (with the recipe's time over its right end) and the Craft button under it
+        const int craftX = 345, craftW = 255, barY = 180, barH = 6;
+        RectTransform craftBar = Box("Craft Bar", page, craftX, barY, craftW, barH);
+        Image barBack = Img("Back", craftBar, S("ui_pixel"), 0, 0);
+        barBack.rectTransform.sizeDelta = new Vector2(craftW, barH);
+        barBack.color = Track;
+        Image barFill = Filled("Fill", craftBar, S("ui_pixel"), 0, 0);
+        barFill.rectTransform.sizeDelta = new Vector2(craftW, barH);
+        barFill.color = Ember;
+        barFill.fillAmount = 0f;
+        TMP_Text craftTime = Text("Time", craftBar, "1 s", 0, -6 - Cap(Small) - CapTop(Small), craftW, Small, Light,
+                                  outline: true, align: TextAlignmentOptions.TopRight);
+        TabButtonUI craft = TextTab("Craft Button", page, craftX, barY + barH + 8, "Craft", out _);
+
         CraftingTabUI ui = page.gameObject.AddComponent<CraftingTabUI>();
         Wire(ui, ("root", hud), ("handsTab", hands), ("workbenchTab", bench), ("grid", grid),
              ("cellTemplate", cell), ("details", details.gameObject), ("nameText", name),
-             ("ingredientList", list), ("rowTemplate", rowUi), ("rowHeight", (float)rowHeight));
+             ("ingredientList", list), ("rowTemplate", rowUi), ("rowHeight", (float)rowHeight),
+             ("craftButton", craft), ("craftFill", barFill), ("craftTimeText", craftTime));
 
         // the bag under the grid, where the Player tab has it, to see the ingredients
         BuildBag(page, hud, tooltip, 240);
@@ -1146,6 +1165,21 @@ static class HudBuilder
         rt.anchorMin = Vector2.zero;
         rt.anchorMax = Vector2.one;
         rt.offsetMin = rt.offsetMax = Vector2.zero;
+    }
+
+    // A 2px ember border over a w x h box (inactive until shown): a selected blueprint.
+    static GameObject SelectedBorder(Transform parent, int w, int h)
+    {
+        RectTransform mark = Box("Selected", parent, 0, 0, w, h);
+        const int t = 2;
+        foreach ((int x, int y, int bw, int bh) in new[] { (0, 0, w, t), (0, h - t, w, t), (0, 0, t, h), (w - t, 0, t, h) })
+        {
+            Image edge = Img("Edge", mark, S("ui_pixel"), x, y);
+            edge.rectTransform.sizeDelta = new Vector2(bw, bh);
+            edge.color = Ember;
+        }
+        mark.gameObject.SetActive(false);
+        return mark.gameObject;
     }
 
     // Rect at mockup-style coordinates: top-left of the parent, y down.

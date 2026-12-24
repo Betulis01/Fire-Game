@@ -12,7 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 24201f24c8313df4cba2dde16279c865, type: 3}
   m_Name: sfx_player_hurt
   m_EditorClassIdentifier: Assembly-CSharp::SoundEvent
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 9f80ceb94e546a24396e494ba6986527, type: 3}
+  - {fileID: 8300000, guid: d373d45ff36b9894b84a9f7f5f2a6928, type: 3}
+  - {fileID: 8300000, guid: 361f3fbe55129484eabb9c56f5660b3e, type: 3}
+  - {fileID: 8300000, guid: 2462d766513b8f64fac41b9fdacf67ef, type: 3}
   selection: 0
   tier: 1
   duckOthers: 1

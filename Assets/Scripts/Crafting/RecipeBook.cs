@@ -26,6 +26,9 @@ public class Recipe
     public ItemDefinition output;
     public StationType requiredStation = StationType.None;
     public RecipeKind kind = RecipeKind.Instant;
+    [Tooltip("Seconds of game time from pressing Craft to the craft happening (0 = at once). " +
+             "Ingredients are taken at the end.")]
+    [Min(0f)] public float craftTime = 1f;
     [Tooltip("Played when an Instant recipe is crafted (CraftAudio): its category's sound.")]
     public SoundEvent craftSound;
 }

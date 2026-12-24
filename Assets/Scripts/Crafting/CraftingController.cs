@@ -88,6 +88,47 @@ public class CraftingController : MonoBehaviour
     public event System.Action<Recipe> Crafted;
     public event System.Action<Recipe> CraftFailed;
 
+    // --- timed crafting: the Craft button starts a recipe's craftTime; when it runs out
+    // the recipe is crafted (TryCraft), so the requirements are checked again then. ---
+
+    public Recipe Current { get; private set; }   // the recipe being crafted, or null
+    public float Progress => Current == null ? 0f : Current.craftTime <= 0f ? 1f : Mathf.Clamp01(elapsed / Current.craftTime);
+    // a timed craft ended: crafted (true) or refused at the end (false)
+    public event System.Action<Recipe, bool> CraftCompleted;
+
+    float elapsed;
+
+    // Start crafting `recipe`; false (and CraftFailed) if it can't be crafted right now.
+    public bool BeginCraft(Recipe recipe)
+    {
+        if (recipe == null || Current != null) return false;
+        if (PlacementGhost.AnyActive || !StationSatisfied(recipe, NearbyStationTypes()) || !HasIngredients(recipe))
+        {
+            CraftFailed?.Invoke(recipe);
+            return false;
+        }
+        Current = recipe;
+        elapsed = 0f;
+        if (recipe.craftTime <= 0f) Finish();
+        return true;
+    }
+
+    public void CancelCraft() => Current = null;
+
+    void Update()
+    {
+        if (Current == null) return;
+        elapsed += Time.deltaTime;   // game time: pausing pauses the craft
+        if (elapsed >= Current.craftTime) Finish();
+    }
+
+    void Finish()
+    {
+        Recipe recipe = Current;
+        Current = null;
+        CraftCompleted?.Invoke(recipe, TryCraft(recipe));
+    }
+
     // Attempt to craft/begin-placing a recipe; false if a requirement isn't met.
     public bool TryCraft(Recipe recipe)
     {

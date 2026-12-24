@@ -18,6 +18,12 @@ camera**, so silhouettes must read from above and from the front-right.
 * Where the sprite has **white snow rims** at the base (ores, boulders, berries, skeleton, logs), add a low snow
   skirt/cap mesh in `#eef3f7`.
 * Faceting: you may jitter vertices slightly (`fg3d.jitter`) for a hand-made look on rocks, wood, fur clumps.
+* **Outlines are added in Unity**: every model (except effects and ground tiles) gets a 2 px black outline in game
+  (`ModelOutline`). Don't model or paint dark edge lines yourself.
+* **No normal maps**: on import Unity replaces each mesh's tangents with smoothed normals for the outline, so a normal
+  map would light wrongly. Solid colours only, as above.
+* The outline goes around **each mesh part**, so separate parts get a line where they meet. Join parts that should
+  read as one shape into one mesh; keep parts separate where a line between them helps (a blade on a haft).
 * Budgets (triangles): hero characters ≤ 4 000, creatures ≤ 3 000, trees ≤ 3 000, rocks/stations ≤ 2 000,
   hand items ≤ 600, small pickups ≤ 300, effects ≤ 500.
 

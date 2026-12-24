@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 24201f24c8313df4cba2dde16279c865, type: 3}
-  m_Name: sfx_player_cold_40
+  m_Name: sfx_player_cold_12
   m_EditorClassIdentifier: Assembly-CSharp::SoundEvent
   clips: []
   selection: 0
@@ -32,10 +32,10 @@ MonoBehaviour:
   layers: []
   startDelay: 0
   startDelayJitter: 0
-  brief: 'When: Warmth drops below 40 % (PlayerFrost.ColdFirst)
+  brief: 'When: Warmth drops below 20 % (PlayerFrost.ColdSecond)
 
-    The player reacting
-    to the cold.'
+    The player,
+    clearly worse.'
   catalogPriority: P2
   catalogSection: '3.2 Body: hurt, cold, health'
   catalogVariants: 2

@@ -248,3 +248,7 @@ sfx_sword_swing_heavy_03.wav,K,,CC0,,from WEAPPole_Whoosh Wood Spear 03_KRST.wav
 sfx_player_frost_creep_01.wav,generated placeholder (frost effect),Fire Game,own,,replace with real ice crackle
 sfx_player_frost_creep_02.wav,generated placeholder (frost effect),Fire Game,own,,replace with real ice crackle
 sfx_player_frost_creep_03.wav,generated placeholder (frost effect),Fire Game,own,,replace with real ice crackle
+sfx_player_hurt_01.wav,K,,CC0,,from FGHTImpt_Character Take Damage 01_KRST.wav
+sfx_player_hurt_02.wav,K,,CC0,,from FGHTImpt_Character Take Damage 02_KRST.wav
+sfx_player_hurt_03.wav,K,,CC0,,from FGHTImpt_Character Take Damage 03_KRST.wav
+sfx_player_hurt_04.wav,K,,CC0,,from FGHTImpt_Character Take Damage 04_KRST.wav

@@ -20,6 +20,7 @@ MonoBehaviour:
     output: {fileID: 11400000, guid: 0ce1cf9ae6ac66d4ea2adf81d7ddbed4, type: 2}
     requiredStation: 0
     kind: 0
+    craftTime: 1
     craftSound: {fileID: 11400000, guid: 02508e77d7d7fc64ea02d433868d1f8b, type: 2}
   - displayName: Sap Torch
     ingredients:
@@ -30,6 +31,7 @@ MonoBehaviour:
     output: {fileID: 11400000, guid: 4633f79d3c2ff404eab88490a1aca1bc, type: 2}
     requiredStation: 5
     kind: 0
+    craftTime: 3
     craftSound: {fileID: 11400000, guid: 8b1a075c6a186d342be2b21740852746, type: 2}
   - displayName: Burlap
     ingredients:
@@ -38,6 +40,7 @@ MonoBehaviour:
     output: {fileID: 11400000, guid: 4b58440e4a287224a805ea87028ff230, type: 2}
     requiredStation: 0
     kind: 0
+    craftTime: 2
     craftSound: {fileID: 11400000, guid: 3784901f449506841b94d6d477faf95a, type: 2}
   - displayName: Small Bag
     ingredients:
@@ -46,6 +49,7 @@ MonoBehaviour:
     output: {fileID: 11400000, guid: 26fc2384706f41eabded4149722f3017, type: 2}
     requiredStation: 0
     kind: 0
+    craftTime: 3
     craftSound: {fileID: 11400000, guid: 3784901f449506841b94d6d477faf95a, type: 2}
   - displayName: Campfire
     ingredients:
@@ -56,6 +60,7 @@ MonoBehaviour:
     output: {fileID: 11400000, guid: 68746fb0c3128a94e959b0f9ef4ac3f4, type: 2}
     requiredStation: 0
     kind: 1
+    craftTime: 0
     craftSound: {fileID: 0}
   - displayName: Workbench
     ingredients:
@@ -64,6 +69,7 @@ MonoBehaviour:
     output: {fileID: 11400000, guid: 20e9fe63ec6f92045ad642dc497bd35d, type: 2}
     requiredStation: 0
     kind: 1
+    craftTime: 0
     craftSound: {fileID: 0}
   - displayName: Furnace
     ingredients:
@@ -74,6 +80,7 @@ MonoBehaviour:
     output: {fileID: 11400000, guid: 9bd5652196f308c4daf7a2c765b5ca26, type: 2}
     requiredStation: 2
     kind: 1
+    craftTime: 0
     craftSound: {fileID: 0}
   - displayName: Stone Axe
     ingredients:
@@ -84,6 +91,7 @@ MonoBehaviour:
     output: {fileID: 11400000, guid: e9dab3c8a32303b47be7250002c5cee3, type: 2}
     requiredStation: 2
     kind: 0
+    craftTime: 3
     craftSound: {fileID: 11400000, guid: 9fdbfe1a787217a40a0f3db273286570, type: 2}
   - displayName: Stone Pickaxe
     ingredients:
@@ -94,6 +102,7 @@ MonoBehaviour:
     output: {fileID: 11400000, guid: 9482ec1a836f3d645925e84bd5277848, type: 2}
     requiredStation: 2
     kind: 0
+    craftTime: 3
     craftSound: {fileID: 11400000, guid: 9fdbfe1a787217a40a0f3db273286570, type: 2}
   - displayName: Burlap Pants
     ingredients:
@@ -102,6 +111,7 @@ MonoBehaviour:
     output: {fileID: 11400000, guid: fa6a6a6e27914974bc75aac605535ec8, type: 2}
     requiredStation: 2
     kind: 0
+    craftTime: 3
     craftSound: {fileID: 11400000, guid: 3784901f449506841b94d6d477faf95a, type: 2}
   - displayName: Bow
     ingredients:
@@ -112,6 +122,7 @@ MonoBehaviour:
     output: {fileID: 11400000, guid: 92dbfc158cdc24044b9a8a01883edce0, type: 2}
     requiredStation: 2
     kind: 0
+    craftTime: 4
     craftSound: {fileID: 11400000, guid: 02508e77d7d7fc64ea02d433868d1f8b, type: 2}
   - displayName: Iron Sword
     ingredients:
@@ -122,6 +133,7 @@ MonoBehaviour:
     output: {fileID: 11400000, guid: e668e816d1bca744493436401afff2a4, type: 2}
     requiredStation: 2
     kind: 0
+    craftTime: 5
     craftSound: {fileID: 11400000, guid: 2ec9a270f94c0fb419d43cca80c2db46, type: 2}
   - displayName: Small Chest
     ingredients:
@@ -130,6 +142,7 @@ MonoBehaviour:
     output: {fileID: 11400000, guid: 47208df1bac402e489797f89a682055e, type: 2}
     requiredStation: 2
     kind: 1
+    craftTime: 0
     craftSound: {fileID: 0}
   - displayName: Big Chest
     ingredients:
@@ -138,6 +151,7 @@ MonoBehaviour:
     output: {fileID: 11400000, guid: 87f5b4bd8d447aa428b908d31e9b37d9, type: 2}
     requiredStation: 2
     kind: 1
+    craftTime: 0
     craftSound: {fileID: 0}
   - displayName: Wood Rack
     ingredients:
@@ -148,4 +162,5 @@ MonoBehaviour:
     output: {fileID: 11400000, guid: c6523d3f01044944b8eefe23f73cf93c, type: 2}
     requiredStation: 2
     kind: 1
+    craftTime: 0
     craftSound: {fileID: 0}

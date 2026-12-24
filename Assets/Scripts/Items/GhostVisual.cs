@@ -23,7 +23,7 @@ public class GhostVisual
     {
         foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
         {
-            if (r == null) continue;
+            if (r == null || OutlineHull.Is(r)) continue;   // the outline hides itself while the model is a ghost
             if (!(r is MeshRenderer || r is SkinnedMeshRenderer))
             {
                 if (r.enabled) { r.enabled = false; hidden.Add(r); }

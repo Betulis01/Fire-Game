@@ -68,7 +68,7 @@ public class OccluderFade : MonoBehaviour
             WorldItem own = GetComponent<WorldItem>();
             foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
             {
-                if (!(r is MeshRenderer || r is SkinnedMeshRenderer)) continue;
+                if (!(r is MeshRenderer || r is SkinnedMeshRenderer) || OutlineHull.Is(r)) continue;
                 WorldItem owner = r.GetComponentInParent<WorldItem>(true);
                 if (owner != null && owner != own) continue;   // an item lying in/under the prop
                 list.Add(r);
