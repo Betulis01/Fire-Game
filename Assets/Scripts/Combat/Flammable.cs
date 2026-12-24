@@ -119,6 +119,7 @@ public class Flammable : MonoBehaviour, IHitReactor
     {
         if (fireEffectPrefab == null) return;
         fire = Instantiate(fireEffectPrefab, WorldCenter, Quaternion.identity, transform);
+        FlameBody.Attach(fire);   // the living flame, in place of the looping mesh
         fireFuel = fire.GetComponent<Fuel>();
         if (fireFuel != null) fireFuel.Reset(1f, 1f / burnDuration);
     }

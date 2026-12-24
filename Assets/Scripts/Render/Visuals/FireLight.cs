@@ -53,6 +53,9 @@ public class FireLight : MonoBehaviour
     [Tooltip("How high above its anchor the light sits, as a share of the current radius (straight up in the world). 0 = on the anchor (hot centre); ~0.2 = an even pool.")]
     [Range(0f, 0.5f)] public float liftByRadius = 0.2f;
 
+    // FlameBody sets this so the light swells and dips with the flames.
+    public float Pulse { get; set; } = 1f;
+
     float boostTimer;
     Vector3 restLocalPos;
 
@@ -113,7 +116,7 @@ public class FireLight : MonoBehaviour
         float range = level * maxOuterRadius * flicker + boost * boostRange;
         float lift = range * liftByRadius;
         float brightness = (level * maxLightIntensity * flicker + boost * boostIntensity) * intensityMultiplier;
-        float intensity = brightness * halfRadiusBrightness * RadiusGain(range, lift);
+        float intensity = brightness * halfRadiusBrightness * RadiusGain(range, lift) * Pulse;
         Apply(fireLight, intensity, range);
         if (secondaryLight != null) Apply(secondaryLight, intensity, range);
 

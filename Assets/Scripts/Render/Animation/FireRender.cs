@@ -49,6 +49,7 @@ public class FireRender : MonoBehaviour
         if (fuel == null) fuel = GetComponentInParent<Fuel>();
         ResolveAnimator();
         CollectFlameParts();
+        FlameBody.Attach(this);   // the living flame, in place of the looping mesh
     }
 
     // The serialized Animator when one is set (a torch's separate flame model), else the fire
